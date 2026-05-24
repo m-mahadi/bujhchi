@@ -8,15 +8,30 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck:scripts && npm run typecheck --workspaces --if-present",
+    "typecheck:scripts": "tsc -p tsconfig.json --noEmit",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
+    "grade:once": "ts-node scripts/grade-once.ts",
     "dev:web": "npm run dev -w apps/web",
     "dev:mobile": "npm run start -w apps/mobile",
     "dev:worker": "npm run dev -w apps/worker"
   },
+  "ts-node": {
+    "require": [
+      "tsconfig-paths/register"
+    ],
+    "compilerOptions": {
+      "module": "CommonJS",
+      "moduleResolution": "Node"
+    }
+  },
   "devDependencies": {
     "@types/node": "^22.15.21",
+    "dotenv": "^17.4.2",
+    "google-auth-library": "^10.6.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
     "typescript": "^5.8.3",
     "vitest": "^3.1.4"
   }
