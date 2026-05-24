@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Bujhchi Image Capture Spike",
+    "slug": "bujhchi-image-capture-spike",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "platforms": ["android"],
+    "plugins": [
+      "expo-dev-client",
+      "react-native-document-scanner-plugin"
+    ],
+    "android": {
+      "package": "com.bujhchi.imagecapturespike"
+    }
+  }
+}

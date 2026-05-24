@@ -2,11 +2,25 @@
   "name": "apps-mobile",
   "private": true,
   "version": "0.1.0",
+  "main": "index.ts",
   "scripts": {
-    "start": "echo \"apps/mobile is scaffolded; install Expo before running start.\"",
-    "build": "echo \"apps/mobile has no build yet.\"",
-    "typecheck": "echo \"apps/mobile has no TypeScript project yet.\"",
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "prebuild:android": "expo prebuild --platform android",
+    "build": "expo export --platform android",
+    "typecheck": "tsc --noEmit",
     "test": "echo \"apps/mobile has no tests yet.\"",
     "lint": "echo \"apps/mobile has no lint setup yet.\""
+  },
+  "dependencies": {
+    "expo": "~56.0.4",
+    "expo-dev-client": "~56.0.15",
+    "expo-file-system": "~56.0.7",
+    "react": "19.2.3",
+    "react-native": "0.85.3",
+    "react-native-document-scanner-plugin": "^2.0.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.15"
   }
 }
