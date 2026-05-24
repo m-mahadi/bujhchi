@@ -1,0 +1,22 @@
+{
+  "name": "bujhchi-phase-1-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "smoke:api": "npm run smoke -w apps/grading-prototype-api",
+    "dev:api": "npm run dev -w apps/grading-prototype-api",
+    "dev:mobile": "npm run start -w apps/grading-prototype-mobile"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}

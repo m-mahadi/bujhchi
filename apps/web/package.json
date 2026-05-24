@@ -1,0 +1,12 @@
+{
+  "name": "apps-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "echo \"apps/web is scaffolded; install Next.js before running dev.\"",
+    "build": "echo \"apps/web has no build yet.\"",
+    "typecheck": "echo \"apps/web has no TypeScript project yet.\"",
+    "test": "echo \"apps/web has no tests yet.\"",
+    "lint": "echo \"apps/web has no lint setup yet.\""
+  }
+}

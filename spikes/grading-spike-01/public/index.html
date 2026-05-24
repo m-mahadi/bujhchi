@@ -1,0 +1,134 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bujhchi Grading Spike</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">Bujhchi — Grading Spike 01</p>
+        <h1>Can AI grade handwritten answers against a real mark scheme?</h1>
+        <p class="lede">
+          Upload a question paper and mark scheme once. Then grade one question at a time using
+          however many answer images belong to that question.
+        </p>
+      </section>
+
+      <section class="panel" id="materials-panel">
+        <h2>1. Load paper set</h2>
+        <form id="materials-form">
+          <div class="grid">
+            <label>
+              Question paper (PDF)
+              <input type="file" name="questionPaper" accept="application/pdf" required />
+            </label>
+
+            <label>
+              Mark scheme (PDF)
+              <input type="file" name="markScheme" accept="application/pdf" required />
+            </label>
+
+            <label>
+              Board / exam notes (optional)
+              <input type="text" name="board" placeholder="e.g. Cambridge 9701 / Edexcel IAL" />
+            </label>
+
+            <label>
+              Subject (optional)
+              <input type="text" name="subject" placeholder="e.g. Chemistry" />
+            </label>
+          </div>
+
+          <button id="materials-button" type="submit">Load paper set</button>
+        </form>
+      </section>
+
+      <section class="panel hidden" id="loaded-panel">
+        <p class="eyebrow">Paper set loaded</p>
+        <h2 id="loaded-title">Ready for question-by-question grading</h2>
+        <p id="loaded-meta"></p>
+      </section>
+
+      <section class="panel hidden" id="grade-panel">
+        <h2>2. Grade one question</h2>
+        <form id="grade-form">
+          <div class="grid">
+            <label>
+              Question reference
+              <input type="text" name="questionReference" placeholder="e.g. 2(a)" required />
+            </label>
+
+            <label>
+              Answer image(s) for this question only
+              <input type="file" name="answerImages" accept="image/png,image/jpeg" multiple required />
+            </label>
+          </div>
+
+          <button id="submit-button" type="submit">Grade this question</button>
+          <p class="hint">
+            Upload every page that belongs to this one answer, in order. Do not mix different questions together.
+          </p>
+        </form>
+      </section>
+
+      <section class="panel hidden" id="status-panel">
+        <h2>Status</h2>
+        <p id="status-text">Waiting…</p>
+      </section>
+
+      <section class="panel hidden" id="result-panel">
+        <div class="result-header">
+          <div>
+            <p class="eyebrow">Result</p>
+            <h2 id="score-line">—</h2>
+          </div>
+          <span id="status-pill" class="pill">—</span>
+        </div>
+
+        <div class="result-grid">
+          <article>
+            <h3>Student feedback</h3>
+            <p id="feedback"></p>
+          </article>
+
+          <article>
+            <h3>Transcription</h3>
+            <p id="transcription"></p>
+          </article>
+
+          <article>
+            <h3>What earned marks</h3>
+            <ul id="correct-elements"></ul>
+          </article>
+
+          <article>
+            <h3>What cost marks</h3>
+            <ul id="missing-elements"></ul>
+          </article>
+
+          <article class="wide">
+            <h3>Marking breakdown</h3>
+            <div id="breakdown"></div>
+          </article>
+
+          <article class="wide">
+            <h3>Warnings</h3>
+            <ul id="warnings"></ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="raw-panel">
+        <details>
+          <summary>Raw JSON</summary>
+          <pre id="raw-json"></pre>
+        </details>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

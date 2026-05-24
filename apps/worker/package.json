@@ -1,0 +1,13 @@
+{
+  "name": "apps-worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"apps/worker is scaffolded; add the worker runtime before running dev.\"",
+    "build": "echo \"apps/worker has no build yet.\"",
+    "typecheck": "echo \"apps/worker has no TypeScript project yet.\"",
+    "test": "echo \"apps/worker has no tests yet.\"",
+    "lint": "echo \"apps/worker has no lint setup yet.\""
+  }
+}

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bujhchi — Teacher Tracking · Design Canvas</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="tokens.css" />
+
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: oklch(0.95 0.006 80); }
+  body { font-family: "IBM Plex Sans", system-ui, sans-serif; color: oklch(0.22 0.008 80); }
+  #root { height: 100%; }
+
+  /* Cover sheet shown above all artboards */
+  .cover {
+    padding: 56px 60px 24px;
+    background: oklch(0.95 0.006 80);
+    max-width: 980px;
+  }
+  .cover .eyebrow {
+    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: oklch(0.55 0.007 80); font-weight: 500; margin-bottom: 14px;
+  }
+  .cover h1 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 44px; font-weight: 400; letter-spacing: -0.015em;
+    line-height: 1.1; margin: 0 0 18px;
+  }
+  .cover p {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 17px; line-height: 1.55; color: oklch(0.38 0.008 80);
+    max-width: 720px; text-wrap: pretty;
+    margin: 0 0 12px;
+  }
+  .cover .system {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px; margin-top: 28px;
+    padding-top: 22px; border-top: 1px solid oklch(0.91 0.006 80);
+  }
+  .cover .sys-block .kicker {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: oklch(0.55 0.007 80); font-weight: 500; margin-bottom: 8px;
+  }
+  .cover .sys-block .body {
+    font-size: 13px; color: oklch(0.22 0.008 80); line-height: 1.5;
+  }
+  .swatches { display: flex; gap: 8px; margin-top: 6px; }
+  .sw { width: 22px; height: 22px; border-radius: 4px; border: 1px solid oklch(0.91 0.006 80); }
+</style>
+
+<!-- ext-resource-dependency: fonts and our css/jsx -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<template id="__bundler_thumbnail">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="oklch(0.985 0.004 80)" />
+    <g stroke="oklch(0.40 0.07 245)" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M 32 25 L 32 75 M 32 50 Q 56 50 56 25 M 32 50 Q 60 50 64 72" />
+      <circle cx="72" cy="28" r="3" fill="oklch(0.40 0.07 245)" stroke="none" />
+    </g>
+  </svg>
+</template>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="android-frame.jsx"></script>
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="screens-web-1.jsx"></script>
+<script type="text/babel" src="screens-web-2.jsx"></script>
+<script type="text/babel" src="screens-web-3.jsx"></script>
+<script type="text/babel" src="screens-mobile.jsx"></script>
+
+<script type="text/babel">
+const { DesignCanvas, DCSection, DCArtboard } = window;
+
+function Cover() {
+  return (
+    <div className="cover">
+      <div className="eyebrow">Bujhchi · Design Canvas · Teacher tracking layer</div>
+      <h1>The screens that prove Bujhchi did not just check papers.</h1>
+      <p>
+        Bujhchi is a teacher-led, AI-assisted assessment platform for O/A-Level
+        education. This canvas focuses on the differentiator — the teacher tracking
+        layer — across web, iOS and Android. Marks first. Diagnosis first. One idea
+        per view. Mocked with sample Physics A-Level (CIE 9702) data.
+      </p>
+      <div className="system">
+        <div className="sys-block">
+          <div className="kicker">Voice</div>
+          <div className="body">
+            Quiet academic intelligence. Calm, precise, sober. Marks are the
+            unit of truth — percentages are the comparator. No grade
+            boundaries. No AI confidence scores. No emoji.
+          </div>
+        </div>
+        <div className="sys-block">
+          <div className="kicker">Type</div>
+          <div className="body">
+            <div style={{ fontFamily: "Source Serif 4", fontSize: 22, lineHeight: 1.1 }}>Source Serif 4 · display & numbers</div>
+            <div style={{ fontFamily: "IBM Plex Sans", marginTop: 4 }}>IBM Plex Sans · UI</div>
+            <div style={{ fontFamily: "IBM Plex Mono", marginTop: 4, fontSize: 12 }}>IBM Plex Mono · refs</div>
+          </div>
+        </div>
+        <div className="sys-block">
+          <div className="kicker">Palette</div>
+          <div className="body">Warm off-whites · charcoal ink · one academic accent.</div>
+          <div className="swatches">
+            <div className="sw" style={{ background: "oklch(0.985 0.004 80)" }} title="bg" />
+            <div className="sw" style={{ background: "oklch(0.22 0.008 80)" }} title="ink" />
+            <div className="sw" style={{ background: "oklch(0.40 0.07 245)" }} title="accent" />
+            <div className="sw" style={{ background: "oklch(0.58 0.10 28)" }} title="clay" />
+            <div className="sw" style={{ background: "oklch(0.58 0.06 150)" }} title="sage" />
+            <div className="sw" style={{ background: "oklch(0.66 0.08 80)" }} title="straw" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <DesignCanvas>
+      <Cover />
+
+      <DCSection id="hero" title="The hero" subtitle="Class Diagnosis — the first moment after grading. Diagnosis first, evidence backed.">
+        <DCArtboard id="web-diagnosis" label="Web · Class Diagnosis" width={1320} height={1180}>
+          <WebDiagnosis />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="web-flow" title="Web · Teacher flow" subtitle="From the morning home view through drill-down to evidence.">
+        <DCArtboard id="web-home" label="Web · Teacher Home" width={1320} height={820}>
+          <WebHome />
+        </DCArtboard>
+        <DCArtboard id="web-drilldown" label="Web · Weak-point drill-down" width={1320} height={900}>
+          <WebDrilldown />
+        </DCArtboard>
+        <DCArtboard id="web-student" label="Web · Student Progress" width={1320} height={980}>
+          <WebStudentProgress />
+        </DCArtboard>
+        <DCArtboard id="web-batch" label="Web · Batch Progress" width={1320} height={980}>
+          <WebBatchProgress />
+        </DCArtboard>
+        <DCArtboard id="web-full" label="Web · Full Results" width={1320} height={880}>
+          <WebFullResults />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="ios" title="iOS · Teacher app" subtitle="Same system, single-column. The teacher checks reports between classes.">
+        <DCArtboard id="ios-home" label="iOS · Home" width={402} height={874}>
+          <IOSHome />
+        </DCArtboard>
+        <DCArtboard id="ios-diagnosis" label="iOS · Class Diagnosis" width={402} height={874}>
+          <IOSDiagnosis />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="android" title="Android · Teacher app" subtitle="Material 3 cadence on the surface, same Bujhchi voice underneath.">
+        <DCArtboard id="and-diagnosis" label="Android · Class Diagnosis" width={412} height={892}>
+          <AndroidDiagnosis />
+        </DCArtboard>
+        <DCArtboard id="and-drilldown" label="Android · Drill-down" width={412} height={892}>
+          <AndroidDrilldown />
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

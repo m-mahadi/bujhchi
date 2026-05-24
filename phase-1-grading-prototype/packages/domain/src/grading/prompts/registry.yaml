@@ -1,0 +1,37 @@
+prompts:
+  - id: exact-short-answer.v1
+    marking_mode: exact_short_answer
+    owner: bujhchi-phase-1
+    version: v1
+    model_family_tested: gemini-3.1
+    output_schema_version: grading-output.schema.v0.1
+    status: draft
+    eval_dataset_version: phase-1-smoke.v0
+    changelog: Initial short-answer grading prompt.
+  - id: levels-based-response.v1
+    marking_mode: levels_based_response
+    owner: bujhchi-phase-1
+    version: v1
+    model_family_tested: gemini-3.1
+    output_schema_version: grading-output.schema.v0.1
+    status: draft
+    eval_dataset_version: phase-1-smoke.v0
+    changelog: Initial banded-response grading prompt.
+  - id: math-method-marks.v1
+    marking_mode: math_method_marks
+    owner: bujhchi-phase-1
+    version: v1
+    model_family_tested: gemini-3.1
+    output_schema_version: grading-output.schema.v0.1
+    status: draft
+    eval_dataset_version: phase-1-smoke.v0
+    changelog: Initial mathematics method-mark prompt.
+  - id: science-point-marks.v1
+    marking_mode: science_point_marks
+    owner: bujhchi-phase-1
+    version: v1
+    model_family_tested: gemini-3.1
+    output_schema_version: grading-output.schema.v0.1
+    status: draft
+    eval_dataset_version: phase-1-smoke.v0
+    changelog: Initial science point-mark prompt.

@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Bujhchi Grading Prototype",
+    "slug": "bujhchi-grading-prototype",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "bujhchi-grade",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bujhchi.gradingprototype"
+    },
+    "android": {
+      "newArchEnabled": false,
+      "package": "com.bujhchi.gradingprototype",
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES", "READ_EXTERNAL_STORAGE"],
+      "adaptiveIcon": {
+        "backgroundColor": "#F7F4EA"
+      }
+    },
+    "plugins": [
+      "expo-document-picker",
+      "expo-image-picker",
+      "./plugins/withBujhchiDocumentScanner"
+    ],
+    "extra": {
+      "apiUrl": "http://localhost:8787"
+    }
+  }
+}

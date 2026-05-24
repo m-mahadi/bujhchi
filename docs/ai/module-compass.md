@@ -1,0 +1,22 @@
+# Module Compass
+
+This file is the short repo map for agent-assisted work.
+
+## Apps
+
+- `apps/web`: Next.js UI, admin/support UI, and `/api/v1` route handlers.
+- `apps/mobile`: Expo teacher/student app.
+- `apps/worker`: background jobs, grading dispatch, retries, notifications.
+
+## Packages
+
+- `packages/contracts`: shared request/response schemas, platform fields, error envelopes.
+- `packages/domain`: pure business rules and state transitions.
+- `packages/db`: migrations, RLS tests, generated DB types, and fixtures.
+- `packages/integrations`: server-only adapters for AI, payments, push, and storage.
+- `packages/shared`: cross-cutting utilities with no product ownership.
+- `packages/ui`: shared presentation components only when reuse is real.
+
+## Dependency Rule
+
+Apps orchestrate. Packages decide. Provider SDKs and service-role clients stay out of UI and pure domain modules.

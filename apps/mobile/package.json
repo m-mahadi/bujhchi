@@ -1,0 +1,12 @@
+{
+  "name": "apps-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "start": "echo \"apps/mobile is scaffolded; install Expo before running start.\"",
+    "build": "echo \"apps/mobile has no build yet.\"",
+    "typecheck": "echo \"apps/mobile has no TypeScript project yet.\"",
+    "test": "echo \"apps/mobile has no tests yet.\"",
+    "lint": "echo \"apps/mobile has no lint setup yet.\""
+  }
+}

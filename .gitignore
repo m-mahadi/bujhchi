@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.next/
+.expo/
+.turbo/
+coverage/
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temp files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# Local tool state
+.claude/
+.obsidian/
+.pi-ca-leash/
+
+# Generated/runtime data
+artifacts/
+**/local-store/
+**/.expo/
+
+# Mobile binaries and native build output
+*.apk
+*.aab
+*.ipa
+android/
+ios/
+
+# Generated package output
+**/dist/
+**/build/
