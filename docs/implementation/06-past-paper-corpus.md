@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This records the current real-paper corpus in `D:\bujhchi\past papers`.
+This records the current real-paper corpus in `D:\bujhchi\reference\past-papers`.
 
 Use it to design and evaluate the grading prototype.
 

@@ -21,7 +21,7 @@ Read these docs first:
 - D:\bujhchi\implementation\07-grading-prompt-and-llm-plan.md
 
 Important corpus:
-- D:\bujhchi\past papers
+- D:\bujhchi\reference\past-papers
 
 Build only the Phase -1 prototype. Do not build the full Bujhchi platform, payments, Supabase Auth, RLS, teacher dashboards, admin, or production Storage.
 
@@ -114,7 +114,7 @@ Required UI screens:
 - Run history: previous runs with cost/latency/prompt/model/schema hashes.
 
 Validation:
-- Use the PDFs in `D:\bujhchi\past papers`.
+- Use the PDFs in `D:\bujhchi\reference\past-papers`.
 - Test at least one question from each available subject profile.
 - Confirm Bangla/math notation failures are handled with ambiguity/manual-review flags instead of fake certainty.
 - Confirm API keys are not present in mobile bundle/source.

@@ -5,8 +5,8 @@ Use `D:\bujhchi` as the repo root.
 For the first real coding pass, follow the design build order:
 
 1. `design/99999-build-order.md`
-2. `implementation/01-build-order.md`
-3. `implementation/02-repo-and-module-system.md`
+2. `docs/implementation/01-build-order.md`
+3. `docs/implementation/02-repo-and-module-system.md`
 4. `design/13-system-architecture.md`
 5. `design/14-api-service-architecture.md`
 
@@ -19,6 +19,7 @@ apps/
   worker/
 
 packages/
+  types/
   contracts/
   domain/
   db/
@@ -27,4 +28,4 @@ packages/
   ui/
 ```
 
-The old `phase-1-grading-prototype/` folder can be mined for grading and paper-processing ideas, but new platform code should not grow inside it.
+Reference material lives under `reference/`. The old grading prototype can be mined from `reference/prototypes/phase-1-grading-prototype/`, but new platform code should not grow inside it.

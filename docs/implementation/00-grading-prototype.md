@@ -371,7 +371,7 @@ Rules:
 
 ## Evaluation set
 
-Create a tiny manual eval set from `D:\bujhchi\past papers`:
+Create a tiny manual eval set from `D:\bujhchi\reference\past-papers`:
 
 - 5 easy/full-credit answers;
 - 5 medium/partial answers;

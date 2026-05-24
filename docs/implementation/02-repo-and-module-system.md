@@ -25,6 +25,7 @@ apps/
   worker/
 
 packages/
+  types/
   contracts/
   domain/
   db/
@@ -52,6 +53,7 @@ docs/
 
 | Package | Owns | Must not own |
 |---|---|---|
+| `packages/types` | Compile-time-only shared interfaces and function signatures used across early blocks | runtime validation, DB models, provider imports, business logic |
 | `packages/contracts` | Zod request/response schemas, error codes, platform fields, shared API types | DB row shapes for mixed-sensitive tables, server-only dependencies |
 | `packages/domain` | business rules, state transitions, pure transformations, module services | Supabase clients, service-role keys, HTTP handlers, worker adapters |
 | `packages/db` | migrations, SQL functions, RLS tests, generated DB types, fixtures | product UI logic, provider SDK calls |
@@ -137,11 +139,14 @@ Allowed:
 
 ```txt
 apps/web -> packages/contracts
+apps/web -> packages/types
 apps/web -> packages/domain
 apps/web -> packages/db
 apps/mobile -> packages/contracts
+apps/mobile -> packages/types
 apps/mobile -> packages/shared
 apps/worker -> packages/contracts
+apps/worker -> packages/types
 apps/worker -> packages/domain
 apps/worker -> packages/db
 apps/worker -> packages/integrations
@@ -153,7 +158,9 @@ apps/grading-prototype-api -> packages/domain
 apps/grading-prototype-api -> packages/integrations
 apps/grading-prototype-api -> packages/shared
 packages/domain -> packages/shared
+packages/domain -> packages/types
 packages/contracts -> packages/shared
+packages/contracts -> packages/types
 packages/db -> packages/shared
 packages/integrations -> packages/contracts
 packages/integrations -> packages/shared

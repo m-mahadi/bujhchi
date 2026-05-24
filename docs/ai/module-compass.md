@@ -10,12 +10,20 @@ This file is the short repo map for agent-assisted work.
 
 ## Packages
 
+- `packages/types`: shared compile-time types for early cross-package contracts.
 - `packages/contracts`: shared request/response schemas, platform fields, error envelopes.
 - `packages/domain`: pure business rules and state transitions.
 - `packages/db`: migrations, RLS tests, generated DB types, and fixtures.
 - `packages/integrations`: server-only adapters for AI, payments, push, and storage.
 - `packages/shared`: cross-cutting utilities with no product ownership.
 - `packages/ui`: shared presentation components only when reuse is real.
+
+## Reference
+
+- `reference/prototypes`: old prototype code and UI experiments.
+- `reference/past-papers`: sample papers and mark schemes.
+- `reference/spikes`: exploratory experiments.
+- `reference/handoffs`: old handoff notes.
 
 ## Dependency Rule
 

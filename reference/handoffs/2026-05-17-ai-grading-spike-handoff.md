@@ -206,7 +206,7 @@ We are continuing Bujhchi design.
 Please first read:
 - D:\bujhchi\design\01-product-definition.md
 - D:\bujhchi\design\02-mvp-scope.md
-- D:\bujhchi\handoffs\2026-05-17-ai-grading-spike-handoff.md
+- D:\bujhchi\reference\handoffs\2026-05-17-ai-grading-spike-handoff.md
 
 We have finished the AI grading spike enough to move on. The current verdict is: technical concept validated enough to proceed; market validation still pending.
 

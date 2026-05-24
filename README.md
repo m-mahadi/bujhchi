@@ -10,13 +10,32 @@ D:\bujhchi
 
 Do not start a separate project folder. This folder is the repo root.
 
-## Current build stance
+## Where Things Are
+
+```txt
+apps/       product apps: web, mobile, worker
+packages/   shared code packages
+design/     product and architecture source of truth
+docs/       implementation notes, workflow notes, module docs, decisions
+reference/  prototypes, spikes, handoffs, past papers, old notes
+```
+
+Most coding should happen in `apps/` and `packages/`.
+
+Most planning should start from:
+
+1. `design/99999-build-order.md`
+2. `docs/implementation/01-build-order.md`
+3. `docs/START-HERE.md`
+
+## Current Build Stance
 
 The design docs point to this shape:
 
 - `apps/web` - Next.js app, admin UI, and `/api/v1` route handlers.
 - `apps/mobile` - Expo teacher/student app.
 - `apps/worker` - background worker for grading, parsing, retries, and notifications.
+- `packages/types` - early shared TypeScript types used across blocks.
 - `packages/contracts` - shared Zod/API contracts and error envelopes.
 - `packages/domain` - pure business rules and state transitions.
 - `packages/db` - Supabase migrations, RLS tests, generated DB types, and fixtures.
@@ -35,9 +54,11 @@ The design docs point to this shape:
 ## Existing material
 
 - `design/` contains the product, architecture, schema, RLS, API, and workflow design.
-- `implementation/` contains earlier implementation planning notes.
-- `phase-1-grading-prototype/` contains existing grading prototype code and should be treated as reference/prototype code.
-- `Bujhchi teacher dashboard/` contains earlier UI mock/prototype material.
-- `past papers/` contains sample papers used for prototype and eval work.
+- `docs/implementation/` contains earlier implementation planning notes.
+- `reference/prototypes/phase-1-grading-prototype/` contains existing grading prototype code.
+- `reference/prototypes/teacher-dashboard/` contains earlier UI mock/prototype material.
+- `reference/past-papers/` contains sample papers used for prototype and eval work.
+- `reference/handoffs/` contains old handoff notes.
+- `reference/spikes/` contains exploratory spike projects.
 
 Generated dependencies, local tool state, build artifacts, APKs, and secrets are intentionally ignored by git.

@@ -13,6 +13,7 @@ Bujhchi uses a TypeScript workspace monorepo with:
 - `apps/web`
 - `apps/mobile`
 - `apps/worker`
+- `packages/types`
 - `packages/contracts`
 - `packages/domain`
 - `packages/db`
@@ -32,4 +33,4 @@ This matches the architecture docs:
 
 ## Consequences
 
-New code should not be started in a second folder. Prototype code can remain in `phase-1-grading-prototype/`, but production code should land in the root `apps/` and `packages/` layout.
+New code should not be started in a second folder. Prototype and spike code belongs under `reference/`, while production code should land in the root `apps/` and `packages/` layout.
