@@ -1,0 +1,2 @@
+# bujhchi
+my first startup 
