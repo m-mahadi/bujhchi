@@ -4,7 +4,6 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
-    "ignoreDeprecations": "6.0",
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
@@ -13,6 +12,7 @@
     "baseUrl": ".",
     "paths": {
       "@bujhchi/contracts": ["packages/contracts/src/index.ts"],
+      "@bujhchi/types": ["packages/types/src/index.ts"],
       "@bujhchi/domain": ["packages/domain/src/index.ts"],
       "@bujhchi/db": ["packages/db/src/index.ts"],
       "@bujhchi/integrations": ["packages/integrations/src/index.ts"],
