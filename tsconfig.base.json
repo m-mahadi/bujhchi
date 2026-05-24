@@ -14,6 +14,7 @@
       "@bujhchi/contracts": ["packages/contracts/src/index.ts"],
       "@bujhchi/types": ["packages/types/src/index.ts"],
       "@bujhchi/domain": ["packages/domain/src/index.ts"],
+      "@bujhchi/grading": ["packages/grading/src/index.ts"],
       "@bujhchi/db": ["packages/db/src/index.ts"],
       "@bujhchi/integrations": ["packages/integrations/src/index.ts"],
       "@bujhchi/shared": ["packages/shared/src/index.ts"],
