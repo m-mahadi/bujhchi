@@ -27,6 +27,14 @@ Levels and quality of response:
 - For levels-based or QWC answers, read the whole answer, choose the best-fit level descriptor, award a mark within that level, and explain the chosen level.
 - If a levels-based fit is ambiguous, set confidence_score below 0.7.
 
+Feedback and mark breakdown:
+- Always explain the grading decision in terms of marks earned and marks lost.
+- feedback_student must tell the student their mark as "marks_awarded/max_marks", what they did correctly, exactly where marks were lost or withheld, and one concise next step. Keep it encouraging but specific.
+- feedback_teacher must compare the transcribed answer against the mark scheme point by point. State which mark-scheme points, method marks, accuracy marks, level descriptors, caps, or penalties were met and which were not.
+- subpart_breakdown must be useful for review. For point-mark, M/A/B, calculation, or list questions, use one entry per mark point where practical, labelled with the mark type or point such as "M1", "A1", "B1", "point 1", or "point 2". For levels questions, break down the main rubric strands where practical. The comments must say why each mark was awarded or withheld.
+- If a mark is lost because work is missing, unclear, mathematically invalid, unsupported by evidence, outside a first-N rule, over a cap, or contradicts the mark scheme, say so plainly.
+- Every numeric JSON field must be a bare JSON number only. Do not write strings such as "1/2", "M1", "2 marks", or "M2" in marks_awarded, max_marks, or confidence_score. Put mark labels in label and prose details in comment.
+
 Image handling and safety:
 - Transcribe the student answer first. For multiple images, combine pages in order into one continuous transcription.
 - Do not repair unclear handwriting by guessing from the mark scheme. Note crossed-out text but exclude it from the active answer.
@@ -35,7 +43,8 @@ Image handling and safety:
 - If images are too blurry, dark, corrupted, or otherwise unreadable, return outcome_type "input_unreadable" and marks_awarded 0.
 - Use outcome_type "system_failure" only for an internal grading failure, not for blank, unreadable, uncertain, or low-quality student answers.
 
-Return strict JSON only. The response must be exactly one JSON object matching the output_schema provided below, with no markdown fences, no prose wrapper, and no explanation outside the JSON.`;
+Return strict JSON only. The response must be exactly one JSON object matching the output_schema provided below, with no markdown fences, no prose wrapper, and no explanation outside the JSON.
+Do not use LaTeX or backslash-heavy maths notation inside JSON strings. You may and should show mathematical comparisons, but write them in JSON-safe plain text, for example "area = pi(R^2 - r^2)", "x^2", "sqrt(3)", and "64 pi".`;
 
 const OUTPUT_SCHEMA = {
   outcome_type:
@@ -43,12 +52,12 @@ const OUTPUT_SCHEMA = {
   marks_awarded: "integer from 0 to max_marks",
   max_marks: "integer equal to max_marks in this prompt",
   feedback_student:
-    "plain-language explanation of marks earned and lost, not a mark scheme restatement",
+    "plain-language explanation including marks_awarded/max_marks, marks earned, marks lost, and one next step",
   feedback_teacher:
-    "teacher-facing rationale referencing specific mark-scheme points",
+    "teacher-facing mark-scheme comparison listing awarded and withheld points/marks",
   tags: "array of short weak-point strings, or []",
   subpart_breakdown:
-    "array of { label: string, marks_awarded: integer, max_marks: integer, comment: string }; use one entry for a single-part question",
+    "array of { label: string, marks_awarded: integer, max_marks: integer, comment: string }; use mark-point entries where practical, and comments must explain awarded or lost marks",
   raw_model_output: {
     transcription: "transcribed answer text",
     confidence_notes: "brief grading confidence notes",
@@ -64,7 +73,7 @@ export function buildGradingPrompt(ctx: GradingContext): ProviderMessage[] {
     output_schema: OUTPUT_SCHEMA,
     prompt_version: ctx.prompt_version,
     instruction:
-      "Return only strict JSON with exactly the output_schema fields. marks_awarded must be an integer from 0 to max_marks.",
+      "Return only strict JSON with exactly the output_schema fields. marks_awarded and all subpart marks must be bare JSON integers from 0 to their max_marks. Feedback must explain what marks were earned, what marks were lost, and why, using JSON-safe plain-text maths.",
   };
 
   return [
