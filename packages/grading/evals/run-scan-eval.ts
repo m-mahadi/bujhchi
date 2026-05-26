@@ -1,0 +1,178 @@
+import * as dotenv from "dotenv";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import * as path from "node:path";
+
+import type { GradeResult, GradingContext } from "@bujhchi/types";
+
+import { gradeWithProvider } from "../src/grade.ts";
+import { createVertexGeminiProvider } from "../src/provider.ts";
+
+dotenv.config({ quiet: true });
+dotenv.config({ path: path.resolve(process.cwd(), ".env.local"), override: true, quiet: true });
+
+interface ScanEvalContext {
+  case_id: string;
+  source_eval_labels: string[];
+  subject_paper: string;
+  question_ref: string;
+  max_marks: number;
+  grading_scope: string;
+  notes: string;
+  image_paths: string[];
+  question_text: string;
+  mark_scheme_text: string;
+}
+
+interface ContextFile {
+  contexts: ScanEvalContext[];
+}
+
+const reportsDir = path.resolve(
+  process.cwd(),
+  "packages/grading/evals/reports",
+);
+const contextsPath = path.join(
+  reportsDir,
+  "block06-scan-contexts-2026-05-25.json",
+);
+
+async function main(): Promise<void> {
+  const args = new Set(process.argv.slice(2));
+  const requestedCases = valueAfter("--cases")
+    ?.split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const runAll = args.has("--all");
+  const suffix = valueAfter("--suffix") ?? "updated";
+  const promptVersion =
+    process.env.BLOCK06_PROMPT_VERSION ?? "block-06.v2-general-mechanics";
+  const modelId =
+    valueAfter("--model") ??
+    process.env.BLOCK06_GEMINI_MODEL ??
+    "gemini-3.1-flash-lite";
+
+  if (!runAll && (!requestedCases || requestedCases.length === 0)) {
+    throw new Error("Use --all or --cases case-id,case-id.");
+  }
+
+  const contextFile = JSON.parse(
+    readFileSync(contextsPath, "utf8"),
+  ) as ContextFile;
+  const selected = runAll
+    ? contextFile.contexts
+    : contextFile.contexts.filter((ctx) => requestedCases?.includes(ctx.case_id));
+
+  if (selected.length === 0) {
+    throw new Error("No matching scan eval cases selected.");
+  }
+
+  const startedAt = new Date().toISOString();
+  const results = [];
+  const provider = createVertexGeminiProvider({
+    projectId: valueAfter("--project") ?? process.env.VERTEX_PROJECT_ID ?? "bujhchi",
+    location: valueAfter("--location") ?? process.env.VERTEX_LOCATION ?? "us-central1",
+    defaultModel: modelId,
+    fallbackModel: modelId,
+    maxOutputTokens: Number(process.env.BLOCK06_GEMINI_MAX_OUTPUT_TOKENS ?? 20_000),
+  });
+  for (const scanCase of selected) {
+    const answerImages = scanCase.image_paths.map((imagePath) => {
+      if (!existsSync(imagePath)) {
+        throw new Error(`Missing image for ${scanCase.case_id}: ${imagePath}`);
+      }
+      return readFileSync(imagePath);
+    });
+    const gradingContext: GradingContext = {
+      question_text: scanCase.question_text,
+      question_max_marks: scanCase.max_marks,
+      mark_scheme_text: scanCase.mark_scheme_text,
+      answer_images: answerImages,
+      prompt_version: promptVersion,
+      model_id: modelId,
+    };
+    const result = await gradeWithProvider(gradingContext, provider);
+    results.push(flattenResult(scanCase, result, modelId));
+    process.stderr.write(
+      `${scanCase.case_id}: ${result.marks_awarded}/${result.max_marks} ${result.outcome_type}\n`,
+    );
+  }
+
+  const output = {
+    started_at: startedAt,
+    finished_at: new Date().toISOString(),
+    model_requested: modelId,
+    prompt_version: promptVersion,
+    total_cases: results.length,
+    outcomes: countBy(results.map((result) => result.outcome_type)),
+    results,
+  };
+  const outPath = path.join(
+    reportsDir,
+    `block06-real-eval-${modelId.replace(/[^\w.-]+/g, "-")}-${suffix}.json`,
+  );
+  writeFileSync(outPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
+  process.stdout.write(`${outPath}\n`);
+}
+
+function flattenResult(
+  scanCase: ScanEvalContext,
+  result: GradeResult,
+  modelRequested: string,
+): Record<string, unknown> {
+  const raw =
+    result.raw_model_output &&
+    typeof result.raw_model_output === "object" &&
+    !Array.isArray(result.raw_model_output)
+      ? (result.raw_model_output as Record<string, unknown>)
+      : {};
+  const parsedRaw =
+    raw.parsed_raw_model_output &&
+    typeof raw.parsed_raw_model_output === "object" &&
+    !Array.isArray(raw.parsed_raw_model_output)
+      ? (raw.parsed_raw_model_output as Record<string, unknown>)
+      : {};
+
+  return {
+    case_id: scanCase.case_id,
+    source_eval_labels: scanCase.source_eval_labels,
+    subject_paper: scanCase.subject_paper,
+    question_ref: scanCase.question_ref,
+    max_marks: scanCase.max_marks,
+    grading_scope: scanCase.grading_scope,
+    notes: scanCase.notes,
+    model_requested: modelRequested,
+    model_used: raw.model ?? modelRequested,
+    outcome_type: result.outcome_type,
+    marks_awarded: result.marks_awarded,
+    confidence_score: result.confidence_score,
+    feedback_student: result.feedback_student,
+    feedback_teacher: result.feedback_teacher,
+    tags: result.tags,
+    subpart_breakdown: result.subpart_breakdown,
+    transcription: parsedRaw.transcription ?? null,
+    confidence_notes: parsedRaw.confidence_notes ?? null,
+    usage_metadata: raw.usage_metadata ?? null,
+    latency_ms: raw.latency_ms ?? null,
+    image_paths: scanCase.image_paths,
+    raw_model_output: result.raw_model_output,
+  };
+}
+
+function countBy(values: string[]): Record<string, number> {
+  return values.reduce<Record<string, number>>((counts, value) => {
+    counts[value] = (counts[value] ?? 0) + 1;
+    return counts;
+  }, {});
+}
+
+function valueAfter(name: string): string | undefined {
+  const index = process.argv.indexOf(name);
+  if (index === -1) return undefined;
+  return process.argv[index + 1];
+}
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.stack ?? error.message : String(error);
+  process.stderr.write(`${message}\n`);
+  process.exitCode = 1;
+});

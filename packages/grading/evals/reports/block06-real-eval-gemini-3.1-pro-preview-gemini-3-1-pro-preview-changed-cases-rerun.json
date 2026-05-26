@@ -1,0 +1,886 @@
+{
+  "started_at": "2026-05-26T06:40:31.784Z",
+  "finished_at": "2026-05-26T06:43:29.155Z",
+  "model_requested": "gemini-3.1-pro-preview",
+  "prompt_version": "block-06.v2-general-mechanics",
+  "total_cases": 7,
+  "outcomes": {
+    "graded": 7
+  },
+  "results": [
+    {
+      "case_id": "scan-001-bangla-q4a",
+      "source_eval_labels": [
+        "eval-001"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q4(a)(i)-(viii)",
+      "max_marks": 10,
+      "grading_scope": "Grade all visible answers for Q4(a)(i)-(viii), not only old eval Q4(a)(vi).",
+      "notes": "Corrected from old 2-mark micro-scope to whole Q4(a), 10 marks.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 9,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 9/10. Excellent work! You correctly answered almost all the questions, accurately extracting the required information from the text. You lost one mark in question (vii) because you wrote about learning about trees and animals, whereas the question asked how the spoken language sounded (the correct answer was 'শ্রুতিমধুর' or sweet-sounding). Next time, make sure to read the specific question carefully to ensure your answer matches what is being asked.",
+      "feedback_teacher": "The student demonstrated a strong understanding of the text. \n(i) Correctly identified 'যশোরে' (1 mark).\n(ii) Correctly explained the meaning of home as where ancestors lived (1 mark).\n(iii) Correctly identified 'কৃষ্ণনগরে' (1 mark).\n(iv) Correctly identified flying kites (1 mark).\n(v) Correctly identified catching fish (1 mark).\n(vi) Correctly identified both methods: reading books and hearing from people (2 marks).\n(vii) Incorrect answer. The student wrote about learning about nature instead of stating that the language sounded sweet/melodious ('শ্রুতিমধুর') (0 marks).\n(viii) Correctly identified finding similarities with real life and learning from people around (2 marks).",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "4(a)(i)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly answered 'যশোরে'."
+        },
+        {
+          "label": "4(a)(ii)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly answered that it is where ancestors lived."
+        },
+        {
+          "label": "4(a)(iii)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly answered 'কৃষ্ণনগরে'."
+        },
+        {
+          "label": "4(a)(iv)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly answered flying kites ('ঘুড়ি ওড়াবার')."
+        },
+        {
+          "label": "4(a)(v)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly answered catching fish ('মাছ ধরা')."
+        },
+        {
+          "label": "4(a)(vi)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Correctly provided both points: reading books and hearing from people."
+        },
+        {
+          "label": "4(a)(vii)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Incorrect answer. The student wrote about learning about trees and animals instead of how the language sounded ('শ্রুতিমধুর')."
+        },
+        {
+          "label": "4(a)(viii)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Correctly provided both points: finding similarities with real life and learning from people around."
+        }
+      ],
+      "transcription": "a) i) যশোরে।\nii) বাড়ি বলতে লেখক বুঝে যে খানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\niii) কৃষ্ণনগরে।\niv) ঘুড়ি ওড়াবার আনন্দ পেতেন।\nv) মাছ ধরা।\nvi) বই পড়ে ও নানা শ্রেনি পেশার লোকের মুখে শুনে।\nvii) গাছ পালা ও পশু পাখির সম্পকে শেখার মত।\nviii) বাস্তব জিবনের সাথে মিল খুঁজতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিতে হয়।",
+      "confidence_notes": "All answers are clearly written and easy to evaluate against the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 6330,
+        "candidatesTokenCount": 1060,
+        "totalTokenCount": 8536,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 5238
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1060
+          }
+        ],
+        "thoughtsTokenCount": 1146
+      },
+      "latency_ms": 25733,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-001.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 6330,
+          "candidatesTokenCount": 1060,
+          "totalTokenCount": 8536,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 5238
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1060
+            }
+          ],
+          "thoughtsTokenCount": 1146
+        },
+        "latency_ms": 25733,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 9,\n  \"max_marks\": 10,\n  \"feedback_student\": \"You scored 9/10. Excellent work! You correctly answered almost all the questions, accurately extracting the required information from the text. You lost one mark in question (vii) because you wrote about learning about trees and animals, whereas the question asked how the spoken language sounded (the correct answer was 'শ্রুতিমধুর' or sweet-sounding). Next time, make sure to read the specific question carefully to ensure your answer matches what is being asked.\",\n  \"feedback_teacher\": \"The student demonstrated a strong understanding of the text. \\n(i) Correctly identified 'যশোরে' (1 mark).\\n(ii) Correctly explained the meaning of home as where ancestors lived (1 mark).\\n(iii) Correctly identified 'কৃষ্ণনগরে' (1 mark).\\n(iv) Correctly identified flying kites (1 mark).\\n(v) Correctly identified catching fish (1 mark).\\n(vi) Correctly identified both methods: reading books and hearing from people (2 marks).\\n(vii) Incorrect answer. The student wrote about learning about nature instead of stating that the language sounded sweet/melodious ('শ্রুতিমধুর') (0 marks).\\n(viii) Correctly identified finding similarities with real life and learning from people around (2 marks).\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"4(a)(i)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly answered 'যশোরে'.\"\n    },\n    {\n      \"label\": \"4(a)(ii)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly answered that it is where ancestors lived.\"\n    },\n    {\n      \"label\": \"4(a)(iii)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly answered 'কৃষ্ণনগরে'.\"\n    },\n    {\n      \"label\": \"4(a)(iv)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly answered flying kites ('ঘুড়ি ওড়াবার').\"\n    },\n    {\n      \"label\": \"4(a)(v)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly answered catching fish ('মাছ ধরা').\"\n    },\n    {\n      \"label\": \"4(a)(vi)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Correctly provided both points: reading books and hearing from people.\"\n    },\n    {\n      \"label\": \"4(a)(vii)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Incorrect answer. The student wrote about learning about trees and animals instead of how the language sounded ('শ্রুতিমধুর').\"\n    },\n    {\n      \"label\": \"4(a)(viii)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Correctly provided both points: finding similarities with real life and learning from people around.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"a) i) যশোরে।\\nii) বাড়ি বলতে লেখক বুঝে যে খানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\\niii) কৃষ্ণনগরে।\\niv) ঘুড়ি ওড়াবার আনন্দ পেতেন।\\nv) মাছ ধরা।\\nvi) বই পড়ে ও নানা শ্রেনি পেশার লোকের মুখে শুনে।\\nvii) গাছ পালা ও পশু পাখির সম্পকে শেখার মত।\\nviii) বাস্তব জিবনের সাথে মিল খুঁজতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিতে হয়।\",\n    \"confidence_notes\": \"All answers are clearly written and easy to evaluate against the mark scheme.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "a) i) যশোরে।\nii) বাড়ি বলতে লেখক বুঝে যে খানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\niii) কৃষ্ণনগরে।\niv) ঘুড়ি ওড়াবার আনন্দ পেতেন।\nv) মাছ ধরা।\nvi) বই পড়ে ও নানা শ্রেনি পেশার লোকের মুখে শুনে।\nvii) গাছ পালা ও পশু পাখির সম্পকে শেখার মত।\nviii) বাস্তব জিবনের সাথে মিল খুঁজতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিতে হয়।",
+          "confidence_notes": "All answers are clearly written and easy to evaluate against the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-004-bangla-q7",
+      "source_eval_labels": [
+        "eval-004"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q7",
+      "max_marks": 20,
+      "grading_scope": "Grade the whole Q7 translation answer.",
+      "notes": "Translation marking is segment-based.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 17,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 17/20. Your translation is generally very accurate and flows well in Bangla. You successfully translated most of the text, including complex vocabulary like 'technological methods' and 'promote learning'. However, you missed a whole sentence and a clause in the middle: 'The result was totally amazing. It was clear that when using a pen,'. Make sure to read through the original text carefully and check that every sentence has been translated.",
+      "feedback_teacher": "The student provided a strong translation for most of the text, earning 17 out of 20 marks. They successfully translated segments 1-11 and 15-20. However, they completely omitted the translation for 'The result was totally amazing. It was clear that when using a pen,' which corresponds to segments 12, 13, and 14. The rest of the translation uses appropriate vocabulary and grammar, conveying the intended meaning accurately.",
+      "tags": [
+        "omission"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "Segment 1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'Writing by hand' as 'হাতে লেখা'."
+        },
+        {
+          "label": "Segment 2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'helps in learning' as 'শেখাতে সাহায্য করে'."
+        },
+        {
+          "label": "Segment 3",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'Scientists think that' as 'বিজ্ঞানীরা মনে করে যে'."
+        },
+        {
+          "label": "Segment 4",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'it makes the brain work more' as 'এটি মস্তিষ্ককে আরও বেশি কাজ করায়'."
+        },
+        {
+          "label": "Segment 5",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'Some students were' as 'কিছু ছাত্রছাত্রীকে'."
+        },
+        {
+          "label": "Segment 6",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'asked to write what appeared on a screen' as 'স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল'."
+        },
+        {
+          "label": "Segment 7",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'They used a digital pen' as 'তারা ... একটি ডিজিটাল কলম ব্যবহার করেছিল'."
+        },
+        {
+          "label": "Segment 8",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'directly on a touchscreen' as 'সরাসরি টাচস্ক্রিনে'."
+        },
+        {
+          "label": "Segment 9",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'To type' as 'টাইপ করার জন্য'."
+        },
+        {
+          "label": "Segment 10",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'they used a single finger' as 'তারা ... একটিমাত্র আঙুল ব্যবহার'."
+        },
+        {
+          "label": "Segment 11",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'to press keys on a keyboard' as 'কীবোর্ডের কী-গুলো চাপতে'."
+        },
+        {
+          "label": "Segment 12",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Omitted translation for 'The result was totally amazing'."
+        },
+        {
+          "label": "Segment 13",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Omitted translation for 'It was clear that'."
+        },
+        {
+          "label": "Segment 14",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Omitted translation for 'when using a pen'."
+        },
+        {
+          "label": "Segment 15",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'hand movements' as 'হাতের নড়াচড়া'."
+        },
+        {
+          "label": "Segment 16",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'promote learning' as 'শেখার প্রক্রিয়াকে ত্বরান্বিত করে'."
+        },
+        {
+          "label": "Segment 17",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'It is recommended that teachers also must' as 'শিক্ষকদেরও ... পরামর্শ দেওয়া হচ্ছে'."
+        },
+        {
+          "label": "Segment 18",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'to record leaners’ work' as 'শিক্ষার্থীদের কাজ রেকর্ড করার জন্য'."
+        },
+        {
+          "label": "Segment 19",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'new technological methods such as apps on smartphones' as 'স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির'."
+        },
+        {
+          "label": "Segment 20",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly translated 'keep up with' as 'সাথে তাল মিলিয়ে চলার'."
+        }
+      ],
+      "transcription": "হাতে লেখা শেখাতে সাহায্য করে। বিজ্ঞানীরা মনে করে যে এটি মস্তিষ্ককে আরও বেশি কাজ করায়।\nকিছু ছাত্রছাত্রীকে স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল।\nতারা সরাসরি টাচস্ক্রিনে একটি ডিজিটাল কলম ব্যবহার করেছিল।\nটাইপ করার জন্য, তারা কীবোর্ডের কী-গুলো চাপতে একটিমাত্র আঙুল ব্যবহার করার সময় হাতের নড়াচড়া শেখার প্রক্রিয়াকে ত্বরান্বিত করে।\nশিক্ষার্থীদের কাজ রেকর্ড করার জন্য শিক্ষকদেরও স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির সাথে তাল মিলিয়ে চলার পরামর্শ দেওয়া হচ্ছে।",
+      "confidence_notes": "The student merged the typing sentence with the hand movement sentence, completely omitting segments 12, 13, and 14. The rest of the segments are clearly present and correctly translated.",
+      "usage_metadata": {
+        "promptTokenCount": 5655,
+        "candidatesTokenCount": 1699,
+        "totalTokenCount": 8979,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 4563
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1699
+          }
+        ],
+        "thoughtsTokenCount": 1625
+      },
+      "latency_ms": 28295,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-004.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 5655,
+          "candidatesTokenCount": 1699,
+          "totalTokenCount": 8979,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 4563
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1699
+            }
+          ],
+          "thoughtsTokenCount": 1625
+        },
+        "latency_ms": 28295,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 17,\n  \"max_marks\": 20,\n  \"feedback_student\": \"You scored 17/20. Your translation is generally very accurate and flows well in Bangla. You successfully translated most of the text, including complex vocabulary like 'technological methods' and 'promote learning'. However, you missed a whole sentence and a clause in the middle: 'The result was totally amazing. It was clear that when using a pen,'. Make sure to read through the original text carefully and check that every sentence has been translated.\",\n  \"feedback_teacher\": \"The student provided a strong translation for most of the text, earning 17 out of 20 marks. They successfully translated segments 1-11 and 15-20. However, they completely omitted the translation for 'The result was totally amazing. It was clear that when using a pen,' which corresponds to segments 12, 13, and 14. The rest of the translation uses appropriate vocabulary and grammar, conveying the intended meaning accurately.\",\n  \"tags\": [\n    \"omission\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Segment 1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'Writing by hand' as 'হাতে লেখা'.\"\n    },\n    {\n      \"label\": \"Segment 2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'helps in learning' as 'শেখাতে সাহায্য করে'.\"\n    },\n    {\n      \"label\": \"Segment 3\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'Scientists think that' as 'বিজ্ঞানীরা মনে করে যে'.\"\n    },\n    {\n      \"label\": \"Segment 4\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'it makes the brain work more' as 'এটি মস্তিষ্ককে আরও বেশি কাজ করায়'.\"\n    },\n    {\n      \"label\": \"Segment 5\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'Some students were' as 'কিছু ছাত্রছাত্রীকে'.\"\n    },\n    {\n      \"label\": \"Segment 6\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'asked to write what appeared on a screen' as 'স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল'.\"\n    },\n    {\n      \"label\": \"Segment 7\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'They used a digital pen' as 'তারা ... একটি ডিজিটাল কলম ব্যবহার করেছিল'.\"\n    },\n    {\n      \"label\": \"Segment 8\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'directly on a touchscreen' as 'সরাসরি টাচস্ক্রিনে'.\"\n    },\n    {\n      \"label\": \"Segment 9\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'To type' as 'টাইপ করার জন্য'.\"\n    },\n    {\n      \"label\": \"Segment 10\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'they used a single finger' as 'তারা ... একটিমাত্র আঙুল ব্যবহার'.\"\n    },\n    {\n      \"label\": \"Segment 11\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'to press keys on a keyboard' as 'কীবোর্ডের কী-গুলো চাপতে'.\"\n    },\n    {\n      \"label\": \"Segment 12\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Omitted translation for 'The result was totally amazing'.\"\n    },\n    {\n      \"label\": \"Segment 13\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Omitted translation for 'It was clear that'.\"\n    },\n    {\n      \"label\": \"Segment 14\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Omitted translation for 'when using a pen'.\"\n    },\n    {\n      \"label\": \"Segment 15\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'hand movements' as 'হাতের নড়াচড়া'.\"\n    },\n    {\n      \"label\": \"Segment 16\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'promote learning' as 'শেখার প্রক্রিয়াকে ত্বরান্বিত করে'.\"\n    },\n    {\n      \"label\": \"Segment 17\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'It is recommended that teachers also must' as 'শিক্ষকদেরও ... পরামর্শ দেওয়া হচ্ছে'.\"\n    },\n    {\n      \"label\": \"Segment 18\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'to record leaners’ work' as 'শিক্ষার্থীদের কাজ রেকর্ড করার জন্য'.\"\n    },\n    {\n      \"label\": \"Segment 19\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'new technological methods such as apps on smartphones' as 'স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির'.\"\n    },\n    {\n      \"label\": \"Segment 20\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly translated 'keep up with' as 'সাথে তাল মিলিয়ে চলার'.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"হাতে লেখা শেখাতে সাহায্য করে। বিজ্ঞানীরা মনে করে যে এটি মস্তিষ্ককে আরও বেশি কাজ করায়।\\nকিছু ছাত্রছাত্রীকে স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল।\\nতারা সরাসরি টাচস্ক্রিনে একটি ডিজিটাল কলম ব্যবহার করেছিল।\\nটাইপ করার জন্য, তারা কীবোর্ডের কী-গুলো চাপতে একটিমাত্র আঙুল ব্যবহার করার সময় হাতের নড়াচড়া শেখার প্রক্রিয়াকে ত্বরান্বিত করে।\\nশিক্ষার্থীদের কাজ রেকর্ড করার জন্য শিক্ষকদেরও স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির সাথে তাল মিলিয়ে চলার পরামর্শ দেওয়া হচ্ছে।\",\n    \"confidence_notes\": \"The student merged the typing sentence with the hand movement sentence, completely omitting segments 12, 13, and 14. The rest of the segments are clearly present and correctly translated.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "হাতে লেখা শেখাতে সাহায্য করে। বিজ্ঞানীরা মনে করে যে এটি মস্তিষ্ককে আরও বেশি কাজ করায়।\nকিছু ছাত্রছাত্রীকে স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল।\nতারা সরাসরি টাচস্ক্রিনে একটি ডিজিটাল কলম ব্যবহার করেছিল।\nটাইপ করার জন্য, তারা কীবোর্ডের কী-গুলো চাপতে একটিমাত্র আঙুল ব্যবহার করার সময় হাতের নড়াচড়া শেখার প্রক্রিয়াকে ত্বরান্বিত করে।\nশিক্ষার্থীদের কাজ রেকর্ড করার জন্য শিক্ষকদেরও স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির সাথে তাল মিলিয়ে চলার পরামর্শ দেওয়া হচ্ছে।",
+          "confidence_notes": "The student merged the typing sentence with the hand movement sentence, completely omitting segments 12, 13, and 14. The rest of the segments are clearly present and correctly translated."
+        }
+      }
+    },
+    {
+      "case_id": "scan-007-english-q3",
+      "source_eval_labels": [
+        "eval-007"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q3",
+      "max_marks": 10,
+      "grading_scope": "Grade the whole Q3 AO2 response.",
+      "notes": "Levels-based language and structure analysis.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 1,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 1/10. You correctly identified some of the writer's ideas, such as recycling and starting an initiative, and included a short quote. However, to get more marks, you need to explain *how* the writer uses language (like specific words, tone, or statistics) and structure (like headings or lists) to present these ideas, rather than just listing what the ideas are. Next step: Try to pick out specific words or phrases the writer uses and explain the effect they have on the reader.",
+      "feedback_teacher": "The student provides a very brief response that identifies a couple of the writer's ideas ('recycling and reusing', 'start your own initiative') and includes one limited reference. There is no analysis of language or structure. This meets the criteria for Level 1 (Basic identification and little understanding of language/structure, limited references). Awarded 1 mark at the bottom of Level 1 due to the extreme brevity and lack of focus on *how* the ideas are presented.",
+      "tags": [
+        "lack-of-analysis",
+        "too-brief"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "AO2",
+          "marks_awarded": 1,
+          "max_marks": 10,
+          "comment": "Awarded Level 1 (1 mark). The response shows basic identification of the text's content with a limited reference, but lacks any understanding or analysis of the language and structure used by the writer to achieve effects."
+        }
+      ],
+      "transcription": "3) The writer presents many ways a young person can help protect the environment such as recycling and reusing items but above all the writer told to \"start your own initiative\" By taking the first step to change. The teens can change the world step by step.",
+      "confidence_notes": "The response is very short and clearly falls into Level 1.",
+      "usage_metadata": {
+        "promptTokenCount": 7227,
+        "candidatesTokenCount": 482,
+        "totalTokenCount": 8429,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1064
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 6163
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 482
+          }
+        ],
+        "thoughtsTokenCount": 720
+      },
+      "latency_ms": 16022,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-007.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 7227,
+          "candidatesTokenCount": 482,
+          "totalTokenCount": 8429,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1064
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 6163
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 482
+            }
+          ],
+          "thoughtsTokenCount": 720
+        },
+        "latency_ms": 16022,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 1,\n  \"max_marks\": 10,\n  \"feedback_student\": \"You scored 1/10. You correctly identified some of the writer's ideas, such as recycling and starting an initiative, and included a short quote. However, to get more marks, you need to explain *how* the writer uses language (like specific words, tone, or statistics) and structure (like headings or lists) to present these ideas, rather than just listing what the ideas are. Next step: Try to pick out specific words or phrases the writer uses and explain the effect they have on the reader.\",\n  \"feedback_teacher\": \"The student provides a very brief response that identifies a couple of the writer's ideas ('recycling and reusing', 'start your own initiative') and includes one limited reference. There is no analysis of language or structure. This meets the criteria for Level 1 (Basic identification and little understanding of language/structure, limited references). Awarded 1 mark at the bottom of Level 1 due to the extreme brevity and lack of focus on *how* the ideas are presented.\",\n  \"tags\": [\n    \"lack-of-analysis\",\n    \"too-brief\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"AO2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 10,\n      \"comment\": \"Awarded Level 1 (1 mark). The response shows basic identification of the text's content with a limited reference, but lacks any understanding or analysis of the language and structure used by the writer to achieve effects.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"3) The writer presents many ways a young person can help protect the environment such as recycling and reusing items but above all the writer told to \\\"start your own initiative\\\" By taking the first step to change. The teens can change the world step by step.\",\n    \"confidence_notes\": \"The response is very short and clearly falls into Level 1.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "3) The writer presents many ways a young person can help protect the environment such as recycling and reusing items but above all the writer told to \"start your own initiative\" By taking the first step to change. The teens can change the world step by step.",
+          "confidence_notes": "The response is very short and clearly falls into Level 1."
+        }
+      }
+    },
+    {
+      "case_id": "scan-008-english-q7",
+      "source_eval_labels": [
+        "eval-008"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q7",
+      "max_marks": 15,
+      "grading_scope": "Grade the whole Q7 comparison response.",
+      "notes": "Levels-based AO3 comparison.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 4,
+      "confidence_score": 0.85,
+      "feedback_student": "4/15 marks. You have made some very clear and accurate comparisons between the two texts, correctly identifying the difference in tone (optimistic vs. urgent) and the intended audience (teens vs. world leaders). However, you lost marks because you did not include any examples or quotes from the texts to support your points. Next time, make sure to back up every point you make with a short quote from the text.",
+      "feedback_teacher": "The student response considers obvious comparisons between the texts (tone and audience) and comments on the writers' ideas and perspectives, which aligns with Level 2 criteria. They correctly identify that Text One is aimed at teens and is optimistic, while Text Two is urgent and aimed at leaders. However, the response completely lacks textual references or examples, which prevents it from moving higher in Level 2. It is awarded 4 marks (bottom of Level 2) as a best fit, rewarding the clear comparative structure despite the missing evidence.",
+      "tags": [
+        "lack_of_evidence",
+        "no_quotes",
+        "too_short"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "AO3 Comparison",
+          "marks_awarded": 4,
+          "max_marks": 15,
+          "comment": "The response meets the first two bullet points of Level 2 by making obvious comparisons between the texts' tones and audiences. However, it fails to provide any textual references, keeping it at the bottom of the level."
+        }
+      ],
+      "transcription": "Eval 008\n\nThe primary difference between the two text lies in the tone and intended emotional impact. Text One has a optimistic, intructional and encouraging tone. Written a blog by Isha Reddy. It is aimed at teens as words of encouragement.\n\nIn contrast, Text two employs an urgent, critical and uncompromising tone characteristics of Greta Thunberg. Rather than easing the reader's anxiety, Thunburg purposefully increases the reader's anxiety. Her words are aimed at the worlds leaders who hold true power.",
+      "confidence_notes": "The response clearly compares the texts but lacks any quotes. Placed at the bottom of Level 2 as a best fit.",
+      "usage_metadata": {
+        "promptTokenCount": 9912,
+        "candidatesTokenCount": 549,
+        "totalTokenCount": 11665,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1080
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 8832
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 549
+          }
+        ],
+        "thoughtsTokenCount": 1204
+      },
+      "latency_ms": 19466,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-008.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 9912,
+          "candidatesTokenCount": 549,
+          "totalTokenCount": 11665,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1080
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 8832
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 549
+            }
+          ],
+          "thoughtsTokenCount": 1204
+        },
+        "latency_ms": 19466,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 4,\n  \"max_marks\": 15,\n  \"feedback_student\": \"4/15 marks. You have made some very clear and accurate comparisons between the two texts, correctly identifying the difference in tone (optimistic vs. urgent) and the intended audience (teens vs. world leaders). However, you lost marks because you did not include any examples or quotes from the texts to support your points. Next time, make sure to back up every point you make with a short quote from the text.\",\n  \"feedback_teacher\": \"The student response considers obvious comparisons between the texts (tone and audience) and comments on the writers' ideas and perspectives, which aligns with Level 2 criteria. They correctly identify that Text One is aimed at teens and is optimistic, while Text Two is urgent and aimed at leaders. However, the response completely lacks textual references or examples, which prevents it from moving higher in Level 2. It is awarded 4 marks (bottom of Level 2) as a best fit, rewarding the clear comparative structure despite the missing evidence.\",\n  \"tags\": [\n    \"lack_of_evidence\",\n    \"no_quotes\",\n    \"too_short\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"AO3 Comparison\",\n      \"marks_awarded\": 4,\n      \"max_marks\": 15,\n      \"comment\": \"The response meets the first two bullet points of Level 2 by making obvious comparisons between the texts' tones and audiences. However, it fails to provide any textual references, keeping it at the bottom of the level.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval 008\\n\\nThe primary difference between the two text lies in the tone and intended emotional impact. Text One has a optimistic, intructional and encouraging tone. Written a blog by Isha Reddy. It is aimed at teens as words of encouragement.\\n\\nIn contrast, Text two employs an urgent, critical and uncompromising tone characteristics of Greta Thunberg. Rather than easing the reader's anxiety, Thunburg purposefully increases the reader's anxiety. Her words are aimed at the worlds leaders who hold true power.\",\n    \"confidence_notes\": \"The response clearly compares the texts but lacks any quotes. Placed at the bottom of Level 2 as a best fit.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval 008\n\nThe primary difference between the two text lies in the tone and intended emotional impact. Text One has a optimistic, intructional and encouraging tone. Written a blog by Isha Reddy. It is aimed at teens as words of encouragement.\n\nIn contrast, Text two employs an urgent, critical and uncompromising tone characteristics of Greta Thunberg. Rather than easing the reader's anxiety, Thunburg purposefully increases the reader's anxiety. Her words are aimed at the worlds leaders who hold true power.",
+          "confidence_notes": "The response clearly compares the texts but lacks any quotes. Placed at the bottom of Level 2 as a best fit."
+        }
+      }
+    },
+    {
+      "case_id": "scan-011-math-q15-q16",
+      "source_eval_labels": [
+        "eval-012"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q15 and Q16",
+      "max_marks": 8,
+      "grading_scope": "Grade the visible answers for Q15(a), Q15(b), and Q16.",
+      "notes": "The scan includes the old unmatched Q15 plus Q16.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 6,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 6/8 marks. In Q15(a) and Q15(b), you factorised the expressions perfectly (note that you used 'n' instead of 'x' in part b, but the factorisation method is correct). In Q16, you correctly converted the mixed numbers to improper fractions and showed the cancelling method to multiply them. However, you lost the final two marks because you did not show the working for adding 1/6 and 21/4 with a common denominator. The question explicitly asks you to 'show all your working', so you must write down the intermediate step (e.g., 2/12 + 63/12) before writing the final answer.",
+      "feedback_teacher": "Q15(a): The student correctly factorised to 6a(1 + 4b), earning M1 and A1.\nQ15(b): The student factorised correctly to (n-3)(n-4). Although they used 'n' instead of 'x', the factorisation is correct and earns B2.\nQ16: The student correctly converted to improper fractions 15/8 and 14/5 (M1). They showed cancelling to multiply them, resulting in 21/4 (M1 dep). However, they did not show a correct method to add the fractions using a common denominator (e.g., 2/12 + 63/12), which is required by the mark scheme for the independent M1. Because the question states 'showing all your working', jumping straight to 65/12 loses this M1. The final A1 is dependent on all 3 M marks, so it is also lost.",
+      "tags": [
+        "missing_working"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "15(a)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Correct fully factorised expression 6a(1 + 4b)."
+        },
+        {
+          "label": "15(b)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Correct factorisation. The use of 'n' instead of 'x' is accepted as a minor transcription error."
+        },
+        {
+          "label": "16 - M1 (improper fractions)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Both improper fractions 15/8 and 14/5 are correct."
+        },
+        {
+          "label": "16 - M1 (multiply)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct method to multiply shown via cancelling on the fractions."
+        },
+        {
+          "label": "16 - M1 (add)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No working shown for adding 1/6 and 21/4. The mark scheme requires seeing the fractions with a common denominator."
+        },
+        {
+          "label": "16 - A1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Dependent on all 3 M marks being awarded."
+        }
+      ],
+      "transcription": "Eval - 012\n15\na) 6a + 24ab\n=> 6a(1 + 4b)\n\nb) n^2 - 7n + 12\n=> n^2 - 4n - 3n + 12\n=> n(n - 4) - 3(n - 4)\n=> (n - 3)(n - 4)\n\n16\n=> 1/6 + (1 7/8 + 2 4/5)\n=> 1/6 + (15/8 * 14/5)  [with cancelling shown: 15 crossed out to 3, 5 to 1; 14 to 7, 8 to 4]\n=> 1/6 + 21/4\n=> 65/12\n=> 5 5/12",
+      "confidence_notes": "The student used 'n' instead of 'x' in 15(b), which is a minor slip and does not invalidate the factorisation skill being tested. In Q16, the lack of working for the addition step clearly violates the 'showing all your working' instruction and the specific M1 requirement for a common denominator.",
+      "usage_metadata": {
+        "promptTokenCount": 4174,
+        "candidatesTokenCount": 1139,
+        "totalTokenCount": 6600,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 3082
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1139
+          }
+        ],
+        "thoughtsTokenCount": 1287
+      },
+      "latency_ms": 23753,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-011.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4174,
+          "candidatesTokenCount": 1139,
+          "totalTokenCount": 6600,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 3082
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1139
+            }
+          ],
+          "thoughtsTokenCount": 1287
+        },
+        "latency_ms": 23753,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 6,\n  \"max_marks\": 8,\n  \"feedback_student\": \"You scored 6/8 marks. In Q15(a) and Q15(b), you factorised the expressions perfectly (note that you used 'n' instead of 'x' in part b, but the factorisation method is correct). In Q16, you correctly converted the mixed numbers to improper fractions and showed the cancelling method to multiply them. However, you lost the final two marks because you did not show the working for adding 1/6 and 21/4 with a common denominator. The question explicitly asks you to 'show all your working', so you must write down the intermediate step (e.g., 2/12 + 63/12) before writing the final answer.\",\n  \"feedback_teacher\": \"Q15(a): The student correctly factorised to 6a(1 + 4b), earning M1 and A1.\\nQ15(b): The student factorised correctly to (n-3)(n-4). Although they used 'n' instead of 'x', the factorisation is correct and earns B2.\\nQ16: The student correctly converted to improper fractions 15/8 and 14/5 (M1). They showed cancelling to multiply them, resulting in 21/4 (M1 dep). However, they did not show a correct method to add the fractions using a common denominator (e.g., 2/12 + 63/12), which is required by the mark scheme for the independent M1. Because the question states 'showing all your working', jumping straight to 65/12 loses this M1. The final A1 is dependent on all 3 M marks, so it is also lost.\",\n  \"tags\": [\n    \"missing_working\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"15(a)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Correct fully factorised expression 6a(1 + 4b).\"\n    },\n    {\n      \"label\": \"15(b)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Correct factorisation. The use of 'n' instead of 'x' is accepted as a minor transcription error.\"\n    },\n    {\n      \"label\": \"16 - M1 (improper fractions)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Both improper fractions 15/8 and 14/5 are correct.\"\n    },\n    {\n      \"label\": \"16 - M1 (multiply)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct method to multiply shown via cancelling on the fractions.\"\n    },\n    {\n      \"label\": \"16 - M1 (add)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No working shown for adding 1/6 and 21/4. The mark scheme requires seeing the fractions with a common denominator.\"\n    },\n    {\n      \"label\": \"16 - A1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Dependent on all 3 M marks being awarded.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval - 012\\n15\\na) 6a + 24ab\\n=> 6a(1 + 4b)\\n\\nb) n^2 - 7n + 12\\n=> n^2 - 4n - 3n + 12\\n=> n(n - 4) - 3(n - 4)\\n=> (n - 3)(n - 4)\\n\\n16\\n=> 1/6 + (1 7/8 + 2 4/5)\\n=> 1/6 + (15/8 * 14/5)  [with cancelling shown: 15 crossed out to 3, 5 to 1; 14 to 7, 8 to 4]\\n=> 1/6 + 21/4\\n=> 65/12\\n=> 5 5/12\",\n    \"confidence_notes\": \"The student used 'n' instead of 'x' in 15(b), which is a minor slip and does not invalidate the factorisation skill being tested. In Q16, the lack of working for the addition step clearly violates the 'showing all your working' instruction and the specific M1 requirement for a common denominator.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval - 012\n15\na) 6a + 24ab\n=> 6a(1 + 4b)\n\nb) n^2 - 7n + 12\n=> n^2 - 4n - 3n + 12\n=> n(n - 4) - 3(n - 4)\n=> (n - 3)(n - 4)\n\n16\n=> 1/6 + (1 7/8 + 2 4/5)\n=> 1/6 + (15/8 * 14/5)  [with cancelling shown: 15 crossed out to 3, 5 to 1; 14 to 7, 8 to 4]\n=> 1/6 + 21/4\n=> 65/12\n=> 5 5/12",
+          "confidence_notes": "The student used 'n' instead of 'x' in 15(b), which is a minor slip and does not invalidate the factorisation skill being tested. In Q16, the lack of working for the addition step clearly violates the 'showing all your working' instruction and the specific M1 requirement for a common denominator."
+        }
+      }
+    },
+    {
+      "case_id": "scan-012-math-q21",
+      "source_eval_labels": [
+        "eval-013"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q21",
+      "max_marks": 4,
+      "grading_scope": "Grade Q21 only.",
+      "notes": "Bounds and rounding.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 1,
+      "confidence_score": 0.85,
+      "feedback_student": "You scored 1/4 marks. You correctly identified the formula for time (Distance / Speed) and applied it to the given values. However, to find the upper bound for the difference in time, you needed to use the upper and lower bounds of the given distances and speeds, rather than the exact values. Next time, remember to calculate the bounds for each value first when a question asks for an upper or lower bound.",
+      "feedback_teacher": "The student correctly used the formula Time = Distance / Speed with the given values (110/90 and 35/60), which satisfies the condition for the second M1 mark (x/a where 105 <= x <= 115 and 85 <= a <= 95). However, they did not calculate or use any upper or lower bounds, so the first M1, third M1, and the final A1 marks cannot be awarded.",
+      "tags": [
+        "bounds",
+        "method_without_bounds"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "M1 (Bounds)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No correct lower or upper bounds were stated or used."
+        },
+        {
+          "label": "M1 (Time method)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "A correct method to find the time travelled by one car was shown using the original values (110/90 and 35/60), which fall within the acceptable ranges for this method mark."
+        },
+        {
+          "label": "M1 (Difference method)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "The method to find the difference in time did not use the correct combination of upper and lower bounds."
+        },
+        {
+          "label": "A1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "The final answer is incorrect as bounds were not used."
+        }
+      ],
+      "transcription": "Eval - 013\n=> d/s = T\n=> d/s - d/s\n=> 110/90 - 35/60\n=> 0.639",
+      "confidence_notes": "The student used the exact values rather than bounds. The second M1 allows x/a where 105 <= x <= 115 and 85 <= a <= 95, which includes 110/90. Awarded 1 mark for this method.",
+      "usage_metadata": {
+        "promptTokenCount": 4524,
+        "candidatesTokenCount": 682,
+        "totalTokenCount": 6706,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3449
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1075
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 682
+          }
+        ],
+        "thoughtsTokenCount": 1500
+      },
+      "latency_ms": 27626,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-012.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4524,
+          "candidatesTokenCount": 682,
+          "totalTokenCount": 6706,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 3449
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1075
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 682
+            }
+          ],
+          "thoughtsTokenCount": 1500
+        },
+        "latency_ms": 27626,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 1,\n  \"max_marks\": 4,\n  \"feedback_student\": \"You scored 1/4 marks. You correctly identified the formula for time (Distance / Speed) and applied it to the given values. However, to find the upper bound for the difference in time, you needed to use the upper and lower bounds of the given distances and speeds, rather than the exact values. Next time, remember to calculate the bounds for each value first when a question asks for an upper or lower bound.\",\n  \"feedback_teacher\": \"The student correctly used the formula Time = Distance / Speed with the given values (110/90 and 35/60), which satisfies the condition for the second M1 mark (x/a where 105 <= x <= 115 and 85 <= a <= 95). However, they did not calculate or use any upper or lower bounds, so the first M1, third M1, and the final A1 marks cannot be awarded.\",\n  \"tags\": [\n    \"bounds\",\n    \"method_without_bounds\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M1 (Bounds)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No correct lower or upper bounds were stated or used.\"\n    },\n    {\n      \"label\": \"M1 (Time method)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"A correct method to find the time travelled by one car was shown using the original values (110/90 and 35/60), which fall within the acceptable ranges for this method mark.\"\n    },\n    {\n      \"label\": \"M1 (Difference method)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"The method to find the difference in time did not use the correct combination of upper and lower bounds.\"\n    },\n    {\n      \"label\": \"A1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"The final answer is incorrect as bounds were not used.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval - 013\\n=> d/s = T\\n=> d/s - d/s\\n=> 110/90 - 35/60\\n=> 0.639\",\n    \"confidence_notes\": \"The student used the exact values rather than bounds. The second M1 allows x/a where 105 <= x <= 115 and 85 <= a <= 95, which includes 110/90. Awarded 1 mark for this method.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval - 013\n=> d/s = T\n=> d/s - d/s\n=> 110/90 - 35/60\n=> 0.639",
+          "confidence_notes": "The student used the exact values rather than bounds. The second M1 allows x/a where 105 <= x <= 115 and 85 <= a <= 95, which includes 110/90. Awarded 1 mark for this method."
+        }
+      }
+    },
+    {
+      "case_id": "scan-014-physics-q3",
+      "source_eval_labels": [
+        "eval-015",
+        "eval-016"
+      ],
+      "subject_paper": "Physics 4PH1/1P",
+      "question_ref": "Q3(a)-(d)",
+      "max_marks": 10,
+      "grading_scope": "Grade the full visible Q3 answer across both scan pages: Q3(a), Q3(b)(i), Q3(b)(ii), Q3(c), and Q3(d).",
+      "notes": "Combines old eval-015 and eval-016 into the whole Q3 scan answer.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 8,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 8/10. Great work on identifying the similarities between the waves, calculating the time correctly, and explaining the difference in drying times based on absorption and reflection. For the differences between visible light and infrared, remember to be specific about which wave has the longer wavelength or higher frequency, rather than just stating they are different.",
+      "feedback_teacher": "The student correctly identified 'burns' for Q3(a). For Q3(b)(i), they correctly stated both are transverse and travel at the same speed. For Q3(b)(ii), the student failed to specify which wave has the longer wavelength, and stating one can be seen while the other cannot is not credited as a property difference in the mark scheme. Q3(c) shows full correct working and evaluation. Q3(d) correctly identifies that white reflects more and black absorbs more energy, earning both marks.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "Q3(a)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded 1 mark for mentioning 'burns'."
+        },
+        {
+          "label": "Q3(b)(i)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Awarded 1 mark for 'travel at the same speed' and 1 mark for 'transverse wave'."
+        },
+        {
+          "label": "Q3(b)(ii)",
+          "marks_awarded": 0,
+          "max_marks": 2,
+          "comment": "No marks awarded. 'Different wave lengths' is not specific enough (must state which is longer/shorter), and visibility is not credited as a property difference in the mark scheme."
+        },
+        {
+          "label": "Q3(c)",
+          "marks_awarded": 3,
+          "max_marks": 3,
+          "comment": "Awarded 3 marks for correct rearrangement, substitution, and final answer."
+        },
+        {
+          "label": "Q3(d)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Awarded 2 marks for stating white paint reflects more energy and black paint absorbs more energy."
+        }
+      ],
+      "transcription": "Eval-015\n3\na) It may cause burns if over exposed\nb) i) 1) Both travel at the same speed\n2) Both are transverse wave.\nii) 1) Infared cannot be seen visible light can be seen.\n2) They have different wave lenghts\n\nEval-016\nc) time = distance / speed\n= 1.5 / 3.0 x 10^8\n= 5 x 10^-9 s\nd) Since white paint reflects more energy it takes more time to dry than black paint which absorbs more energy",
+      "confidence_notes": "All answers are clear and easily matched to the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 5497,
+        "candidatesTokenCount": 766,
+        "totalTokenCount": 7194,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3330
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 2167
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 766
+          }
+        ],
+        "thoughtsTokenCount": 931
+      },
+      "latency_ms": 18961,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-014.jpg",
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-015.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 5497,
+          "candidatesTokenCount": 766,
+          "totalTokenCount": 7194,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 3330
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 2167
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 766
+            }
+          ],
+          "thoughtsTokenCount": 931
+        },
+        "latency_ms": 18961,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 8,\n  \"max_marks\": 10,\n  \"feedback_student\": \"You scored 8/10. Great work on identifying the similarities between the waves, calculating the time correctly, and explaining the difference in drying times based on absorption and reflection. For the differences between visible light and infrared, remember to be specific about which wave has the longer wavelength or higher frequency, rather than just stating they are different.\",\n  \"feedback_teacher\": \"The student correctly identified 'burns' for Q3(a). For Q3(b)(i), they correctly stated both are transverse and travel at the same speed. For Q3(b)(ii), the student failed to specify which wave has the longer wavelength, and stating one can be seen while the other cannot is not credited as a property difference in the mark scheme. Q3(c) shows full correct working and evaluation. Q3(d) correctly identifies that white reflects more and black absorbs more energy, earning both marks.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Q3(a)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded 1 mark for mentioning 'burns'.\"\n    },\n    {\n      \"label\": \"Q3(b)(i)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Awarded 1 mark for 'travel at the same speed' and 1 mark for 'transverse wave'.\"\n    },\n    {\n      \"label\": \"Q3(b)(ii)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 2,\n      \"comment\": \"No marks awarded. 'Different wave lengths' is not specific enough (must state which is longer/shorter), and visibility is not credited as a property difference in the mark scheme.\"\n    },\n    {\n      \"label\": \"Q3(c)\",\n      \"marks_awarded\": 3,\n      \"max_marks\": 3,\n      \"comment\": \"Awarded 3 marks for correct rearrangement, substitution, and final answer.\"\n    },\n    {\n      \"label\": \"Q3(d)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Awarded 2 marks for stating white paint reflects more energy and black paint absorbs more energy.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-015\\n3\\na) It may cause burns if over exposed\\nb) i) 1) Both travel at the same speed\\n2) Both are transverse wave.\\nii) 1) Infared cannot be seen visible light can be seen.\\n2) They have different wave lenghts\\n\\nEval-016\\nc) time = distance / speed\\n= 1.5 / 3.0 x 10^8\\n= 5 x 10^-9 s\\nd) Since white paint reflects more energy it takes more time to dry than black paint which absorbs more energy\",\n    \"confidence_notes\": \"All answers are clear and easily matched to the mark scheme.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-015\n3\na) It may cause burns if over exposed\nb) i) 1) Both travel at the same speed\n2) Both are transverse wave.\nii) 1) Infared cannot be seen visible light can be seen.\n2) They have different wave lenghts\n\nEval-016\nc) time = distance / speed\n= 1.5 / 3.0 x 10^8\n= 5 x 10^-9 s\nd) Since white paint reflects more energy it takes more time to dry than black paint which absorbs more energy",
+          "confidence_notes": "All answers are clear and easily matched to the mark scheme."
+        }
+      }
+    }
+  ]
+}

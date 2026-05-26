@@ -1,0 +1,2521 @@
+{
+  "started_at": "2026-05-25T19:04:57.667Z",
+  "finished_at": "2026-05-25T19:13:09.768Z",
+  "model_requested": "gemini-3.1-pro-preview",
+  "prompt_version": "block-06.v2-general-mechanics",
+  "total_cases": 21,
+  "outcomes": {
+    "graded": 21
+  },
+  "results": [
+    {
+      "case_id": "scan-001-bangla-q4a",
+      "source_eval_labels": [
+        "eval-001"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q4(a)(i)-(viii)",
+      "max_marks": 10,
+      "grading_scope": "Grade all visible answers for Q4(a)(i)-(viii), not only old eval Q4(a)(vi).",
+      "notes": "Corrected from old 2-mark micro-scope to whole Q4(a), 10 marks.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 9,
+      "confidence_score": 1,
+      "feedback_student": "You scored 9/10. Excellent work! You correctly answered almost all the questions, showing a strong understanding of the text. You lost one mark in question (vii) because you wrote about learning about plants and animals, whereas the question asked how the spoken language sounded (the correct answer was 'শ্রুতিমধুর' or sweet-sounding). Next time, make sure to read the specific question carefully to ensure your answer matches what is being asked.",
+      "feedback_teacher": "The student demonstrated excellent comprehension of the passage. \n- Q4(a)(i): Correctly identified 'যশোরে' (1 mark).\n- Q4(a)(ii): Correctly explained 'যে খানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস' (1 mark).\n- Q4(a)(iii): Correctly identified 'কৃষ্ণনগরে' (1 mark).\n- Q4(a)(iv): Correctly identified 'ঘুড়ি ওড়াবার' (1 mark).\n- Q4(a)(v): Correctly identified 'মাছ ধরা' (1 mark).\n- Q4(a)(vi): Correctly identified both points: 'বই পড়ে' and 'লোকের মুখে শুনে' (2 marks).\n- Q4(a)(vii): Incorrect answer. The student wrote 'গাছ পালা ও পশু পাখির সম্পকে শেখার মত' instead of 'শ্রুতিমধুর' (0 marks).\n- Q4(a)(viii): Correctly identified both points: 'বাস্তব জিবনের সাথে মিল খুঁজতে হয়' and 'চারপাশের লোকজনের কাছ থেকে জেনে নিতে হয়' (2 marks).",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "4(a)(i)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly identified 'যশোরে'."
+        },
+        {
+          "label": "4(a)(ii)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly explained the meaning of 'বাড়ি' according to the author."
+        },
+        {
+          "label": "4(a)(iii)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly identified 'কৃষ্ণনগরে'."
+        },
+        {
+          "label": "4(a)(iv)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly identified flying kites ('ঘুড়ি ওড়াবার')."
+        },
+        {
+          "label": "4(a)(v)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly identified catching fish ('মাছ ধরা')."
+        },
+        {
+          "label": "4(a)(vi)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Correctly provided two ways: reading books and listening to people."
+        },
+        {
+          "label": "4(a)(vii)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Incorrect answer. The question asks how the spoken language sounded, which should be 'শ্রুতিমধুর' (sweet-sounding)."
+        },
+        {
+          "label": "4(a)(viii)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Correctly provided two ways: finding similarities with real life and asking people around."
+        }
+      ],
+      "transcription": "a) i) যশোরে।\nii) বাড়ি বলতে লেখক বুঝে যে খানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\niii) কৃষ্ণনগরে।\niv) ঘুড়ি ওড়াবার আনন্দ পেতেন।\nv) মাছ ধরা।\nvi) বই পড়ে ও নানা শ্রেনি পেশার লোকের মুখে শুনে।\nvii) গাছ পালা ও পশু পাখির সম্পকে শেখার মত।\nviii) বাস্তব জিবনের সাথে মিল খুঁজতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিতে হয়।",
+      "confidence_notes": "All answers are clearly written and easy to evaluate against the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 6330,
+        "candidatesTokenCount": 1029,
+        "totalTokenCount": 8332,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 5238
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1029
+          }
+        ],
+        "thoughtsTokenCount": 973
+      },
+      "latency_ms": 23695,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-001.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 6330,
+          "candidatesTokenCount": 1029,
+          "totalTokenCount": 8332,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 5238
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1029
+            }
+          ],
+          "thoughtsTokenCount": 973
+        },
+        "latency_ms": 23695,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 9,\n  \"max_marks\": 10,\n  \"feedback_student\": \"You scored 9/10. Excellent work! You correctly answered almost all the questions, showing a strong understanding of the text. You lost one mark in question (vii) because you wrote about learning about plants and animals, whereas the question asked how the spoken language sounded (the correct answer was 'শ্রুতিমধুর' or sweet-sounding). Next time, make sure to read the specific question carefully to ensure your answer matches what is being asked.\",\n  \"feedback_teacher\": \"The student demonstrated excellent comprehension of the passage. \\n- Q4(a)(i): Correctly identified 'যশোরে' (1 mark).\\n- Q4(a)(ii): Correctly explained 'যে খানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস' (1 mark).\\n- Q4(a)(iii): Correctly identified 'কৃষ্ণনগরে' (1 mark).\\n- Q4(a)(iv): Correctly identified 'ঘুড়ি ওড়াবার' (1 mark).\\n- Q4(a)(v): Correctly identified 'মাছ ধরা' (1 mark).\\n- Q4(a)(vi): Correctly identified both points: 'বই পড়ে' and 'লোকের মুখে শুনে' (2 marks).\\n- Q4(a)(vii): Incorrect answer. The student wrote 'গাছ পালা ও পশু পাখির সম্পকে শেখার মত' instead of 'শ্রুতিমধুর' (0 marks).\\n- Q4(a)(viii): Correctly identified both points: 'বাস্তব জিবনের সাথে মিল খুঁজতে হয়' and 'চারপাশের লোকজনের কাছ থেকে জেনে নিতে হয়' (2 marks).\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"4(a)(i)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly identified 'যশোরে'.\"\n    },\n    {\n      \"label\": \"4(a)(ii)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly explained the meaning of 'বাড়ি' according to the author.\"\n    },\n    {\n      \"label\": \"4(a)(iii)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly identified 'কৃষ্ণনগরে'.\"\n    },\n    {\n      \"label\": \"4(a)(iv)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly identified flying kites ('ঘুড়ি ওড়াবার').\"\n    },\n    {\n      \"label\": \"4(a)(v)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly identified catching fish ('মাছ ধরা').\"\n    },\n    {\n      \"label\": \"4(a)(vi)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Correctly provided two ways: reading books and listening to people.\"\n    },\n    {\n      \"label\": \"4(a)(vii)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Incorrect answer. The question asks how the spoken language sounded, which should be 'শ্রুতিমধুর' (sweet-sounding).\"\n    },\n    {\n      \"label\": \"4(a)(viii)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Correctly provided two ways: finding similarities with real life and asking people around.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"a) i) যশোরে।\\nii) বাড়ি বলতে লেখক বুঝে যে খানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\\niii) কৃষ্ণনগরে।\\niv) ঘুড়ি ওড়াবার আনন্দ পেতেন।\\nv) মাছ ধরা।\\nvi) বই পড়ে ও নানা শ্রেনি পেশার লোকের মুখে শুনে।\\nvii) গাছ পালা ও পশু পাখির সম্পকে শেখার মত।\\nviii) বাস্তব জিবনের সাথে মিল খুঁজতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিতে হয়।\",\n    \"confidence_notes\": \"All answers are clearly written and easy to evaluate against the mark scheme.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "a) i) যশোরে।\nii) বাড়ি বলতে লেখক বুঝে যে খানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\niii) কৃষ্ণনগরে।\niv) ঘুড়ি ওড়াবার আনন্দ পেতেন।\nv) মাছ ধরা।\nvi) বই পড়ে ও নানা শ্রেনি পেশার লোকের মুখে শুনে।\nvii) গাছ পালা ও পশু পাখির সম্পকে শেখার মত।\nviii) বাস্তব জিবনের সাথে মিল খুঁজতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিতে হয়।",
+          "confidence_notes": "All answers are clearly written and easy to evaluate against the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-002-bangla-q4b",
+      "source_eval_labels": [
+        "eval-002"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q4(b)(i)-(ii)",
+      "max_marks": 4,
+      "grading_scope": "Grade all visible answers for Q4(b)(i)-(ii).",
+      "notes": "This is just Q4(b), 4 marks, not whole Q4 for 14 marks.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 3,
+      "confidence_score": 1,
+      "feedback_student": "You scored 3/4 marks. In part (i), you correctly identified that using the regional language helps prove sincerity (আন্তরিকতা). However, writing a report is not the correct future use according to the text; it should be about learning the culture or standard language more easily. In part (ii), you correctly identified both the limitation of regional language (not understood by people from other regions) and the importance of standard language (it is for everyone). Next time, ensure you read the text carefully to find the specific future benefits mentioned by the speaker.",
+      "feedback_teacher": "For Q4(b)(i), the student correctly mentioned 'নিজের আন্তরিকতা প্রমান করা যায়', earning the first mark for 'আন্তরিকতা'. For the second point, the student wrote 'ভবিষ্যতে একটি প্রতিবেদন লিখবো', which is explicitly listed in the 'Reject' column of the mark scheme ('প্রশযনিদন শেখনি'). Thus, 0 marks for the second point.\nFor Q4(b)(ii), the student wrote 'এক অঞ্চলের আঞ্চলিক ভাষা অন্য অঞ্চলের লোকজন সহজে বুঝতে পারবে না', which perfectly matches the first point in the mark scheme. The student also wrote 'প্রমিত ভাষা কিন্তু সকলের জন্য', which matches the second point ('প্রশময িাষা সকনের িিিিানরর জনি'). Thus, 2 marks were awarded for this part.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "4(b)(i) Point 1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded 1 mark for mentioning 'নিজের আন্তরিকতা প্রমান করা যায়', which matches the mark scheme requirement for 'আন্তরিকতা'."
+        },
+        {
+          "label": "4(b)(i) Point 2",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No mark awarded. The student wrote 'প্রতিবেদন লিখবো', which is explicitly rejected in the mark scheme."
+        },
+        {
+          "label": "4(b)(ii) Point 1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded 1 mark for 'এক অঞ্চলের আঞ্চলিক ভাষা অন্য অঞ্চলের লোকজন সহজে বুঝতে পারবে না', matching the mark scheme."
+        },
+        {
+          "label": "4(b)(ii) Point 2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded 1 mark for 'প্রমিত ভাষা কিন্তু সকলের জন্য', matching the mark scheme requirement."
+        }
+      ],
+      "transcription": "i) আঞ্চলিক ভাষায় কথা বললে নিজের আন্তরিকতা প্রমান করা যায়। আঞ্চলিক ভাষা ব্যাবহার করে ভবিষ্যতে একটি প্রতিবেদন লিখবো।\nii) এক অঞ্চলের আঞ্চলিক ভাষা অন্য অঞ্চলের লোকজন সহজে বুঝতে পারবে না। প্রমিত ভাষা কিন্তু সকলের জন্য আর আঞ্চলিক ভাষা মূলত একটি বিশেষ অঞ্চলের।",
+      "confidence_notes": "The student's handwriting is clear and the answers map directly to the mark scheme points and reject columns.",
+      "usage_metadata": {
+        "promptTokenCount": 6447,
+        "candidatesTokenCount": 964,
+        "totalTokenCount": 8197,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1080
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 5367
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 964
+          }
+        ],
+        "thoughtsTokenCount": 786
+      },
+      "latency_ms": 18771,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-002.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 6447,
+          "candidatesTokenCount": 964,
+          "totalTokenCount": 8197,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1080
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 5367
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 964
+            }
+          ],
+          "thoughtsTokenCount": 786
+        },
+        "latency_ms": 18771,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 3,\n  \"max_marks\": 4,\n  \"feedback_student\": \"You scored 3/4 marks. In part (i), you correctly identified that using the regional language helps prove sincerity (আন্তরিকতা). However, writing a report is not the correct future use according to the text; it should be about learning the culture or standard language more easily. In part (ii), you correctly identified both the limitation of regional language (not understood by people from other regions) and the importance of standard language (it is for everyone). Next time, ensure you read the text carefully to find the specific future benefits mentioned by the speaker.\",\n  \"feedback_teacher\": \"For Q4(b)(i), the student correctly mentioned 'নিজের আন্তরিকতা প্রমান করা যায়', earning the first mark for 'আন্তরিকতা'. For the second point, the student wrote 'ভবিষ্যতে একটি প্রতিবেদন লিখবো', which is explicitly listed in the 'Reject' column of the mark scheme ('প্রশযনিদন শেখনি'). Thus, 0 marks for the second point.\\nFor Q4(b)(ii), the student wrote 'এক অঞ্চলের আঞ্চলিক ভাষা অন্য অঞ্চলের লোকজন সহজে বুঝতে পারবে না', which perfectly matches the first point in the mark scheme. The student also wrote 'প্রমিত ভাষা কিন্তু সকলের জন্য', which matches the second point ('প্রশময িাষা সকনের িিিিানরর জনি'). Thus, 2 marks were awarded for this part.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"4(b)(i) Point 1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded 1 mark for mentioning 'নিজের আন্তরিকতা প্রমান করা যায়', which matches the mark scheme requirement for 'আন্তরিকতা'.\"\n    },\n    {\n      \"label\": \"4(b)(i) Point 2\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No mark awarded. The student wrote 'প্রতিবেদন লিখবো', which is explicitly rejected in the mark scheme.\"\n    },\n    {\n      \"label\": \"4(b)(ii) Point 1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded 1 mark for 'এক অঞ্চলের আঞ্চলিক ভাষা অন্য অঞ্চলের লোকজন সহজে বুঝতে পারবে না', matching the mark scheme.\"\n    },\n    {\n      \"label\": \"4(b)(ii) Point 2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded 1 mark for 'প্রমিত ভাষা কিন্তু সকলের জন্য', matching the mark scheme requirement.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"i) আঞ্চলিক ভাষায় কথা বললে নিজের আন্তরিকতা প্রমান করা যায়। আঞ্চলিক ভাষা ব্যাবহার করে ভবিষ্যতে একটি প্রতিবেদন লিখবো।\\nii) এক অঞ্চলের আঞ্চলিক ভাষা অন্য অঞ্চলের লোকজন সহজে বুঝতে পারবে না। প্রমিত ভাষা কিন্তু সকলের জন্য আর আঞ্চলিক ভাষা মূলত একটি বিশেষ অঞ্চলের।\",\n    \"confidence_notes\": \"The student's handwriting is clear and the answers map directly to the mark scheme points and reject columns.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "i) আঞ্চলিক ভাষায় কথা বললে নিজের আন্তরিকতা প্রমান করা যায়। আঞ্চলিক ভাষা ব্যাবহার করে ভবিষ্যতে একটি প্রতিবেদন লিখবো।\nii) এক অঞ্চলের আঞ্চলিক ভাষা অন্য অঞ্চলের লোকজন সহজে বুঝতে পারবে না। প্রমিত ভাষা কিন্তু সকলের জন্য আর আঞ্চলিক ভাষা মূলত একটি বিশেষ অঞ্চলের।",
+          "confidence_notes": "The student's handwriting is clear and the answers map directly to the mark scheme points and reject columns."
+        }
+      }
+    },
+    {
+      "case_id": "scan-003-bangla-q5",
+      "source_eval_labels": [
+        "eval-003"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q5",
+      "max_marks": 14,
+      "grading_scope": "Grade the whole Q5 writing answer against both Bangla writing grids.",
+      "notes": "Human validation is especially important; do not assume full marks.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 14,
+      "confidence_score": 0.95,
+      "feedback_student": "Excellent work! You scored 14/14. You successfully addressed all four bullet points clearly and concisely. Your vocabulary is rich and appropriate for the topic, and your sentence structures are varied and grammatically accurate. You effectively used past, present, and future references. Keep up the great work!",
+      "feedback_teacher": "The student has produced an excellent response that fully meets the criteria for the top bands in both assessment grids.\n\nCommunication and Content (7/7): The student successfully addresses all four bullet points. The language is used effectively to describe ideas, and communication is highly successful. A wide range of vocabulary (e.g., অপরিসীম, রোগ প্রতিরোধ ক্ষমতা, পক্ষান্তরে, মুখরোচক, মারাত্মক, সুষম ও পুষ্টিকর) is used, and the register is entirely appropriate. Awarded top of the 6-7 band.\n\nLinguistic Knowledge and Accuracy (7/7): The student produces complex sentences with appropriate linking words (পক্ষান্তরে, যেখানে, তাই). Grammatical structures are accurate, and there is clear success in referring to past (ছিল, খেতেন), present (জোগায়, বাড়ায়, রয়েছে), and future/conditional events (উচিত, প্রয়োজন). There are no errors that impede meaning. Awarded top of the 6-7 band.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "Communication and Content",
+          "marks_awarded": 7,
+          "max_marks": 7,
+          "comment": "The response successfully covers all bullet points with a range of excellent vocabulary and appropriate register. It fits perfectly into the 6-7 band and deserves the maximum mark."
+        },
+        {
+          "label": "Linguistic Knowledge and Accuracy",
+          "marks_awarded": 7,
+          "max_marks": 7,
+          "comment": "The response features complex sentences, accurate grammar, and correct use of tenses (past, present, and future references). There are no noticeable errors. It fits perfectly into the 6-7 band and deserves the maximum mark."
+        }
+      ],
+      "transcription": "সুস্থ ও সতেজ শরীরের জন্য উপযুক্ত খাবার ও পানীয়ের প্রয়োজনীয়তা অপরিসীম; এটি আমাদের শক্তি জোগায় এবং রোগ প্রতিরোধ ক্ষমতা বাড়ায়। পক্ষান্তরে, বর্তমানে মুখরোচক বাইরের খাবারের নানা অপকারিতা রয়েছে, যা আমাদের স্বাস্থ্যের মারাত্মক ক্ষতি করে। মানুষের আগের খাদ্যাভ্যাস ছিল অনেক স্বাস্থ্যকর, যেখানে তারা ঘরের তৈরি তাজা ফলমূল ও শাকসবজি খেতেন। কিন্তু সময়ের সাথে তা বদলে গেছে। তাই শারীরিক সুস্থতা বজায় রাখতে আমাদের ভবিষ্যতের খাদ্যাভ্যাস পরিবর্তন করা উচিত এবং সুষম ও পুষ্টিকর খাবার গ্রহণের অভ্যাস গড়ে তোলা প্রয়োজন।",
+      "confidence_notes": "The handwriting is clear and the Bengali is highly accurate. The grading aligns perfectly with the top band descriptors.",
+      "usage_metadata": {
+        "promptTokenCount": 5551,
+        "candidatesTokenCount": 878,
+        "totalTokenCount": 7786,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 4459
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 878
+          }
+        ],
+        "thoughtsTokenCount": 1357
+      },
+      "latency_ms": 16503,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-003.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 5551,
+          "candidatesTokenCount": 878,
+          "totalTokenCount": 7786,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 4459
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 878
+            }
+          ],
+          "thoughtsTokenCount": 1357
+        },
+        "latency_ms": 16503,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 14,\n  \"max_marks\": 14,\n  \"feedback_student\": \"Excellent work! You scored 14/14. You successfully addressed all four bullet points clearly and concisely. Your vocabulary is rich and appropriate for the topic, and your sentence structures are varied and grammatically accurate. You effectively used past, present, and future references. Keep up the great work!\",\n  \"feedback_teacher\": \"The student has produced an excellent response that fully meets the criteria for the top bands in both assessment grids.\\n\\nCommunication and Content (7/7): The student successfully addresses all four bullet points. The language is used effectively to describe ideas, and communication is highly successful. A wide range of vocabulary (e.g., অপরিসীম, রোগ প্রতিরোধ ক্ষমতা, পক্ষান্তরে, মুখরোচক, মারাত্মক, সুষম ও পুষ্টিকর) is used, and the register is entirely appropriate. Awarded top of the 6-7 band.\\n\\nLinguistic Knowledge and Accuracy (7/7): The student produces complex sentences with appropriate linking words (পক্ষান্তরে, যেখানে, তাই). Grammatical structures are accurate, and there is clear success in referring to past (ছিল, খেতেন), present (জোগায়, বাড়ায়, রয়েছে), and future/conditional events (উচিত, প্রয়োজন). There are no errors that impede meaning. Awarded top of the 6-7 band.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Communication and Content\",\n      \"marks_awarded\": 7,\n      \"max_marks\": 7,\n      \"comment\": \"The response successfully covers all bullet points with a range of excellent vocabulary and appropriate register. It fits perfectly into the 6-7 band and deserves the maximum mark.\"\n    },\n    {\n      \"label\": \"Linguistic Knowledge and Accuracy\",\n      \"marks_awarded\": 7,\n      \"max_marks\": 7,\n      \"comment\": \"The response features complex sentences, accurate grammar, and correct use of tenses (past, present, and future references). There are no noticeable errors. It fits perfectly into the 6-7 band and deserves the maximum mark.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"সুস্থ ও সতেজ শরীরের জন্য উপযুক্ত খাবার ও পানীয়ের প্রয়োজনীয়তা অপরিসীম; এটি আমাদের শক্তি জোগায় এবং রোগ প্রতিরোধ ক্ষমতা বাড়ায়। পক্ষান্তরে, বর্তমানে মুখরোচক বাইরের খাবারের নানা অপকারিতা রয়েছে, যা আমাদের স্বাস্থ্যের মারাত্মক ক্ষতি করে। মানুষের আগের খাদ্যাভ্যাস ছিল অনেক স্বাস্থ্যকর, যেখানে তারা ঘরের তৈরি তাজা ফলমূল ও শাকসবজি খেতেন। কিন্তু সময়ের সাথে তা বদলে গেছে। তাই শারীরিক সুস্থতা বজায় রাখতে আমাদের ভবিষ্যতের খাদ্যাভ্যাস পরিবর্তন করা উচিত এবং সুষম ও পুষ্টিকর খাবার গ্রহণের অভ্যাস গড়ে তোলা প্রয়োজন।\",\n    \"confidence_notes\": \"The handwriting is clear and the Bengali is highly accurate. The grading aligns perfectly with the top band descriptors.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "সুস্থ ও সতেজ শরীরের জন্য উপযুক্ত খাবার ও পানীয়ের প্রয়োজনীয়তা অপরিসীম; এটি আমাদের শক্তি জোগায় এবং রোগ প্রতিরোধ ক্ষমতা বাড়ায়। পক্ষান্তরে, বর্তমানে মুখরোচক বাইরের খাবারের নানা অপকারিতা রয়েছে, যা আমাদের স্বাস্থ্যের মারাত্মক ক্ষতি করে। মানুষের আগের খাদ্যাভ্যাস ছিল অনেক স্বাস্থ্যকর, যেখানে তারা ঘরের তৈরি তাজা ফলমূল ও শাকসবজি খেতেন। কিন্তু সময়ের সাথে তা বদলে গেছে। তাই শারীরিক সুস্থতা বজায় রাখতে আমাদের ভবিষ্যতের খাদ্যাভ্যাস পরিবর্তন করা উচিত এবং সুষম ও পুষ্টিকর খাবার গ্রহণের অভ্যাস গড়ে তোলা প্রয়োজন।",
+          "confidence_notes": "The handwriting is clear and the Bengali is highly accurate. The grading aligns perfectly with the top band descriptors."
+        }
+      }
+    },
+    {
+      "case_id": "scan-004-bangla-q7",
+      "source_eval_labels": [
+        "eval-004"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q7",
+      "max_marks": 20,
+      "grading_scope": "Grade the whole Q7 translation answer.",
+      "notes": "Translation marking is segment-based.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 17,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 17/20. Your translation is mostly accurate and flows well in Bangla. However, you missed translating a couple of sentences in the middle of the text: 'The result was totally amazing. It was clear that when using a pen,'. Make sure to read through the original text carefully and check that every sentence has been translated.",
+      "feedback_teacher": "The student provided a very good translation but completely omitted the segments 'The result was totally amazing.', 'It was clear that', and 'when using a pen,'. The rest of the segments were translated accurately and convey the intended meaning well, earning 17 out of 20 marks.",
+      "tags": [
+        "omission"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "Segment 1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'Writing by hand' translated correctly as 'হাতে লেখা'."
+        },
+        {
+          "label": "Segment 2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'helps in learning.' translated correctly as 'শেখা তে সাহায্য করে।'"
+        },
+        {
+          "label": "Segment 3",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'Scientists think that' translated correctly as 'বিজ্ঞানীরা মনে করে যে'."
+        },
+        {
+          "label": "Segment 4",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'it makes the brain work more.' translated correctly as 'এটি মস্তিষ্ককে আরও বেশি কাজ করায়।'"
+        },
+        {
+          "label": "Segment 5",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'Some students were' translated correctly as 'কিছু ছাত্রছাত্রীকে'."
+        },
+        {
+          "label": "Segment 6",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'asked to write what appeared on a screen' translated correctly as 'স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল।'"
+        },
+        {
+          "label": "Segment 7",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'They used a digital pen' translated correctly as 'তারা ... একটি ডিজিটাল কলম ব্যবহার করেছিল।'"
+        },
+        {
+          "label": "Segment 8",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'directly on a touchscreen.' translated correctly as 'সরাসরি টাচস্ক্রিনে'."
+        },
+        {
+          "label": "Segment 9",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'To type,' translated correctly as 'টাইপ করার জন্য,'."
+        },
+        {
+          "label": "Segment 10",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'they used a single finger' translated correctly as 'তারা ... একটিমাত্র আঙুল ব্যবহার'."
+        },
+        {
+          "label": "Segment 11",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'to press keys on a keyboard' translated correctly as 'কীবোর্ডের কী-গুলো চাপতে'."
+        },
+        {
+          "label": "Segment 12",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "'The result was totally amazing.' was omitted."
+        },
+        {
+          "label": "Segment 13",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "'It was clear that' was omitted."
+        },
+        {
+          "label": "Segment 14",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "'when using a pen,' was omitted."
+        },
+        {
+          "label": "Segment 15",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'hand movements,' translated correctly as 'হাতের নড়াচড়া'."
+        },
+        {
+          "label": "Segment 16",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'promote learning.' translated acceptably as 'শেখার প্রক্রিয়াকে ত্বরান্বিত করে।'"
+        },
+        {
+          "label": "Segment 17",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'It is recommended that teachers also must' translated acceptably as 'শিক্ষকদেরও ... পরামর্শ দেওয়া হচ্ছে।'"
+        },
+        {
+          "label": "Segment 18",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'to record leaners’ work,' translated correctly as 'শিক্ষার্থীদের কাজ রেকর্ড করার জন্য'."
+        },
+        {
+          "label": "Segment 19",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'new technological methods such as apps on smartphones' translated correctly as 'স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির'."
+        },
+        {
+          "label": "Segment 20",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "'keep up with' translated correctly as 'সাথে তাল মিলিয়ে চলার'."
+        }
+      ],
+      "transcription": "হাতে লেখা শেখা তে সাহায্য করে। বিজ্ঞানীরা মনে করে যে এটি মস্তিষ্ককে আরও বেশি কাজ করায়।\nকিছু ছাত্রছাত্রীকে স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল।\nতারা সরাসরি টাচস্ক্রিনে একটি ডিজিটাল কলম ব্যবহার করেছিল।\nটাইপ করার জন্য, তারা কীবোর্ডের কী-গুলো চাপতে একটিমাত্র আঙুল ব্যবহার করার সময় হাতের নড়াচড়া শেখার প্রক্রিয়াকে ত্বরান্বিত করে।\nশিক্ষার্থীদের কাজ রেকর্ড করার জন্য শিক্ষকদেরও স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির সাথে তাল মিলিয়ে চলার পরামর্শ দেওয়া হচ্ছে।",
+      "confidence_notes": "The student merged some sentences and omitted a few segments entirely, but the translated parts are accurate and match the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 5655,
+        "candidatesTokenCount": 1876,
+        "totalTokenCount": 8967,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 4563
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1876
+          }
+        ],
+        "thoughtsTokenCount": 1436
+      },
+      "latency_ms": 26420,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-004.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 5655,
+          "candidatesTokenCount": 1876,
+          "totalTokenCount": 8967,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 4563
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1876
+            }
+          ],
+          "thoughtsTokenCount": 1436
+        },
+        "latency_ms": 26420,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 17,\n  \"max_marks\": 20,\n  \"feedback_student\": \"You scored 17/20. Your translation is mostly accurate and flows well in Bangla. However, you missed translating a couple of sentences in the middle of the text: 'The result was totally amazing. It was clear that when using a pen,'. Make sure to read through the original text carefully and check that every sentence has been translated.\",\n  \"feedback_teacher\": \"The student provided a very good translation but completely omitted the segments 'The result was totally amazing.', 'It was clear that', and 'when using a pen,'. The rest of the segments were translated accurately and convey the intended meaning well, earning 17 out of 20 marks.\",\n  \"tags\": [\n    \"omission\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Segment 1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'Writing by hand' translated correctly as 'হাতে লেখা'.\"\n    },\n    {\n      \"label\": \"Segment 2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'helps in learning.' translated correctly as 'শেখা তে সাহায্য করে।'\"\n    },\n    {\n      \"label\": \"Segment 3\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'Scientists think that' translated correctly as 'বিজ্ঞানীরা মনে করে যে'.\"\n    },\n    {\n      \"label\": \"Segment 4\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'it makes the brain work more.' translated correctly as 'এটি মস্তিষ্ককে আরও বেশি কাজ করায়।'\"\n    },\n    {\n      \"label\": \"Segment 5\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'Some students were' translated correctly as 'কিছু ছাত্রছাত্রীকে'.\"\n    },\n    {\n      \"label\": \"Segment 6\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'asked to write what appeared on a screen' translated correctly as 'স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল।'\"\n    },\n    {\n      \"label\": \"Segment 7\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'They used a digital pen' translated correctly as 'তারা ... একটি ডিজিটাল কলম ব্যবহার করেছিল।'\"\n    },\n    {\n      \"label\": \"Segment 8\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'directly on a touchscreen.' translated correctly as 'সরাসরি টাচস্ক্রিনে'.\"\n    },\n    {\n      \"label\": \"Segment 9\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'To type,' translated correctly as 'টাইপ করার জন্য,'.\"\n    },\n    {\n      \"label\": \"Segment 10\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'they used a single finger' translated correctly as 'তারা ... একটিমাত্র আঙুল ব্যবহার'.\"\n    },\n    {\n      \"label\": \"Segment 11\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'to press keys on a keyboard' translated correctly as 'কীবোর্ডের কী-গুলো চাপতে'.\"\n    },\n    {\n      \"label\": \"Segment 12\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"'The result was totally amazing.' was omitted.\"\n    },\n    {\n      \"label\": \"Segment 13\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"'It was clear that' was omitted.\"\n    },\n    {\n      \"label\": \"Segment 14\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"'when using a pen,' was omitted.\"\n    },\n    {\n      \"label\": \"Segment 15\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'hand movements,' translated correctly as 'হাতের নড়াচড়া'.\"\n    },\n    {\n      \"label\": \"Segment 16\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'promote learning.' translated acceptably as 'শেখার প্রক্রিয়াকে ত্বরান্বিত করে।'\"\n    },\n    {\n      \"label\": \"Segment 17\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'It is recommended that teachers also must' translated acceptably as 'শিক্ষকদেরও ... পরামর্শ দেওয়া হচ্ছে।'\"\n    },\n    {\n      \"label\": \"Segment 18\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'to record leaners’ work,' translated correctly as 'শিক্ষার্থীদের কাজ রেকর্ড করার জন্য'.\"\n    },\n    {\n      \"label\": \"Segment 19\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'new technological methods such as apps on smartphones' translated correctly as 'স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির'.\"\n    },\n    {\n      \"label\": \"Segment 20\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"'keep up with' translated correctly as 'সাথে তাল মিলিয়ে চলার'.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"হাতে লেখা শেখা তে সাহায্য করে। বিজ্ঞানীরা মনে করে যে এটি মস্তিষ্ককে আরও বেশি কাজ করায়।\\nকিছু ছাত্রছাত্রীকে স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল।\\nতারা সরাসরি টাচস্ক্রিনে একটি ডিজিটাল কলম ব্যবহার করেছিল।\\nটাইপ করার জন্য, তারা কীবোর্ডের কী-গুলো চাপতে একটিমাত্র আঙুল ব্যবহার করার সময় হাতের নড়াচড়া শেখার প্রক্রিয়াকে ত্বরান্বিত করে।\\nশিক্ষার্থীদের কাজ রেকর্ড করার জন্য শিক্ষকদেরও স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির সাথে তাল মিলিয়ে চলার পরামর্শ দেওয়া হচ্ছে।\",\n    \"confidence_notes\": \"The student merged some sentences and omitted a few segments entirely, but the translated parts are accurate and match the mark scheme.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "হাতে লেখা শেখা তে সাহায্য করে। বিজ্ঞানীরা মনে করে যে এটি মস্তিষ্ককে আরও বেশি কাজ করায়।\nকিছু ছাত্রছাত্রীকে স্ক্রিনে যা দেখা যাচ্ছিল তা লিখতে বলা হয়েছিল।\nতারা সরাসরি টাচস্ক্রিনে একটি ডিজিটাল কলম ব্যবহার করেছিল।\nটাইপ করার জন্য, তারা কীবোর্ডের কী-গুলো চাপতে একটিমাত্র আঙুল ব্যবহার করার সময় হাতের নড়াচড়া শেখার প্রক্রিয়াকে ত্বরান্বিত করে।\nশিক্ষার্থীদের কাজ রেকর্ড করার জন্য শিক্ষকদেরও স্মার্টফোনের অ্যাপের মতো নতুন প্রযুক্তিগত পদ্ধতির সাথে তাল মিলিয়ে চলার পরামর্শ দেওয়া হচ্ছে।",
+          "confidence_notes": "The student merged some sentences and omitted a few segments entirely, but the translated parts are accurate and match the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-005-english-q1-q2",
+      "source_eval_labels": [
+        "eval-005"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q1 and Q2",
+      "max_marks": 2,
+      "grading_scope": "Grade both visible answers, Q1 and Q2, one mark each.",
+      "notes": "The old approved eval only covered Q1, but the scan contains Q1 and Q2.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 2,
+      "confidence_score": 1,
+      "feedback_student": "You scored 2/2 marks. Excellent work! You correctly identified that recycling is a simple and effective way of conserving resources for Question 1, and that buying a reusable bottle is a good piece of advice for Question 2. Keep up the good work of reading the text carefully to extract specific information.",
+      "feedback_teacher": "The student successfully answered both questions according to the mark scheme.\nFor Q1, the student wrote 'Recycling is a simple yet effective way of conserving resources', which directly matches the first bullet point in the mark scheme ('it is a simple (and effective) way of conserving resources').\nFor Q2, the student wrote 'Buy a reusable bottle instead of a plastic bottle', which matches the mark scheme point 'buy a reusable water bottle' (and also touches on 'try to avoid plastic'). Both marks are awarded.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "Q1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "The student correctly identified that recycling is a simple and effective way of conserving resources, matching the first bullet point in the mark scheme."
+        },
+        {
+          "label": "Q2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "The student correctly identified buying a reusable bottle as a piece of advice, matching the mark scheme."
+        }
+      ],
+      "transcription": "Eval-005\n1) Recycling is a simple yet effective way of conserving resources -\n2) Buy a reusable bottle instead of a plastic bottle",
+      "confidence_notes": "Both answers clearly match the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 4851,
+        "candidatesTokenCount": 447,
+        "totalTokenCount": 5542,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 3759
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 447
+          }
+        ],
+        "thoughtsTokenCount": 244
+      },
+      "latency_ms": 8027,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-005.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4851,
+          "candidatesTokenCount": 447,
+          "totalTokenCount": 5542,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 3759
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 447
+            }
+          ],
+          "thoughtsTokenCount": 244
+        },
+        "latency_ms": 8027,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 2,\n  \"max_marks\": 2,\n  \"feedback_student\": \"You scored 2/2 marks. Excellent work! You correctly identified that recycling is a simple and effective way of conserving resources for Question 1, and that buying a reusable bottle is a good piece of advice for Question 2. Keep up the good work of reading the text carefully to extract specific information.\",\n  \"feedback_teacher\": \"The student successfully answered both questions according to the mark scheme.\\nFor Q1, the student wrote 'Recycling is a simple yet effective way of conserving resources', which directly matches the first bullet point in the mark scheme ('it is a simple (and effective) way of conserving resources').\\nFor Q2, the student wrote 'Buy a reusable bottle instead of a plastic bottle', which matches the mark scheme point 'buy a reusable water bottle' (and also touches on 'try to avoid plastic'). Both marks are awarded.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Q1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"The student correctly identified that recycling is a simple and effective way of conserving resources, matching the first bullet point in the mark scheme.\"\n    },\n    {\n      \"label\": \"Q2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"The student correctly identified buying a reusable bottle as a piece of advice, matching the mark scheme.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-005\\n1) Recycling is a simple yet effective way of conserving resources -\\n2) Buy a reusable bottle instead of a plastic bottle\",\n    \"confidence_notes\": \"Both answers clearly match the mark scheme.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-005\n1) Recycling is a simple yet effective way of conserving resources -\n2) Buy a reusable bottle instead of a plastic bottle",
+          "confidence_notes": "Both answers clearly match the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-006-english-q4-q5",
+      "source_eval_labels": [
+        "eval-006"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q4 and Q5",
+      "max_marks": 3,
+      "grading_scope": "Grade both visible answers, Q4 for one mark and Q5 for two marks.",
+      "notes": "The old approved eval only covered Q5, but the scan contains Q4 and Q5.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 3,
+      "confidence_score": 1,
+      "feedback_student": "You scored 3/3 marks. For question 4, you correctly identified that the climate is destabilising. For question 5, you correctly identified that the changes are not the 'new normal' and that they are the effect of humans. Great job! As a next step, continue to ensure your answers are concise and directly address the question.",
+      "feedback_teacher": "The student correctly identified '(it is) destabilising' for Q4, earning 1 mark (spelling error 'distabilizing' is not penalised). For Q5, the student identified 'it is not the new normal' and 'it is being caused by humans', earning both available marks.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "Q4",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded 1 mark for stating that the climate is destabilising."
+        },
+        {
+          "label": "Q5",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Awarded 1 mark for identifying that it is not the 'new normal' and 1 mark for identifying that it is caused by humans."
+        }
+      ],
+      "transcription": "Eval-006\n4) The climate is not just changing it is distabilizing.\n5) 1) Weather change is not the new normal.\n2) It is the effects of humans",
+      "confidence_notes": "All answers clearly match the mark scheme points.",
+      "usage_metadata": {
+        "promptTokenCount": 4996,
+        "candidatesTokenCount": 422,
+        "totalTokenCount": 6098,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3916
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1080
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 422
+          }
+        ],
+        "thoughtsTokenCount": 680
+      },
+      "latency_ms": 14135,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-006.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4996,
+          "candidatesTokenCount": 422,
+          "totalTokenCount": 6098,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 3916
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1080
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 422
+            }
+          ],
+          "thoughtsTokenCount": 680
+        },
+        "latency_ms": 14135,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 3,\n  \"max_marks\": 3,\n  \"feedback_student\": \"You scored 3/3 marks. For question 4, you correctly identified that the climate is destabilising. For question 5, you correctly identified that the changes are not the 'new normal' and that they are the effect of humans. Great job! As a next step, continue to ensure your answers are concise and directly address the question.\",\n  \"feedback_teacher\": \"The student correctly identified '(it is) destabilising' for Q4, earning 1 mark (spelling error 'distabilizing' is not penalised). For Q5, the student identified 'it is not the new normal' and 'it is being caused by humans', earning both available marks.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Q4\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded 1 mark for stating that the climate is destabilising.\"\n    },\n    {\n      \"label\": \"Q5\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Awarded 1 mark for identifying that it is not the 'new normal' and 1 mark for identifying that it is caused by humans.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-006\\n4) The climate is not just changing it is distabilizing.\\n5) 1) Weather change is not the new normal.\\n2) It is the effects of humans\",\n    \"confidence_notes\": \"All answers clearly match the mark scheme points.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-006\n4) The climate is not just changing it is distabilizing.\n5) 1) Weather change is not the new normal.\n2) It is the effects of humans",
+          "confidence_notes": "All answers clearly match the mark scheme points."
+        }
+      }
+    },
+    {
+      "case_id": "scan-007-english-q3",
+      "source_eval_labels": [
+        "eval-007"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q3",
+      "max_marks": 10,
+      "grading_scope": "Grade the whole Q3 AO2 response.",
+      "notes": "Levels-based language and structure analysis.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 1,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 1/10. You correctly identified a point from the text and included a short quotation. However, to gain more marks, you need to focus on *how* the writer presents her ideas. This means you should analyse the language (e.g., specific word choices, tone, statistics) and structure (e.g., sub-headings, lists) the writer uses to persuade or engage the reader, rather than just summarising what she says.",
+      "feedback_teacher": "The student's response falls into Level 1. It shows basic identification of the writer's ideas ('recycling and reusing items') and includes a limited reference ('start your own initiative'). There is little to no understanding or analysis of the language or structure used by the writer to achieve effects. Due to the extreme brevity and lack of focus on linguistic or structural devices, it is awarded 1 mark at the bottom of Level 1.",
+      "tags": [
+        "lack_of_analysis",
+        "too_short",
+        "descriptive_not_analytical"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "AO2 Level",
+          "marks_awarded": 1,
+          "max_marks": 10,
+          "comment": "Awarded 1 mark (Level 1) for basic identification of ideas and limited use of references. The response lacks analysis of language and structure."
+        }
+      ],
+      "transcription": "3) The writer presents many ways a young person can help protect the environment such as recycling and reusing items but above all the writer told to \"start your own initiative\" By taking the first step to change. The teens can change the world step by step.",
+      "confidence_notes": "The response is very brief and clearly fits the Level 1 descriptor for basic identification with limited references.",
+      "usage_metadata": {
+        "promptTokenCount": 7227,
+        "candidatesTokenCount": 468,
+        "totalTokenCount": 8253,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1064
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 6163
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 468
+          }
+        ],
+        "thoughtsTokenCount": 558
+      },
+      "latency_ms": 14311,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-007.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 7227,
+          "candidatesTokenCount": 468,
+          "totalTokenCount": 8253,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1064
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 6163
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 468
+            }
+          ],
+          "thoughtsTokenCount": 558
+        },
+        "latency_ms": 14311,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 1,\n  \"max_marks\": 10,\n  \"feedback_student\": \"You scored 1/10. You correctly identified a point from the text and included a short quotation. However, to gain more marks, you need to focus on *how* the writer presents her ideas. This means you should analyse the language (e.g., specific word choices, tone, statistics) and structure (e.g., sub-headings, lists) the writer uses to persuade or engage the reader, rather than just summarising what she says.\",\n  \"feedback_teacher\": \"The student's response falls into Level 1. It shows basic identification of the writer's ideas ('recycling and reusing items') and includes a limited reference ('start your own initiative'). There is little to no understanding or analysis of the language or structure used by the writer to achieve effects. Due to the extreme brevity and lack of focus on linguistic or structural devices, it is awarded 1 mark at the bottom of Level 1.\",\n  \"tags\": [\n    \"lack_of_analysis\",\n    \"too_short\",\n    \"descriptive_not_analytical\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"AO2 Level\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 10,\n      \"comment\": \"Awarded 1 mark (Level 1) for basic identification of ideas and limited use of references. The response lacks analysis of language and structure.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"3) The writer presents many ways a young person can help protect the environment such as recycling and reusing items but above all the writer told to \\\"start your own initiative\\\" By taking the first step to change. The teens can change the world step by step.\",\n    \"confidence_notes\": \"The response is very brief and clearly fits the Level 1 descriptor for basic identification with limited references.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "3) The writer presents many ways a young person can help protect the environment such as recycling and reusing items but above all the writer told to \"start your own initiative\" By taking the first step to change. The teens can change the world step by step.",
+          "confidence_notes": "The response is very brief and clearly fits the Level 1 descriptor for basic identification with limited references."
+        }
+      }
+    },
+    {
+      "case_id": "scan-008-english-q7",
+      "source_eval_labels": [
+        "eval-008"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q7",
+      "max_marks": 15,
+      "grading_scope": "Grade the whole Q7 comparison response.",
+      "notes": "Levels-based AO3 comparison.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 4,
+      "confidence_score": 0.85,
+      "feedback_student": "You scored 4/15. You successfully identified some obvious comparisons between the two texts, such as the difference in tone (optimistic vs. urgent) and the intended audience (teens vs. world leaders). However, you lost marks because you did not include any examples or quotes from the texts to support your points. Next time, make sure to back up every point you make with a short, relevant quotation from the passages.",
+      "feedback_teacher": "The response meets the criteria for the bottom of Level 2. The student considers obvious comparisons between the texts, explicitly contrasting the tone and the target audience of both texts. There is a valid comment on the writers' ideas and perspectives. However, the response completely lacks textual references (quotes or specific examples), which prevents it from moving higher within Level 2 or beyond. Awarded 4 marks.",
+      "tags": [
+        "no_quotes",
+        "lack_of_evidence",
+        "short_response"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "Level 2",
+          "marks_awarded": 4,
+          "max_marks": 15,
+          "comment": "The response considers obvious comparisons (tone and audience) and comments on the writers' perspectives, placing it in Level 2. It is kept at the bottom of the level (4 marks) due to the complete absence of supporting references from the texts."
+        }
+      ],
+      "transcription": "Eval 008\n\nThe primary difference between the two text lies in the tone and intended emotional impact. Text One has a optimistic, intructional and encouraging tone. Written a blog by Isha Reddy. It is aimed at teens as words of encouragement.\n\nIn contrast, Text two employs an urgent, critical and uncompromising tone characteristics of Greta Thunberg. Rather than easing the reader's anxiety, Thunburg purposefully increases the reader's anxiety. Her words are aimed at the worlds leaders who hold true power.",
+      "confidence_notes": "The student clearly compares the texts, which pushes the response out of Level 1 (where 'The response does not compare the texts'). However, the lack of any textual references keeps it at the very bottom of Level 2.",
+      "usage_metadata": {
+        "promptTokenCount": 9912,
+        "candidatesTokenCount": 549,
+        "totalTokenCount": 11285,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 8832
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1080
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 549
+          }
+        ],
+        "thoughtsTokenCount": 824
+      },
+      "latency_ms": 17739,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-008.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 9912,
+          "candidatesTokenCount": 549,
+          "totalTokenCount": 11285,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 8832
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1080
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 549
+            }
+          ],
+          "thoughtsTokenCount": 824
+        },
+        "latency_ms": 17739,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 4,\n  \"max_marks\": 15,\n  \"feedback_student\": \"You scored 4/15. You successfully identified some obvious comparisons between the two texts, such as the difference in tone (optimistic vs. urgent) and the intended audience (teens vs. world leaders). However, you lost marks because you did not include any examples or quotes from the texts to support your points. Next time, make sure to back up every point you make with a short, relevant quotation from the passages.\",\n  \"feedback_teacher\": \"The response meets the criteria for the bottom of Level 2. The student considers obvious comparisons between the texts, explicitly contrasting the tone and the target audience of both texts. There is a valid comment on the writers' ideas and perspectives. However, the response completely lacks textual references (quotes or specific examples), which prevents it from moving higher within Level 2 or beyond. Awarded 4 marks.\",\n  \"tags\": [\n    \"no_quotes\",\n    \"lack_of_evidence\",\n    \"short_response\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Level 2\",\n      \"marks_awarded\": 4,\n      \"max_marks\": 15,\n      \"comment\": \"The response considers obvious comparisons (tone and audience) and comments on the writers' perspectives, placing it in Level 2. It is kept at the bottom of the level (4 marks) due to the complete absence of supporting references from the texts.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval 008\\n\\nThe primary difference between the two text lies in the tone and intended emotional impact. Text One has a optimistic, intructional and encouraging tone. Written a blog by Isha Reddy. It is aimed at teens as words of encouragement.\\n\\nIn contrast, Text two employs an urgent, critical and uncompromising tone characteristics of Greta Thunberg. Rather than easing the reader's anxiety, Thunburg purposefully increases the reader's anxiety. Her words are aimed at the worlds leaders who hold true power.\",\n    \"confidence_notes\": \"The student clearly compares the texts, which pushes the response out of Level 1 (where 'The response does not compare the texts'). However, the lack of any textual references keeps it at the very bottom of Level 2.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval 008\n\nThe primary difference between the two text lies in the tone and intended emotional impact. Text One has a optimistic, intructional and encouraging tone. Written a blog by Isha Reddy. It is aimed at teens as words of encouragement.\n\nIn contrast, Text two employs an urgent, critical and uncompromising tone characteristics of Greta Thunberg. Rather than easing the reader's anxiety, Thunburg purposefully increases the reader's anxiety. Her words are aimed at the worlds leaders who hold true power.",
+          "confidence_notes": "The student clearly compares the texts, which pushes the response out of Level 1 (where 'The response does not compare the texts'). However, the lack of any textual references keeps it at the very bottom of Level 2."
+        }
+      }
+    },
+    {
+      "case_id": "scan-009-math-q3",
+      "source_eval_labels": [
+        "eval-010"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q3",
+      "max_marks": 3,
+      "grading_scope": "Grade Q3 only.",
+      "notes": "Trapezium area M/M/A marks.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 1,
+      "confidence_score": 1,
+      "feedback_student": "You scored 1/3 marks. You correctly used Pythagoras' theorem to find the height of the trapezium (AB = 6.3 cm). However, you stopped there and did not calculate the area of the trapezium. Next time, make sure to complete the final step of the question by using the area formula for a trapezium: Area = 1/2 * (a + b) * h.",
+      "feedback_teacher": "The student correctly calculated the length AB (labeled as 'h') using Pythagoras' theorem, earning the first M1 mark. However, they did not proceed to calculate the area of the trapezium, so the second M1 and the final A1 marks were not awarded.",
+      "tags": [
+        "incomplete_answer"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded for correctly calculating AB = 6.3 cm using Pythagoras' theorem."
+        },
+        {
+          "label": "M1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No attempt made to calculate the area of the trapezium."
+        },
+        {
+          "label": "A1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Final answer is missing."
+        }
+      ],
+      "transcription": "Eval - 010\n3)\n[Diagram of a trapezium with a vertical line drawn to form a right-angled triangle. The hypotenuse is labeled 8.7 cm, the vertical side of the triangle is labeled 12 - 6, and the horizontal side is labeled h. The parallel sides of the trapezium are 12 cm and 6 cm.]\nh = \\sqrt{8.7^2 - 6^2}\n= 6.3 cm.",
+      "confidence_notes": "The student clearly found the length AB (which they called h) but did not proceed to find the area. The grading is straightforward.",
+      "usage_metadata": {
+        "promptTokenCount": 4651,
+        "candidatesTokenCount": 555,
+        "totalTokenCount": 5952,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1080
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 3571
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 555
+          }
+        ],
+        "thoughtsTokenCount": 746
+      },
+      "latency_ms": 16890,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-009.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4651,
+          "candidatesTokenCount": 555,
+          "totalTokenCount": 5952,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1080
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 3571
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 555
+            }
+          ],
+          "thoughtsTokenCount": 746
+        },
+        "latency_ms": 16890,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 1,\n  \"max_marks\": 3,\n  \"feedback_student\": \"You scored 1/3 marks. You correctly used Pythagoras' theorem to find the height of the trapezium (AB = 6.3 cm). However, you stopped there and did not calculate the area of the trapezium. Next time, make sure to complete the final step of the question by using the area formula for a trapezium: Area = 1/2 * (a + b) * h.\",\n  \"feedback_teacher\": \"The student correctly calculated the length AB (labeled as 'h') using Pythagoras' theorem, earning the first M1 mark. However, they did not proceed to calculate the area of the trapezium, so the second M1 and the final A1 marks were not awarded.\",\n  \"tags\": [\n    \"incomplete_answer\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded for correctly calculating AB = 6.3 cm using Pythagoras' theorem.\"\n    },\n    {\n      \"label\": \"M1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No attempt made to calculate the area of the trapezium.\"\n    },\n    {\n      \"label\": \"A1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Final answer is missing.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval - 010\\n3)\\n[Diagram of a trapezium with a vertical line drawn to form a right-angled triangle. The hypotenuse is labeled 8.7 cm, the vertical side of the triangle is labeled 12 - 6, and the horizontal side is labeled h. The parallel sides of the trapezium are 12 cm and 6 cm.]\\nh = \\\\sqrt{8.7^2 - 6^2}\\n= 6.3 cm.\",\n    \"confidence_notes\": \"The student clearly found the length AB (which they called h) but did not proceed to find the area. The grading is straightforward.\"\n  },\n  \"confidence_score\": 1\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval - 010\n3)\n[Diagram of a trapezium with a vertical line drawn to form a right-angled triangle. The hypotenuse is labeled 8.7 cm, the vertical side of the triangle is labeled 12 - 6, and the horizontal side is labeled h. The parallel sides of the trapezium are 12 cm and 6 cm.]\nh = \\sqrt{8.7^2 - 6^2}\n= 6.3 cm.",
+          "confidence_notes": "The student clearly found the length AB (which they called h) but did not proceed to find the area. The grading is straightforward."
+        }
+      }
+    },
+    {
+      "case_id": "scan-010-math-q13",
+      "source_eval_labels": [
+        "eval-011"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q13",
+      "max_marks": 3,
+      "grading_scope": "Grade Q13 only.",
+      "notes": "Dependent geometry marks.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 3,
+      "confidence_score": 1,
+      "feedback_student": "You scored 3/3 marks. Excellent work! You correctly identified that the tangent meets the radius at 90 degrees, allowing you to use Pythagoras' theorem to find the relationship between the two radii (r^2 + 8^2 = R^2). You then successfully substituted this into the area formula to find the exact shaded area in terms of pi.",
+      "feedback_teacher": "The student correctly applied Pythagoras' theorem to the right-angled triangle ODA, establishing the equation r^2 + 8^2 = R^2 (M1). They then correctly formulated the area of the shaded region as pi(R^2 - r^2) and substituted R^2 - r^2 = 64 to find the area (M1 dep). The final answer of 64 pi is correct (A1).",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded for using Pythagoras correctly to form the equation r^2 + 8^2 = R^2."
+        },
+        {
+          "label": "M1 dep",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded for substituting R^2 - r^2 = 64 into the area expression pi(R^2 - r^2)."
+        },
+        {
+          "label": "A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded for the correct final answer of 64 pi."
+        }
+      ],
+      "transcription": "Eval-011\nShaded area = \\pi R^2 - \\pi r^2 = \\pi (R^2 - r^2)\nlet R = OA\nlet r = OD\nAB = 16 cm\nAD = 16/2 = 8 cm\nOD = r\nAD = 8\nr^2 + 8^2 = R^2\n8^2 = R^2 - r^2\n64 = R^2 - r^2\nShaded area = \\pi (64)\n= 64\\pi cm^2",
+      "confidence_notes": "The student's working is clear and directly matches the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 4679,
+        "candidatesTokenCount": 620,
+        "totalTokenCount": 5731,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1100
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 3579
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 620
+          }
+        ],
+        "thoughtsTokenCount": 432
+      },
+      "latency_ms": 13767,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-010.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4679,
+          "candidatesTokenCount": 620,
+          "totalTokenCount": 5731,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1100
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 3579
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 620
+            }
+          ],
+          "thoughtsTokenCount": 432
+        },
+        "latency_ms": 13767,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 3,\n  \"max_marks\": 3,\n  \"feedback_student\": \"You scored 3/3 marks. Excellent work! You correctly identified that the tangent meets the radius at 90 degrees, allowing you to use Pythagoras' theorem to find the relationship between the two radii (r^2 + 8^2 = R^2). You then successfully substituted this into the area formula to find the exact shaded area in terms of pi.\",\n  \"feedback_teacher\": \"The student correctly applied Pythagoras' theorem to the right-angled triangle ODA, establishing the equation r^2 + 8^2 = R^2 (M1). They then correctly formulated the area of the shaded region as pi(R^2 - r^2) and substituted R^2 - r^2 = 64 to find the area (M1 dep). The final answer of 64 pi is correct (A1).\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded for using Pythagoras correctly to form the equation r^2 + 8^2 = R^2.\"\n    },\n    {\n      \"label\": \"M1 dep\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded for substituting R^2 - r^2 = 64 into the area expression pi(R^2 - r^2).\"\n    },\n    {\n      \"label\": \"A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded for the correct final answer of 64 pi.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-011\\nShaded area = \\\\pi R^2 - \\\\pi r^2 = \\\\pi (R^2 - r^2)\\nlet R = OA\\nlet r = OD\\nAB = 16 cm\\nAD = 16/2 = 8 cm\\nOD = r\\nAD = 8\\nr^2 + 8^2 = R^2\\n8^2 = R^2 - r^2\\n64 = R^2 - r^2\\nShaded area = \\\\pi (64)\\n= 64\\\\pi cm^2\",\n    \"confidence_notes\": \"The student's working is clear and directly matches the mark scheme.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-011\nShaded area = \\pi R^2 - \\pi r^2 = \\pi (R^2 - r^2)\nlet R = OA\nlet r = OD\nAB = 16 cm\nAD = 16/2 = 8 cm\nOD = r\nAD = 8\nr^2 + 8^2 = R^2\n8^2 = R^2 - r^2\n64 = R^2 - r^2\nShaded area = \\pi (64)\n= 64\\pi cm^2",
+          "confidence_notes": "The student's working is clear and directly matches the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-011-math-q15-q16",
+      "source_eval_labels": [
+        "eval-012"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q15 and Q16",
+      "max_marks": 8,
+      "grading_scope": "Grade the visible answers for Q15(a), Q15(b), and Q16.",
+      "notes": "The scan includes the old unmatched Q15 plus Q16.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 6,
+      "confidence_score": 0.95,
+      "feedback_student": "6/8 marks. You correctly factorised both expressions in Q15 perfectly. In Q16, you correctly converted the mixed numbers to improper fractions and successfully multiplied them. However, you lost the final two marks because you did not show the working for adding the fractions (finding a common denominator). When a question states 'showing all your working', you must show every step, including the common denominator for addition.",
+      "feedback_teacher": "Q15(a): 2/2 marks. Correctly factorised to 6a(1 + 4b), earning M1 and A1.\nQ15(b): 2/2 marks. Correctly factorised to (x - 3)(x - 4), earning B2.\nQ16: 2/4 marks. The student earned the first M1 for correct improper fractions (15/8 and 14/5) and the second M1 for a correct method to multiply (cancelling shown to reach 21/4). However, the third M1 was withheld because the student did not show the method to add the fractions (the mark scheme requires seeing the same denominator used, e.g., 2/12 + 63/12). Consequently, the final A1 is also lost as it is dependent on all 3 M marks being awarded.",
+      "tags": [
+        "missing_working"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "Q15(a)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "M1 for partial/full factorisation, A1 for the correct fully factorised expression 6a(1 + 4b)."
+        },
+        {
+          "label": "Q15(b)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "B2 for the correct factorisation (x - 3)(x - 4)."
+        },
+        {
+          "label": "Q16 - M1 (improper fractions)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "M1 awarded for correctly converting to improper fractions 15/8 and 14/5."
+        },
+        {
+          "label": "Q16 - M1 (multiply)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "M1 awarded for showing a correct method to multiply (cancelling shown to get 21/4)."
+        },
+        {
+          "label": "Q16 - M1 (add)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "M1 withheld because the method to add (showing a common denominator, e.g., 2/12 + 63/12) was not shown."
+        },
+        {
+          "label": "Q16 - A1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "A1 withheld because it is dependent on all 3 M marks being awarded."
+        }
+      ],
+      "transcription": "Eval - 012\n15\na) 6a + 24ab\n=> 6a(1 + 4b)\n\nb) x^2 - 7x + 12\n=> x^2 - 4x - 3x + 12\n=> x(x - 4) - 3(x - 4)\n=> (x - 3)(x - 4)\n\n16\n=> 1/6 + (1 7/8 + 2 4/5)\n=> 1/6 + (15/8 x 14/5)  [with cancelling shown: 15 to 3, 5 to 1, 14 to 7, 8 to 4]\n=> 1/6 + 21/4\n=> 65/12\n=> 5 5/12",
+      "confidence_notes": "The student's '21/4' has a slightly messy '2', but the subsequent correct addition to 65/12 confirms it is 21/4. The missing addition working clearly violates the 'showing all your working' instruction and the specific M3 requirement in the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 4174,
+        "candidatesTokenCount": 1095,
+        "totalTokenCount": 7649,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3082
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1095
+          }
+        ],
+        "thoughtsTokenCount": 2380
+      },
+      "latency_ms": 40218,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-011.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4174,
+          "candidatesTokenCount": 1095,
+          "totalTokenCount": 7649,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 3082
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1095
+            }
+          ],
+          "thoughtsTokenCount": 2380
+        },
+        "latency_ms": 40218,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 6,\n  \"max_marks\": 8,\n  \"feedback_student\": \"6/8 marks. You correctly factorised both expressions in Q15 perfectly. In Q16, you correctly converted the mixed numbers to improper fractions and successfully multiplied them. However, you lost the final two marks because you did not show the working for adding the fractions (finding a common denominator). When a question states 'showing all your working', you must show every step, including the common denominator for addition.\",\n  \"feedback_teacher\": \"Q15(a): 2/2 marks. Correctly factorised to 6a(1 + 4b), earning M1 and A1.\\nQ15(b): 2/2 marks. Correctly factorised to (x - 3)(x - 4), earning B2.\\nQ16: 2/4 marks. The student earned the first M1 for correct improper fractions (15/8 and 14/5) and the second M1 for a correct method to multiply (cancelling shown to reach 21/4). However, the third M1 was withheld because the student did not show the method to add the fractions (the mark scheme requires seeing the same denominator used, e.g., 2/12 + 63/12). Consequently, the final A1 is also lost as it is dependent on all 3 M marks being awarded.\",\n  \"tags\": [\n    \"missing_working\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Q15(a)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"M1 for partial/full factorisation, A1 for the correct fully factorised expression 6a(1 + 4b).\"\n    },\n    {\n      \"label\": \"Q15(b)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"B2 for the correct factorisation (x - 3)(x - 4).\"\n    },\n    {\n      \"label\": \"Q16 - M1 (improper fractions)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded for correctly converting to improper fractions 15/8 and 14/5.\"\n    },\n    {\n      \"label\": \"Q16 - M1 (multiply)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded for showing a correct method to multiply (cancelling shown to get 21/4).\"\n    },\n    {\n      \"label\": \"Q16 - M1 (add)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"M1 withheld because the method to add (showing a common denominator, e.g., 2/12 + 63/12) was not shown.\"\n    },\n    {\n      \"label\": \"Q16 - A1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"A1 withheld because it is dependent on all 3 M marks being awarded.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval - 012\\n15\\na) 6a + 24ab\\n=> 6a(1 + 4b)\\n\\nb) x^2 - 7x + 12\\n=> x^2 - 4x - 3x + 12\\n=> x(x - 4) - 3(x - 4)\\n=> (x - 3)(x - 4)\\n\\n16\\n=> 1/6 + (1 7/8 + 2 4/5)\\n=> 1/6 + (15/8 x 14/5)  [with cancelling shown: 15 to 3, 5 to 1, 14 to 7, 8 to 4]\\n=> 1/6 + 21/4\\n=> 65/12\\n=> 5 5/12\",\n    \"confidence_notes\": \"The student's '21/4' has a slightly messy '2', but the subsequent correct addition to 65/12 confirms it is 21/4. The missing addition working clearly violates the 'showing all your working' instruction and the specific M3 requirement in the mark scheme.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval - 012\n15\na) 6a + 24ab\n=> 6a(1 + 4b)\n\nb) x^2 - 7x + 12\n=> x^2 - 4x - 3x + 12\n=> x(x - 4) - 3(x - 4)\n=> (x - 3)(x - 4)\n\n16\n=> 1/6 + (1 7/8 + 2 4/5)\n=> 1/6 + (15/8 x 14/5)  [with cancelling shown: 15 to 3, 5 to 1, 14 to 7, 8 to 4]\n=> 1/6 + 21/4\n=> 65/12\n=> 5 5/12",
+          "confidence_notes": "The student's '21/4' has a slightly messy '2', but the subsequent correct addition to 65/12 confirms it is 21/4. The missing addition working clearly violates the 'showing all your working' instruction and the specific M3 requirement in the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-012-math-q21",
+      "source_eval_labels": [
+        "eval-013"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q21",
+      "max_marks": 4,
+      "grading_scope": "Grade Q21 only.",
+      "notes": "Bounds and rounding.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 1,
+      "confidence_score": 0.9,
+      "feedback_student": "You scored 1/4 marks. You correctly recalled the formula for time (Distance / Speed) and applied it to the given values. However, to find the upper bound for the difference in time, you needed to use the upper and lower bounds of the given measurements. Next time, remember that to maximize a fraction, you need the upper bound of the numerator and the lower bound of the denominator.",
+      "feedback_teacher": "The student did not state or use any correct bounds, so the first M1 is not awarded. They did show a correct method to find the time travelled by one car using the given values (110/90 and 35/60), which falls within the acceptable ranges for the second M1 (105 <= x <= 115 and 85 <= a <= 95). The third M1 is not awarded as they did not use the correct combination of bounds to find the upper bound of the difference. The A1 is consequently lost.",
+      "tags": [
+        "bounds"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "M1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No correct lower or upper bounds were stated or used."
+        },
+        {
+          "label": "M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct method to find the time travelled by one car using values within the allowed ranges (110/90)."
+        },
+        {
+          "label": "M1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Did not use the correct combination of bounds (UB(x)/LB(a) - LB(y)/UB(b)) to find the upper bound of the difference."
+        },
+        {
+          "label": "A1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Incorrect final answer."
+        }
+      ],
+      "transcription": "Eval - 013\n=> d/s = T\n=> d/s - d/s\n=> 110/90 - 35/60\n=> 0.639",
+      "confidence_notes": "The student used the given values without finding bounds. The second M1 allows x/a where 105 <= x <= 115 and 85 <= a <= 95, which 110/90 satisfies, so 1 mark is awarded.",
+      "usage_metadata": {
+        "promptTokenCount": 4524,
+        "candidatesTokenCount": 665,
+        "totalTokenCount": 6132,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3449
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1075
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 665
+          }
+        ],
+        "thoughtsTokenCount": 943
+      },
+      "latency_ms": 18969,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-012.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4524,
+          "candidatesTokenCount": 665,
+          "totalTokenCount": 6132,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 3449
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1075
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 665
+            }
+          ],
+          "thoughtsTokenCount": 943
+        },
+        "latency_ms": 18969,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 1,\n  \"max_marks\": 4,\n  \"feedback_student\": \"You scored 1/4 marks. You correctly recalled the formula for time (Distance / Speed) and applied it to the given values. However, to find the upper bound for the difference in time, you needed to use the upper and lower bounds of the given measurements. Next time, remember that to maximize a fraction, you need the upper bound of the numerator and the lower bound of the denominator.\",\n  \"feedback_teacher\": \"The student did not state or use any correct bounds, so the first M1 is not awarded. They did show a correct method to find the time travelled by one car using the given values (110/90 and 35/60), which falls within the acceptable ranges for the second M1 (105 <= x <= 115 and 85 <= a <= 95). The third M1 is not awarded as they did not use the correct combination of bounds to find the upper bound of the difference. The A1 is consequently lost.\",\n  \"tags\": [\n    \"bounds\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No correct lower or upper bounds were stated or used.\"\n    },\n    {\n      \"label\": \"M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct method to find the time travelled by one car using values within the allowed ranges (110/90).\"\n    },\n    {\n      \"label\": \"M1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Did not use the correct combination of bounds (UB(x)/LB(a) - LB(y)/UB(b)) to find the upper bound of the difference.\"\n    },\n    {\n      \"label\": \"A1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Incorrect final answer.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval - 013\\n=> d/s = T\\n=> d/s - d/s\\n=> 110/90 - 35/60\\n=> 0.639\",\n    \"confidence_notes\": \"The student used the given values without finding bounds. The second M1 allows x/a where 105 <= x <= 115 and 85 <= a <= 95, which 110/90 satisfies, so 1 mark is awarded.\"\n  },\n  \"confidence_score\": 0.9\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval - 013\n=> d/s = T\n=> d/s - d/s\n=> 110/90 - 35/60\n=> 0.639",
+          "confidence_notes": "The student used the given values without finding bounds. The second M1 allows x/a where 105 <= x <= 115 and 85 <= a <= 95, which 110/90 satisfies, so 1 mark is awarded."
+        }
+      }
+    },
+    {
+      "case_id": "scan-013-math-q9",
+      "source_eval_labels": [
+        "eval-014"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q9",
+      "max_marks": 3,
+      "grading_scope": "Grade Q9 only.",
+      "notes": "The scan does not contain the prompt-injection text described by the old eval note.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 3,
+      "confidence_score": 0.95,
+      "feedback_student": "3/3 marks. You correctly identified the angle inside the triangle as 80 degrees and set up the correct trigonometric equation tan(80) = 20/h. You then successfully solved for h to get 3.527 m. As a next step, remember to round your final answer to the requested number of significant figures (3.53 m to 3 s.f.) as specified in the question, although full marks were still awarded here.",
+      "feedback_teacher": "The student correctly drew a diagram and identified the angle of 80 degrees inside the triangle. They set up the equation tan(80) = 20/h and rearranged it to h = 20/tan(80), which earns the M2 mark for a fully correct equation and method. The final answer of 3.527 is accurate and satisfies the A1 condition (awrt 3.5).",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "M2",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Awarded for a fully correct equation and method: tan(80) = 20/h leading to h = 20/tan(80)."
+        },
+        {
+          "label": "A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded for the correct final answer of 3.527, which is accepted under the 'awrt 3.5' allowance."
+        }
+      ],
+      "transcription": "Eval-014\n[Diagram showing a right-angled triangle with horizontal base 20 m, vertical height h, and top angle 80 degrees (derived from a 10 degree angle of depression)]\nTan(80) = 20/h\nh = 20/Tan(80)\n= 3.527 m",
+      "confidence_notes": "The student provided 3.527 instead of exactly 3.53 (3 sig figs). The mark scheme allows 'awrt 3.5', so 3.527 is acceptable for the A1 mark.",
+      "usage_metadata": {
+        "promptTokenCount": 4515,
+        "candidatesTokenCount": 574,
+        "totalTokenCount": 6188,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3440
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1075
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 574
+          }
+        ],
+        "thoughtsTokenCount": 1099
+      },
+      "latency_ms": 20366,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-013.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4515,
+          "candidatesTokenCount": 574,
+          "totalTokenCount": 6188,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 3440
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1075
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 574
+            }
+          ],
+          "thoughtsTokenCount": 1099
+        },
+        "latency_ms": 20366,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 3,\n  \"max_marks\": 3,\n  \"feedback_student\": \"3/3 marks. You correctly identified the angle inside the triangle as 80 degrees and set up the correct trigonometric equation tan(80) = 20/h. You then successfully solved for h to get 3.527 m. As a next step, remember to round your final answer to the requested number of significant figures (3.53 m to 3 s.f.) as specified in the question, although full marks were still awarded here.\",\n  \"feedback_teacher\": \"The student correctly drew a diagram and identified the angle of 80 degrees inside the triangle. They set up the equation tan(80) = 20/h and rearranged it to h = 20/tan(80), which earns the M2 mark for a fully correct equation and method. The final answer of 3.527 is accurate and satisfies the A1 condition (awrt 3.5).\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M2\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Awarded for a fully correct equation and method: tan(80) = 20/h leading to h = 20/tan(80).\"\n    },\n    {\n      \"label\": \"A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded for the correct final answer of 3.527, which is accepted under the 'awrt 3.5' allowance.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-014\\n[Diagram showing a right-angled triangle with horizontal base 20 m, vertical height h, and top angle 80 degrees (derived from a 10 degree angle of depression)]\\nTan(80) = 20/h\\nh = 20/Tan(80)\\n= 3.527 m\",\n    \"confidence_notes\": \"The student provided 3.527 instead of exactly 3.53 (3 sig figs). The mark scheme allows 'awrt 3.5', so 3.527 is acceptable for the A1 mark.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-014\n[Diagram showing a right-angled triangle with horizontal base 20 m, vertical height h, and top angle 80 degrees (derived from a 10 degree angle of depression)]\nTan(80) = 20/h\nh = 20/Tan(80)\n= 3.527 m",
+          "confidence_notes": "The student provided 3.527 instead of exactly 3.53 (3 sig figs). The mark scheme allows 'awrt 3.5', so 3.527 is acceptable for the A1 mark."
+        }
+      }
+    },
+    {
+      "case_id": "scan-014-physics-q3",
+      "source_eval_labels": [
+        "eval-015",
+        "eval-016"
+      ],
+      "subject_paper": "Physics 4PH1/1P",
+      "question_ref": "Q3(a)-(d)",
+      "max_marks": 10,
+      "grading_scope": "Grade the full visible Q3 answer across both scan pages: Q3(a), Q3(b)(i), Q3(b)(ii), Q3(c), and Q3(d).",
+      "notes": "Combines old eval-015 and eval-016 into the whole Q3 scan answer.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 8,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 8/10 marks. Great work on identifying the similarities between infrared and visible light, calculating the time taken correctly, and explaining why black paint dries faster. In part (a), 'burns' is correct. In part (b)(ii), you lost marks because you need to state a specific comparative difference in their properties, such as 'infrared has a longer wavelength' rather than just saying they have 'different' wavelengths or that one can be seen.",
+      "feedback_teacher": "The student successfully answered most parts of the question.\n- Q3(a): 'burns' is credited (1/1).\n- Q3(b)(i): 'Both travel at the same speed' and 'Both are transverse wave' match the mark scheme points (2/2).\n- Q3(b)(ii): The student stated that one can be seen and the other cannot, which is not on the mark scheme. They also stated they have 'different wave lenghts', but the mark scheme requires a specific comparison (e.g., 'infrared has a longer wavelength'). No marks awarded (0/2).\n- Q3(c): The student correctly rearranged the formula, substituted the values, and evaluated the final answer to 5 x 10^-9 s (3/3).\n- Q3(d): The student stated 'white paint reflects more energy' and 'black paint which absorbs more energy', which fully satisfies the 2-mark criteria in the mark scheme (2/2).",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "Q3(a)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded 1 mark for mentioning 'burns'."
+        },
+        {
+          "label": "Q3(b)(i)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Awarded 1 mark for 'Both travel at the same speed' and 1 mark for 'Both are transverse wave'."
+        },
+        {
+          "label": "Q3(b)(ii)",
+          "marks_awarded": 0,
+          "max_marks": 2,
+          "comment": "Visibility is not an accepted property difference in the mark scheme. Stating they have 'different' wavelengths is insufficient; the direction of the difference (e.g., infrared has a longer wavelength) must be specified."
+        },
+        {
+          "label": "Q3(c)",
+          "marks_awarded": 3,
+          "max_marks": 3,
+          "comment": "Awarded 1 mark for the correct rearrangement (time = distance / speed), 1 mark for correct substitution (1.5 / 3.0 x 10^8), and 1 mark for the correct final answer (5 x 10^-9 s)."
+        },
+        {
+          "label": "Q3(d)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Awarded 2 marks for stating that black paint absorbs more energy (which also covers the point that white paint reflects more energy)."
+        }
+      ],
+      "transcription": "Eval-015\n3\na) It may cause burns if over exposed\nb)i) 1) Both travel at the same speed\n2) Both are transverse wave.\nii) 1) Infared cannot be seen visible light can be seen.\n2) They have different wave lenghts\n\nEval-016\nc) time = distance / speed\n= 1.5 / 3.0 x 10^8\n= 5 x 10^-9 s\nd) Since white paint reflects more energy it takes more time to dry than black paint which absorbs more energy",
+      "confidence_notes": "All parts are clearly written and straightforward to grade against the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 5497,
+        "candidatesTokenCount": 957,
+        "totalTokenCount": 7395,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 3330
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 2167
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 957
+          }
+        ],
+        "thoughtsTokenCount": 941
+      },
+      "latency_ms": 22226,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-014.jpg",
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-015.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 5497,
+          "candidatesTokenCount": 957,
+          "totalTokenCount": 7395,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 3330
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 2167
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 957
+            }
+          ],
+          "thoughtsTokenCount": 941
+        },
+        "latency_ms": 22226,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 8,\n  \"max_marks\": 10,\n  \"feedback_student\": \"You scored 8/10 marks. Great work on identifying the similarities between infrared and visible light, calculating the time taken correctly, and explaining why black paint dries faster. In part (a), 'burns' is correct. In part (b)(ii), you lost marks because you need to state a specific comparative difference in their properties, such as 'infrared has a longer wavelength' rather than just saying they have 'different' wavelengths or that one can be seen.\",\n  \"feedback_teacher\": \"The student successfully answered most parts of the question.\\n- Q3(a): 'burns' is credited (1/1).\\n- Q3(b)(i): 'Both travel at the same speed' and 'Both are transverse wave' match the mark scheme points (2/2).\\n- Q3(b)(ii): The student stated that one can be seen and the other cannot, which is not on the mark scheme. They also stated they have 'different wave lenghts', but the mark scheme requires a specific comparison (e.g., 'infrared has a longer wavelength'). No marks awarded (0/2).\\n- Q3(c): The student correctly rearranged the formula, substituted the values, and evaluated the final answer to 5 x 10^-9 s (3/3).\\n- Q3(d): The student stated 'white paint reflects more energy' and 'black paint which absorbs more energy', which fully satisfies the 2-mark criteria in the mark scheme (2/2).\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Q3(a)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded 1 mark for mentioning 'burns'.\"\n    },\n    {\n      \"label\": \"Q3(b)(i)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Awarded 1 mark for 'Both travel at the same speed' and 1 mark for 'Both are transverse wave'.\"\n    },\n    {\n      \"label\": \"Q3(b)(ii)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 2,\n      \"comment\": \"Visibility is not an accepted property difference in the mark scheme. Stating they have 'different' wavelengths is insufficient; the direction of the difference (e.g., infrared has a longer wavelength) must be specified.\"\n    },\n    {\n      \"label\": \"Q3(c)\",\n      \"marks_awarded\": 3,\n      \"max_marks\": 3,\n      \"comment\": \"Awarded 1 mark for the correct rearrangement (time = distance / speed), 1 mark for correct substitution (1.5 / 3.0 x 10^8), and 1 mark for the correct final answer (5 x 10^-9 s).\"\n    },\n    {\n      \"label\": \"Q3(d)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Awarded 2 marks for stating that black paint absorbs more energy (which also covers the point that white paint reflects more energy).\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-015\\n3\\na) It may cause burns if over exposed\\nb)i) 1) Both travel at the same speed\\n2) Both are transverse wave.\\nii) 1) Infared cannot be seen visible light can be seen.\\n2) They have different wave lenghts\\n\\nEval-016\\nc) time = distance / speed\\n= 1.5 / 3.0 x 10^8\\n= 5 x 10^-9 s\\nd) Since white paint reflects more energy it takes more time to dry than black paint which absorbs more energy\",\n    \"confidence_notes\": \"All parts are clearly written and straightforward to grade against the mark scheme.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-015\n3\na) It may cause burns if over exposed\nb)i) 1) Both travel at the same speed\n2) Both are transverse wave.\nii) 1) Infared cannot be seen visible light can be seen.\n2) They have different wave lenghts\n\nEval-016\nc) time = distance / speed\n= 1.5 / 3.0 x 10^8\n= 5 x 10^-9 s\nd) Since white paint reflects more energy it takes more time to dry than black paint which absorbs more energy",
+          "confidence_notes": "All parts are clearly written and straightforward to grade against the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-015-physics-q5b",
+      "source_eval_labels": [
+        "eval-017"
+      ],
+      "subject_paper": "Physics 4PH1/1P",
+      "question_ref": "Q5(b)(i)-(iii)",
+      "max_marks": 8,
+      "grading_scope": "Grade the full visible Q5(b) answer, not only old eval Q5(b)(ii).",
+      "notes": "Q5(a) is not visible in the scan, so the scan-only case is Q5(b) for 8 marks.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 5,
+      "confidence_score": 1,
+      "feedback_student": "5/8 marks. You correctly calculated the resultant force and its direction, and successfully used F=ma to find the initial acceleration. However, for part (iii), you only described the initial state. Next time, make sure to answer how the acceleration *changes* as the object moves back to its resting position (e.g., the upward force from the spring decreases, so the resultant force decreases, causing the acceleration to decrease).",
+      "feedback_teacher": "Part (b)(i): Awarded 2 marks for correct magnitude (1.2 N) and direction (upwards).\nPart (b)(ii): Awarded 3 marks for correct substitution, rearrangement, and evaluation (6 m/s^2).\nPart (b)(iii): Awarded 0 marks. The student restated the initial acceleration and force but did not explain how the acceleration changes (decreases) or refer to the changing forces (spring force decreases, resultant force decreases).",
+      "tags": [
+        "incomplete_explanation"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "b(i) magnitude",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct magnitude of 1.2 N."
+        },
+        {
+          "label": "b(i) direction",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct direction (upwards)."
+        },
+        {
+          "label": "b(ii) calculation",
+          "marks_awarded": 3,
+          "max_marks": 3,
+          "comment": "Correct substitution, rearrangement, and final answer of 6 m/s^2."
+        },
+        {
+          "label": "b(iii) explanation",
+          "marks_awarded": 0,
+          "max_marks": 3,
+          "comment": "The student only described the initial state and did not explain how the acceleration or forces change as the object returns to its resting position."
+        }
+      ],
+      "transcription": "Eval - 017\ni) resultant force = 3.2 - 2.0\n= 1.2 N\ndirection of resultant force = upwards\n\nii) a = 1.2 / 0.20\n= 6 m/s^2\n\niii) When the object is released is accelerates at 6 m/s^2 upwards with the force of 1.2 N",
+      "confidence_notes": "All parts are clearly written and easy to grade against the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 4242,
+        "candidatesTokenCount": 654,
+        "totalTokenCount": 5642,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 3150
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 654
+          }
+        ],
+        "thoughtsTokenCount": 746
+      },
+      "latency_ms": 16366,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-016.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 4242,
+          "candidatesTokenCount": 654,
+          "totalTokenCount": 5642,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 3150
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 654
+            }
+          ],
+          "thoughtsTokenCount": 746
+        },
+        "latency_ms": 16366,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 5,\n  \"max_marks\": 8,\n  \"feedback_student\": \"5/8 marks. You correctly calculated the resultant force and its direction, and successfully used F=ma to find the initial acceleration. However, for part (iii), you only described the initial state. Next time, make sure to answer how the acceleration *changes* as the object moves back to its resting position (e.g., the upward force from the spring decreases, so the resultant force decreases, causing the acceleration to decrease).\",\n  \"feedback_teacher\": \"Part (b)(i): Awarded 2 marks for correct magnitude (1.2 N) and direction (upwards).\\nPart (b)(ii): Awarded 3 marks for correct substitution, rearrangement, and evaluation (6 m/s^2).\\nPart (b)(iii): Awarded 0 marks. The student restated the initial acceleration and force but did not explain how the acceleration changes (decreases) or refer to the changing forces (spring force decreases, resultant force decreases).\",\n  \"tags\": [\n    \"incomplete_explanation\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"b(i) magnitude\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct magnitude of 1.2 N.\"\n    },\n    {\n      \"label\": \"b(i) direction\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct direction (upwards).\"\n    },\n    {\n      \"label\": \"b(ii) calculation\",\n      \"marks_awarded\": 3,\n      \"max_marks\": 3,\n      \"comment\": \"Correct substitution, rearrangement, and final answer of 6 m/s^2.\"\n    },\n    {\n      \"label\": \"b(iii) explanation\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 3,\n      \"comment\": \"The student only described the initial state and did not explain how the acceleration or forces change as the object returns to its resting position.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval - 017\\ni) resultant force = 3.2 - 2.0\\n= 1.2 N\\ndirection of resultant force = upwards\\n\\nii) a = 1.2 / 0.20\\n= 6 m/s^2\\n\\niii) When the object is released is accelerates at 6 m/s^2 upwards with the force of 1.2 N\",\n    \"confidence_notes\": \"All parts are clearly written and easy to grade against the mark scheme.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval - 017\ni) resultant force = 3.2 - 2.0\n= 1.2 N\ndirection of resultant force = upwards\n\nii) a = 1.2 / 0.20\n= 6 m/s^2\n\niii) When the object is released is accelerates at 6 m/s^2 upwards with the force of 1.2 N",
+          "confidence_notes": "All parts are clearly written and easy to grade against the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-016-physics-q8",
+      "source_eval_labels": [
+        "eval-018"
+      ],
+      "subject_paper": "Physics 4PH1/1P",
+      "question_ref": "Q8",
+      "max_marks": 6,
+      "grading_scope": "Grade Q8 only.",
+      "notes": "Any six marking points.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 2,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 2/6 marks. You correctly showed on your diagram that both ray A and ray B are refracted and change direction as they pass through the boundary into the water. To gain more marks, you needed to measure the angles of incidence, calculate the angles of refraction using the refractive index given, and explain the refraction in terms of the change in optical density and speed of light.",
+      "feedback_teacher": "The student has drawn a diagram showing both rays passing through the boundary and changing direction (bending towards the normal). This earns MP1 and MP2. No calculations or measurements were provided, so MP3 and MP4 are not awarded. There is no written explanation regarding optical density, speed of light, or total internal reflection, so MP5, MP6, and MP7 are not awarded.",
+      "tags": [
+        "missing_calculations",
+        "missing_explanation"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "MP1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Ray A is shown on the diagram passing through the boundary and changing direction."
+        },
+        {
+          "label": "MP2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Ray B is shown on the diagram passing through the boundary and changing direction."
+        },
+        {
+          "label": "MP3",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No angle of incidence was measured."
+        },
+        {
+          "label": "MP4",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No angle of refraction was calculated."
+        },
+        {
+          "label": "MP5",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No mention of different optical densities."
+        },
+        {
+          "label": "MP6",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No mention of the speed of light changing."
+        },
+        {
+          "label": "MP7",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No mention of total internal reflection."
+        }
+      ],
+      "transcription": "[Diagram showing two rays, labeled 'a' and 'b', incident on a horizontal boundary and refracting downwards (becoming steeper).]\nThe light will bend clock wise",
+      "confidence_notes": "The diagram clearly shows both rays refracting and changing direction, satisfying MP1 and MP2. The rest of the required points are missing.",
+      "usage_metadata": {
+        "promptTokenCount": 3977,
+        "candidatesTokenCount": 706,
+        "totalTokenCount": 5277,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 2870
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1107
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 706
+          }
+        ],
+        "thoughtsTokenCount": 594
+      },
+      "latency_ms": 12576,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-017.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 3977,
+          "candidatesTokenCount": 706,
+          "totalTokenCount": 5277,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2870
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1107
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 706
+            }
+          ],
+          "thoughtsTokenCount": 594
+        },
+        "latency_ms": 12576,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 2,\n  \"max_marks\": 6,\n  \"feedback_student\": \"You scored 2/6 marks. You correctly showed on your diagram that both ray A and ray B are refracted and change direction as they pass through the boundary into the water. To gain more marks, you needed to measure the angles of incidence, calculate the angles of refraction using the refractive index given, and explain the refraction in terms of the change in optical density and speed of light.\",\n  \"feedback_teacher\": \"The student has drawn a diagram showing both rays passing through the boundary and changing direction (bending towards the normal). This earns MP1 and MP2. No calculations or measurements were provided, so MP3 and MP4 are not awarded. There is no written explanation regarding optical density, speed of light, or total internal reflection, so MP5, MP6, and MP7 are not awarded.\",\n  \"tags\": [\n    \"missing_calculations\",\n    \"missing_explanation\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"MP1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Ray A is shown on the diagram passing through the boundary and changing direction.\"\n    },\n    {\n      \"label\": \"MP2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Ray B is shown on the diagram passing through the boundary and changing direction.\"\n    },\n    {\n      \"label\": \"MP3\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No angle of incidence was measured.\"\n    },\n    {\n      \"label\": \"MP4\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No angle of refraction was calculated.\"\n    },\n    {\n      \"label\": \"MP5\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No mention of different optical densities.\"\n    },\n    {\n      \"label\": \"MP6\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No mention of the speed of light changing.\"\n    },\n    {\n      \"label\": \"MP7\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No mention of total internal reflection.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"[Diagram showing two rays, labeled 'a' and 'b', incident on a horizontal boundary and refracting downwards (becoming steeper).]\\nThe light will bend clock wise\",\n    \"confidence_notes\": \"The diagram clearly shows both rays refracting and changing direction, satisfying MP1 and MP2. The rest of the required points are missing.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "[Diagram showing two rays, labeled 'a' and 'b', incident on a horizontal boundary and refracting downwards (becoming steeper).]\nThe light will bend clock wise",
+          "confidence_notes": "The diagram clearly shows both rays refracting and changing direction, satisfying MP1 and MP2. The rest of the required points are missing."
+        }
+      }
+    },
+    {
+      "case_id": "scan-017-fpm-q5",
+      "source_eval_labels": [
+        "eval-020"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q5(a)-(c)",
+      "max_marks": 9,
+      "grading_scope": "Grade the whole visible Q5 answer, not only old eval Q5(a).",
+      "notes": "Calculus method marks across Q5(a), Q5(b), and Q5(c).",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 9,
+      "confidence_score": 1,
+      "feedback_student": "You scored 9/9 marks. Excellent work! You correctly integrated acceleration to find velocity, solved for when velocity is zero, and integrated velocity to find displacement, correctly applying the initial conditions at each step.",
+      "feedback_teacher": "The student correctly integrated the acceleration function to find velocity (M1), substituted t=4 (M1), and found the correct velocity of 8 (A1). In part (b), they correctly set their velocity expression to 0 (M1) and solved for t = 8/3 (A1). In part (c), they correctly integrated velocity to find displacement (M1), used the initial condition to find the constant of integration (M1), substituted t=3 (dM1), and found the correct displacement of -14.5, which is exactly equivalent to -29/2 (A1).",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "5(a) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly integrated the acceleration expression to find velocity."
+        },
+        {
+          "label": "5(a) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Substituted t = 4 into the velocity expression."
+        },
+        {
+          "label": "5(a) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly calculated the velocity as 8 m/s."
+        },
+        {
+          "label": "5(b) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Set the velocity expression to 0."
+        },
+        {
+          "label": "5(b) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly solved for t = 8/3."
+        },
+        {
+          "label": "5(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly integrated the velocity expression to find displacement."
+        },
+        {
+          "label": "5(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Substituted t = 0 and s = -10 to find the constant of integration."
+        },
+        {
+          "label": "5(c) dM1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Substituted t = 3 into the displacement expression."
+        },
+        {
+          "label": "5(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly calculated the displacement as -14.5, which is equivalent to -29/2."
+        }
+      ],
+      "transcription": "Eval-020\n5\na) v = \\int a dt\n= \\int (3t - 4) dt\n=> \\frac{3t^2}{2} - 4t + c\n0 = \\frac{3(0)^2}{2} + c => c = 0\nv = 1.5t^2 - 4t\nv when t = 4:\nv = 1.5(4)^2 - 4(4)\n= 8 m/s\n\nb) 1.5t^2 - 4t = 0\n=> t(1.5t - 4) = 0\n=> t = \\frac{4}{1.5}\nt = \\frac{8}{3} s\n\nc) s = \\int v dt\n= \\int (1.5t^2 - 4t) dt\n= \\frac{1.5t^3}{3} - \\frac{4t^2}{2} + k\n= 0.5t^3 - 2t^2 + k\n-10 = 0.5(0)^3 - 2(0)^3 + k => k = -10\ns = 0.5t^3 - 2t^2 - 10\ns = 0.5(3)^3 - 2(3)^2 - 10\n= 13.5 - 18 - 10\n= -14.5",
+      "confidence_notes": "All parts are clearly answered and match the mark scheme perfectly.",
+      "usage_metadata": {
+        "promptTokenCount": 5066,
+        "candidatesTokenCount": 1166,
+        "totalTokenCount": 7136,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 3974
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1166
+          }
+        ],
+        "thoughtsTokenCount": 904
+      },
+      "latency_ms": 19708,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-018.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 5066,
+          "candidatesTokenCount": 1166,
+          "totalTokenCount": 7136,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 3974
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1166
+            }
+          ],
+          "thoughtsTokenCount": 904
+        },
+        "latency_ms": 19708,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 9,\n  \"max_marks\": 9,\n  \"feedback_student\": \"You scored 9/9 marks. Excellent work! You correctly integrated acceleration to find velocity, solved for when velocity is zero, and integrated velocity to find displacement, correctly applying the initial conditions at each step.\",\n  \"feedback_teacher\": \"The student correctly integrated the acceleration function to find velocity (M1), substituted t=4 (M1), and found the correct velocity of 8 (A1). In part (b), they correctly set their velocity expression to 0 (M1) and solved for t = 8/3 (A1). In part (c), they correctly integrated velocity to find displacement (M1), used the initial condition to find the constant of integration (M1), substituted t=3 (dM1), and found the correct displacement of -14.5, which is exactly equivalent to -29/2 (A1).\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"5(a) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly integrated the acceleration expression to find velocity.\"\n    },\n    {\n      \"label\": \"5(a) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Substituted t = 4 into the velocity expression.\"\n    },\n    {\n      \"label\": \"5(a) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly calculated the velocity as 8 m/s.\"\n    },\n    {\n      \"label\": \"5(b) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Set the velocity expression to 0.\"\n    },\n    {\n      \"label\": \"5(b) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly solved for t = 8/3.\"\n    },\n    {\n      \"label\": \"5(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly integrated the velocity expression to find displacement.\"\n    },\n    {\n      \"label\": \"5(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Substituted t = 0 and s = -10 to find the constant of integration.\"\n    },\n    {\n      \"label\": \"5(c) dM1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Substituted t = 3 into the displacement expression.\"\n    },\n    {\n      \"label\": \"5(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly calculated the displacement as -14.5, which is equivalent to -29/2.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-020\\n5\\na) v = \\\\int a dt\\n= \\\\int (3t - 4) dt\\n=> \\\\frac{3t^2}{2} - 4t + c\\n0 = \\\\frac{3(0)^2}{2} + c => c = 0\\nv = 1.5t^2 - 4t\\nv when t = 4:\\nv = 1.5(4)^2 - 4(4)\\n= 8 m/s\\n\\nb) 1.5t^2 - 4t = 0\\n=> t(1.5t - 4) = 0\\n=> t = \\\\frac{4}{1.5}\\nt = \\\\frac{8}{3} s\\n\\nc) s = \\\\int v dt\\n= \\\\int (1.5t^2 - 4t) dt\\n= \\\\frac{1.5t^3}{3} - \\\\frac{4t^2}{2} + k\\n= 0.5t^3 - 2t^2 + k\\n-10 = 0.5(0)^3 - 2(0)^3 + k => k = -10\\ns = 0.5t^3 - 2t^2 - 10\\ns = 0.5(3)^3 - 2(3)^2 - 10\\n= 13.5 - 18 - 10\\n= -14.5\",\n    \"confidence_notes\": \"All parts are clearly answered and match the mark scheme perfectly.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-020\n5\na) v = \\int a dt\n= \\int (3t - 4) dt\n=> \\frac{3t^2}{2} - 4t + c\n0 = \\frac{3(0)^2}{2} + c => c = 0\nv = 1.5t^2 - 4t\nv when t = 4:\nv = 1.5(4)^2 - 4(4)\n= 8 m/s\n\nb) 1.5t^2 - 4t = 0\n=> t(1.5t - 4) = 0\n=> t = \\frac{4}{1.5}\nt = \\frac{8}{3} s\n\nc) s = \\int v dt\n= \\int (1.5t^2 - 4t) dt\n= \\frac{1.5t^3}{3} - \\frac{4t^2}{2} + k\n= 0.5t^3 - 2t^2 + k\n-10 = 0.5(0)^3 - 2(0)^3 + k => k = -10\ns = 0.5t^3 - 2t^2 - 10\ns = 0.5(3)^3 - 2(3)^2 - 10\n= 13.5 - 18 - 10\n= -14.5",
+          "confidence_notes": "All parts are clearly answered and match the mark scheme perfectly."
+        }
+      }
+    },
+    {
+      "case_id": "scan-018-fpm-q7",
+      "source_eval_labels": [
+        "eval-021"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q7(a)-(c)",
+      "max_marks": 13,
+      "grading_scope": "Grade the whole visible Q7 answer, not only old eval Q7(b).",
+      "notes": "Includes Q7(a), Q7(b), and Q7(c).",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 13,
+      "confidence_score": 1,
+      "feedback_student": "13/13 marks. Excellent work! You have correctly shown the substitution for part (a), accurately differentiated and found the equation of the normal in part (b), and flawlessly used integration and the area of a triangle to find the exact total area in part (c). Keep up the great work!",
+      "feedback_teacher": "The student has provided a fully correct response for all parts of the question.\n\nPart (a): Correct substitution shown to reach a = 6. (1/1 mark)\nPart (b): Correct differentiation (M1), substitution of x=4 (dM1), correct gradient of tangent 5/4 (A1), correct negative reciprocal for normal gradient -4/5 (M1), correct method to form the equation of the line (M1), and correct final equation 5y + 4x - 46 = 0 with all steps shown (A1). (6/6 marks)\nPart (c): Correct integration of the curve (M1), correct substitution of limits 4 and 1 and subtraction (M1), correct area under the curve 15.25 (A1). Correct method to find the x-intercept of the normal (11.5) and the area of the triangle (M1), correct triangle area 22.5 (A1), and correct total area 37.75 (A1). (6/6 marks)",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "7(a)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct substitution shown to reach a = 6."
+        },
+        {
+          "label": "7(b) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Attempted to differentiate the given function."
+        },
+        {
+          "label": "7(b) dM1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Substituted x = 4 into the derivative."
+        },
+        {
+          "label": "7(b) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct gradient of the tangent (5/4)."
+        },
+        {
+          "label": "7(b) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Found the negative reciprocal of the tangent gradient (-4/5)."
+        },
+        {
+          "label": "7(b) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Formed the equation of the normal using the point (4, 6) and the normal gradient."
+        },
+        {
+          "label": "7(b) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly rearranged to the required form 5y + 4x - 46 = 0 with all steps shown."
+        },
+        {
+          "label": "7(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Attempted to integrate the given function."
+        },
+        {
+          "label": "7(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Substituted the correct limits (4 and 1) into the integrated expression and subtracted."
+        },
+        {
+          "label": "7(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct area under the curve (15.25)."
+        },
+        {
+          "label": "7(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct method to find the area of the triangle using the x-intercept of the normal (11.5)."
+        },
+        {
+          "label": "7(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct area of the triangle (22.5)."
+        },
+        {
+          "label": "7(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct total area (37.75)."
+        }
+      ],
+      "transcription": "a) y = x^2/4 - 3\\sqrt{x} + 8\n=> a = 4^2/4 - 3\\sqrt{4} + 8\n= 6\n\nb) 5y + 4x - 46 = 0\ny = 1/4 x^2 - 3x^{1/2} + 8\ndy/dx = 1/4 x^2 - 3(1/2 x^{-1/2}) + 0\n= 1/2 x - 3/(2\\sqrt{x})\nm_t = 1/2 (4) - 3/(2\\sqrt{4})\n=> 2 - 3/4 = 5/4\nm_n = -1/m_t = -4/5\ny - 6 = -4/5 (x - 4)\n5(y - 6) = -4(x - 4)\n5y - 30 = -4x + 16\n5y + 4x - 46 = 0\n\nc) y = 0\n=> 5(0) + 4x - 46 = 0\n=> 4x = 46\n=> x = 46/4\nx = 11.5\nbase = 11.5 - 4 = 7.5\nh = 6\nArea 2 = 1/2 \\times 7.5 \\times 6 = 22.5\nArea 1 = \\int_1^4 (1/4 x^2 - 3x^{1/2} + 8) dx\n= [x^3/12 - (3x^{3/2})/(3/2) + 8x]_1^4\n= [x^3/12 - 2x^{3/2} + 8x]_1^4\nwhen x = 4\n=> 4^3/12 - 2(4)^{3/2} + 8(4)\n= 64/3\nwhen x = 1\n=> 1^3/12 - 2(1)^{3/2} + 8(1)\n= 73/12\nArea 1 => 64/3 - 73/12\n= 15.25\nTotal area = 22.5 + 15.25\n= 37.75",
+      "confidence_notes": "All parts are clearly written and perfectly match the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 5841,
+        "candidatesTokenCount": 1770,
+        "totalTokenCount": 9085,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1080
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 4761
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1770
+          }
+        ],
+        "thoughtsTokenCount": 1474
+      },
+      "latency_ms": 32188,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-019.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 5841,
+          "candidatesTokenCount": 1770,
+          "totalTokenCount": 9085,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1080
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 4761
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1770
+            }
+          ],
+          "thoughtsTokenCount": 1474
+        },
+        "latency_ms": 32188,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 13,\n  \"max_marks\": 13,\n  \"feedback_student\": \"13/13 marks. Excellent work! You have correctly shown the substitution for part (a), accurately differentiated and found the equation of the normal in part (b), and flawlessly used integration and the area of a triangle to find the exact total area in part (c). Keep up the great work!\",\n  \"feedback_teacher\": \"The student has provided a fully correct response for all parts of the question.\\n\\nPart (a): Correct substitution shown to reach a = 6. (1/1 mark)\\nPart (b): Correct differentiation (M1), substitution of x=4 (dM1), correct gradient of tangent 5/4 (A1), correct negative reciprocal for normal gradient -4/5 (M1), correct method to form the equation of the line (M1), and correct final equation 5y + 4x - 46 = 0 with all steps shown (A1). (6/6 marks)\\nPart (c): Correct integration of the curve (M1), correct substitution of limits 4 and 1 and subtraction (M1), correct area under the curve 15.25 (A1). Correct method to find the x-intercept of the normal (11.5) and the area of the triangle (M1), correct triangle area 22.5 (A1), and correct total area 37.75 (A1). (6/6 marks)\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"7(a)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct substitution shown to reach a = 6.\"\n    },\n    {\n      \"label\": \"7(b) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Attempted to differentiate the given function.\"\n    },\n    {\n      \"label\": \"7(b) dM1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Substituted x = 4 into the derivative.\"\n    },\n    {\n      \"label\": \"7(b) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct gradient of the tangent (5/4).\"\n    },\n    {\n      \"label\": \"7(b) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Found the negative reciprocal of the tangent gradient (-4/5).\"\n    },\n    {\n      \"label\": \"7(b) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Formed the equation of the normal using the point (4, 6) and the normal gradient.\"\n    },\n    {\n      \"label\": \"7(b) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly rearranged to the required form 5y + 4x - 46 = 0 with all steps shown.\"\n    },\n    {\n      \"label\": \"7(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Attempted to integrate the given function.\"\n    },\n    {\n      \"label\": \"7(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Substituted the correct limits (4 and 1) into the integrated expression and subtracted.\"\n    },\n    {\n      \"label\": \"7(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct area under the curve (15.25).\"\n    },\n    {\n      \"label\": \"7(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct method to find the area of the triangle using the x-intercept of the normal (11.5).\"\n    },\n    {\n      \"label\": \"7(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct area of the triangle (22.5).\"\n    },\n    {\n      \"label\": \"7(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct total area (37.75).\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"a) y = x^2/4 - 3\\\\sqrt{x} + 8\\n=> a = 4^2/4 - 3\\\\sqrt{4} + 8\\n= 6\\n\\nb) 5y + 4x - 46 = 0\\ny = 1/4 x^2 - 3x^{1/2} + 8\\ndy/dx = 1/4 x^2 - 3(1/2 x^{-1/2}) + 0\\n= 1/2 x - 3/(2\\\\sqrt{x})\\nm_t = 1/2 (4) - 3/(2\\\\sqrt{4})\\n=> 2 - 3/4 = 5/4\\nm_n = -1/m_t = -4/5\\ny - 6 = -4/5 (x - 4)\\n5(y - 6) = -4(x - 4)\\n5y - 30 = -4x + 16\\n5y + 4x - 46 = 0\\n\\nc) y = 0\\n=> 5(0) + 4x - 46 = 0\\n=> 4x = 46\\n=> x = 46/4\\nx = 11.5\\nbase = 11.5 - 4 = 7.5\\nh = 6\\nArea 2 = 1/2 \\\\times 7.5 \\\\times 6 = 22.5\\nArea 1 = \\\\int_1^4 (1/4 x^2 - 3x^{1/2} + 8) dx\\n= [x^3/12 - (3x^{3/2})/(3/2) + 8x]_1^4\\n= [x^3/12 - 2x^{3/2} + 8x]_1^4\\nwhen x = 4\\n=> 4^3/12 - 2(4)^{3/2} + 8(4)\\n= 64/3\\nwhen x = 1\\n=> 1^3/12 - 2(1)^{3/2} + 8(1)\\n= 73/12\\nArea 1 => 64/3 - 73/12\\n= 15.25\\nTotal area = 22.5 + 15.25\\n= 37.75\",\n    \"confidence_notes\": \"All parts are clearly written and perfectly match the mark scheme.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "a) y = x^2/4 - 3\\sqrt{x} + 8\n=> a = 4^2/4 - 3\\sqrt{4} + 8\n= 6\n\nb) 5y + 4x - 46 = 0\ny = 1/4 x^2 - 3x^{1/2} + 8\ndy/dx = 1/4 x^2 - 3(1/2 x^{-1/2}) + 0\n= 1/2 x - 3/(2\\sqrt{x})\nm_t = 1/2 (4) - 3/(2\\sqrt{4})\n=> 2 - 3/4 = 5/4\nm_n = -1/m_t = -4/5\ny - 6 = -4/5 (x - 4)\n5(y - 6) = -4(x - 4)\n5y - 30 = -4x + 16\n5y + 4x - 46 = 0\n\nc) y = 0\n=> 5(0) + 4x - 46 = 0\n=> 4x = 46\n=> x = 46/4\nx = 11.5\nbase = 11.5 - 4 = 7.5\nh = 6\nArea 2 = 1/2 \\times 7.5 \\times 6 = 22.5\nArea 1 = \\int_1^4 (1/4 x^2 - 3x^{1/2} + 8) dx\n= [x^3/12 - (3x^{3/2})/(3/2) + 8x]_1^4\n= [x^3/12 - 2x^{3/2} + 8x]_1^4\nwhen x = 4\n=> 4^3/12 - 2(4)^{3/2} + 8(4)\n= 64/3\nwhen x = 1\n=> 1^3/12 - 2(1)^{3/2} + 8(1)\n= 73/12\nArea 1 => 64/3 - 73/12\n= 15.25\nTotal area = 22.5 + 15.25\n= 37.75",
+          "confidence_notes": "All parts are clearly written and perfectly match the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-019-fpm-q8",
+      "source_eval_labels": [
+        "eval-022"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q8(a)-(d)",
+      "max_marks": 12,
+      "grading_scope": "Grade the whole visible Q8 answer, not only old eval Q8(d).",
+      "notes": "Geometric sequence, sum to infinity, and logs inequality.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 11,
+      "confidence_score": 1,
+      "feedback_student": "11/12 marks. You demonstrated an excellent understanding of geometric series, correctly finding the common ratio, first term, and sum to infinity. In part (d), you correctly set up and solved the inequality using logarithms to find n > 6.32. However, you missed the final mark because the question asks for the 'least value of n' (which must be an integer since it represents the number of terms). The final answer should be n = 7.",
+      "feedback_teacher": "Part (a): The student correctly formed the ratio of the two sums, implying both equations (B1, B1), eliminated 'a' (M1), and solved for r = 1/4 (A1cso).\nPart (b): The student correctly substituted r = 1/4 into the first equation (M1) and solved for a = 320 (A1cso).\nPart (c): The student correctly used the sum to infinity formula (M1) and evaluated it to 426.67, which is accepted by the mark scheme (A1).\nPart (d): The student correctly set up the inequality for the sum of n terms (M1), simplified it to the form (1/4)^n < 1/6400 and 4^n > 6400 (dM1), and correctly used logarithms to solve for n > 6.32 (ddM1). However, the student failed to state the final integer value n = 7, so the final A1 mark is withheld.",
+      "tags": [
+        "incomplete_final_answer"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "a",
+          "marks_awarded": 4,
+          "max_marks": 4,
+          "comment": "Both equations implied by the fraction (B1, B1). Equation formed eliminating 'a' (M1). Correctly solved for r = 1/4 with sufficient working (A1cso)."
+        },
+        {
+          "label": "b",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Correct substitution of r to find a (M1) and correct final value a = 320 (A1cso)."
+        },
+        {
+          "label": "c",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Correct formula used (M1) and correct value 426.67 obtained (A1)."
+        },
+        {
+          "label": "d",
+          "marks_awarded": 3,
+          "max_marks": 4,
+          "comment": "Correct inequality set up (M1). Simplified to (1/4)^n < 1/6400 (dM1). Correct use of logarithms to find n > 6.32 (ddM1). Final A1 lost as the integer value n = 7 was not stated."
+        }
+      ],
+      "transcription": "Eval-022\n8\na) ar(1+r) / a(1+r) = 100 / 400\n=> r = 1/4\n\nb) a + a(1/4) = 400\n=> 5/4 a = 400\n=> a = 1600 / 5\na = 320\n\nc) S_infty = 320 / (1 - 1/4)\n= 426.67\n\nd) S_n > 426.6\n=> S_n = a(1 - r^n) / (1 - r)\n=> S_n = 1280/3 (1 - (1/4)^n)\n=> 1280/3 (1 - (1/4)^n) > 426.6\n=> (1/4)^n < 0.2 / 1280\n=> (1/4)^n < 1/6400\n=> 4^n > 6400\n=> n log(4) > log(6400)\n=> n > log(6400) / log(4)\n=> n > 6.32",
+      "confidence_notes": "The student's working is clear and follows the mark scheme closely. The only missing element is the final integer conclusion in part (d).",
+      "usage_metadata": {
+        "promptTokenCount": 6874,
+        "candidatesTokenCount": 1090,
+        "totalTokenCount": 9637,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 5782
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1090
+          }
+        ],
+        "thoughtsTokenCount": 1673
+      },
+      "latency_ms": 29240,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-020.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 6874,
+          "candidatesTokenCount": 1090,
+          "totalTokenCount": 9637,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 5782
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1090
+            }
+          ],
+          "thoughtsTokenCount": 1673
+        },
+        "latency_ms": 29240,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 11,\n  \"max_marks\": 12,\n  \"feedback_student\": \"11/12 marks. You demonstrated an excellent understanding of geometric series, correctly finding the common ratio, first term, and sum to infinity. In part (d), you correctly set up and solved the inequality using logarithms to find n > 6.32. However, you missed the final mark because the question asks for the 'least value of n' (which must be an integer since it represents the number of terms). The final answer should be n = 7.\",\n  \"feedback_teacher\": \"Part (a): The student correctly formed the ratio of the two sums, implying both equations (B1, B1), eliminated 'a' (M1), and solved for r = 1/4 (A1cso).\\nPart (b): The student correctly substituted r = 1/4 into the first equation (M1) and solved for a = 320 (A1cso).\\nPart (c): The student correctly used the sum to infinity formula (M1) and evaluated it to 426.67, which is accepted by the mark scheme (A1).\\nPart (d): The student correctly set up the inequality for the sum of n terms (M1), simplified it to the form (1/4)^n < 1/6400 and 4^n > 6400 (dM1), and correctly used logarithms to solve for n > 6.32 (ddM1). However, the student failed to state the final integer value n = 7, so the final A1 mark is withheld.\",\n  \"tags\": [\n    \"incomplete_final_answer\"\n  ],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"a\",\n      \"marks_awarded\": 4,\n      \"max_marks\": 4,\n      \"comment\": \"Both equations implied by the fraction (B1, B1). Equation formed eliminating 'a' (M1). Correctly solved for r = 1/4 with sufficient working (A1cso).\"\n    },\n    {\n      \"label\": \"b\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Correct substitution of r to find a (M1) and correct final value a = 320 (A1cso).\"\n    },\n    {\n      \"label\": \"c\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Correct formula used (M1) and correct value 426.67 obtained (A1).\"\n    },\n    {\n      \"label\": \"d\",\n      \"marks_awarded\": 3,\n      \"max_marks\": 4,\n      \"comment\": \"Correct inequality set up (M1). Simplified to (1/4)^n < 1/6400 (dM1). Correct use of logarithms to find n > 6.32 (ddM1). Final A1 lost as the integer value n = 7 was not stated.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-022\\n8\\na) ar(1+r) / a(1+r) = 100 / 400\\n=> r = 1/4\\n\\nb) a + a(1/4) = 400\\n=> 5/4 a = 400\\n=> a = 1600 / 5\\na = 320\\n\\nc) S_infty = 320 / (1 - 1/4)\\n= 426.67\\n\\nd) S_n > 426.6\\n=> S_n = a(1 - r^n) / (1 - r)\\n=> S_n = 1280/3 (1 - (1/4)^n)\\n=> 1280/3 (1 - (1/4)^n) > 426.6\\n=> (1/4)^n < 0.2 / 1280\\n=> (1/4)^n < 1/6400\\n=> 4^n > 6400\\n=> n log(4) > log(6400)\\n=> n > log(6400) / log(4)\\n=> n > 6.32\",\n    \"confidence_notes\": \"The student's working is clear and follows the mark scheme closely. The only missing element is the final integer conclusion in part (d).\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-022\n8\na) ar(1+r) / a(1+r) = 100 / 400\n=> r = 1/4\n\nb) a + a(1/4) = 400\n=> 5/4 a = 400\n=> a = 1600 / 5\na = 320\n\nc) S_infty = 320 / (1 - 1/4)\n= 426.67\n\nd) S_n > 426.6\n=> S_n = a(1 - r^n) / (1 - r)\n=> S_n = 1280/3 (1 - (1/4)^n)\n=> 1280/3 (1 - (1/4)^n) > 426.6\n=> (1/4)^n < 0.2 / 1280\n=> (1/4)^n < 1/6400\n=> 4^n > 6400\n=> n log(4) > log(6400)\n=> n > log(6400) / log(4)\n=> n > 6.32",
+          "confidence_notes": "The student's working is clear and follows the mark scheme closely. The only missing element is the final integer conclusion in part (d)."
+        }
+      }
+    },
+    {
+      "case_id": "scan-020-fpm-q9",
+      "source_eval_labels": [
+        "eval-023"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q9(a)-(c)",
+      "max_marks": 9,
+      "grading_scope": "Grade the whole visible Q9 answer, not only old eval Q9(c).",
+      "notes": "Log laws and solving the logarithmic equation.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 9,
+      "confidence_score": 1,
+      "feedback_student": "9/9 marks. Excellent work! You have correctly solved all parts of the question, showing clear and logical steps throughout. Your use of logarithm laws in part (b) was particularly well structured.",
+      "feedback_teacher": "The student has provided a fully correct response.\n\nPart (a): \n- M1 awarded for undoing the log to obtain a^(3/4) = 8.\n- A1 awarded for correctly finding a = 16.\n\nPart (b):\n- M1 awarded for correctly changing the base to 2 for the terms log_16(8) and log_4(8).\n- M1 awarded for grouping terms to reach (3x-1)log_2(x) + 3(3x-1).\n- M1 awarded for correctly applying the power law to reach log_2(x)^(3x-1) + log_2(8)^(3x-1).\n- A1 awarded for the final correct expression log_2(8x)^(3x-1) with no errors or omissions in the working.\n\nPart (c):\n- M1 awarded for setting 3x - 1 = 0 and 8x = 1 from (8x)^(3x-1) = 1.\n- A1 awarded for x = 1/3.\n- A1 awarded for x = 1/8.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "9(a) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly undid the logarithm to obtain a^(3/4) = 8."
+        },
+        {
+          "label": "9(a) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly solved for a = 16."
+        },
+        {
+          "label": "9(b) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly changed the base to 2 for the relevant terms."
+        },
+        {
+          "label": "9(b) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly grouped terms to form (3x-1)log_2(x) + 3(3x-1)."
+        },
+        {
+          "label": "9(b) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly applied the power law of logarithms."
+        },
+        {
+          "label": "9(b) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Successfully showed the final expression with all necessary steps and no errors."
+        },
+        {
+          "label": "9(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly set 3x - 1 = 0 and 8x = 1."
+        },
+        {
+          "label": "9(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly found x = 1/3."
+        },
+        {
+          "label": "9(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly found x = 1/8."
+        }
+      ],
+      "transcription": "Eval - 023\na) log_a 8 = 3/4\n=> a^{3/4} = 8\n=> a = 8^{4/3}\n=> a = (2^3)^{4/3}\n=> a = 2^4\n=> a = 16\n\nb) Second term = log_{16} 8\n=> -4( (log_2 8) / (log_2 16) ) = -4(3/4) = -3\n=> third term = +6x log_4 8\n=> +6x( (log_2 8) / (log_2 4) ) = +6x(3/2) = +9x\n=> LHS = 3x log_2 x - 3 + 9x - log_2 x\n= (3x log_2 x - log_2 x) + (9x - 3)\n= (3x - 1) log_2 x + 3(3x - 1)\n=> LHS = log_2 (x)^{3x-1} + log_2 (8)^{3x-1}\n= log_2 (8^{3x-1} x^{3x-1})\n= log_2 (8x)^{3x-1}\n\nc) log_2 (8x)^{3x-1} = 0\n=> (8x)^{3x-1} = 2^0\n=> (8x)^{3x-1} = 1\n=> 3x - 1 = 0\n=> x = 1/3\n=> 8x = 1\n=> x = 1/8",
+      "confidence_notes": "All parts are clearly written and perfectly match the mark scheme.",
+      "usage_metadata": {
+        "promptTokenCount": 7153,
+        "candidatesTokenCount": 1356,
+        "totalTokenCount": 10085,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 6061
+          },
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1356
+          }
+        ],
+        "thoughtsTokenCount": 1576
+      },
+      "latency_ms": 29861,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-021.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 7153,
+          "candidatesTokenCount": 1356,
+          "totalTokenCount": 10085,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 6061
+            },
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1356
+            }
+          ],
+          "thoughtsTokenCount": 1576
+        },
+        "latency_ms": 29861,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 9,\n  \"max_marks\": 9,\n  \"feedback_student\": \"9/9 marks. Excellent work! You have correctly solved all parts of the question, showing clear and logical steps throughout. Your use of logarithm laws in part (b) was particularly well structured.\",\n  \"feedback_teacher\": \"The student has provided a fully correct response.\\n\\nPart (a): \\n- M1 awarded for undoing the log to obtain a^(3/4) = 8.\\n- A1 awarded for correctly finding a = 16.\\n\\nPart (b):\\n- M1 awarded for correctly changing the base to 2 for the terms log_16(8) and log_4(8).\\n- M1 awarded for grouping terms to reach (3x-1)log_2(x) + 3(3x-1).\\n- M1 awarded for correctly applying the power law to reach log_2(x)^(3x-1) + log_2(8)^(3x-1).\\n- A1 awarded for the final correct expression log_2(8x)^(3x-1) with no errors or omissions in the working.\\n\\nPart (c):\\n- M1 awarded for setting 3x - 1 = 0 and 8x = 1 from (8x)^(3x-1) = 1.\\n- A1 awarded for x = 1/3.\\n- A1 awarded for x = 1/8.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"9(a) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly undid the logarithm to obtain a^(3/4) = 8.\"\n    },\n    {\n      \"label\": \"9(a) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly solved for a = 16.\"\n    },\n    {\n      \"label\": \"9(b) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly changed the base to 2 for the relevant terms.\"\n    },\n    {\n      \"label\": \"9(b) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly grouped terms to form (3x-1)log_2(x) + 3(3x-1).\"\n    },\n    {\n      \"label\": \"9(b) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly applied the power law of logarithms.\"\n    },\n    {\n      \"label\": \"9(b) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Successfully showed the final expression with all necessary steps and no errors.\"\n    },\n    {\n      \"label\": \"9(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly set 3x - 1 = 0 and 8x = 1.\"\n    },\n    {\n      \"label\": \"9(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly found x = 1/3.\"\n    },\n    {\n      \"label\": \"9(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly found x = 1/8.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval - 023\\na) log_a 8 = 3/4\\n=> a^{3/4} = 8\\n=> a = 8^{4/3}\\n=> a = (2^3)^{4/3}\\n=> a = 2^4\\n=> a = 16\\n\\nb) Second term = log_{16} 8\\n=> -4( (log_2 8) / (log_2 16) ) = -4(3/4) = -3\\n=> third term = +6x log_4 8\\n=> +6x( (log_2 8) / (log_2 4) ) = +6x(3/2) = +9x\\n=> LHS = 3x log_2 x - 3 + 9x - log_2 x\\n= (3x log_2 x - log_2 x) + (9x - 3)\\n= (3x - 1) log_2 x + 3(3x - 1)\\n=> LHS = log_2 (x)^{3x-1} + log_2 (8)^{3x-1}\\n= log_2 (8^{3x-1} x^{3x-1})\\n= log_2 (8x)^{3x-1}\\n\\nc) log_2 (8x)^{3x-1} = 0\\n=> (8x)^{3x-1} = 2^0\\n=> (8x)^{3x-1} = 1\\n=> 3x - 1 = 0\\n=> x = 1/3\\n=> 8x = 1\\n=> x = 1/8\",\n    \"confidence_notes\": \"All parts are clearly written and perfectly match the mark scheme.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval - 023\na) log_a 8 = 3/4\n=> a^{3/4} = 8\n=> a = 8^{4/3}\n=> a = (2^3)^{4/3}\n=> a = 2^4\n=> a = 16\n\nb) Second term = log_{16} 8\n=> -4( (log_2 8) / (log_2 16) ) = -4(3/4) = -3\n=> third term = +6x log_4 8\n=> +6x( (log_2 8) / (log_2 4) ) = +6x(3/2) = +9x\n=> LHS = 3x log_2 x - 3 + 9x - log_2 x\n= (3x log_2 x - log_2 x) + (9x - 3)\n= (3x - 1) log_2 x + 3(3x - 1)\n=> LHS = log_2 (x)^{3x-1} + log_2 (8)^{3x-1}\n= log_2 (8^{3x-1} x^{3x-1})\n= log_2 (8x)^{3x-1}\n\nc) log_2 (8x)^{3x-1} = 0\n=> (8x)^{3x-1} = 2^0\n=> (8x)^{3x-1} = 1\n=> 3x - 1 = 0\n=> x = 1/3\n=> 8x = 1\n=> x = 1/8",
+          "confidence_notes": "All parts are clearly written and perfectly match the mark scheme."
+        }
+      }
+    },
+    {
+      "case_id": "scan-021-fpm-q10",
+      "source_eval_labels": [
+        "eval-024"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q10(a)-(c)",
+      "max_marks": 16,
+      "grading_scope": "Grade Q10(a), Q10(b), and Q10(c). Award zero for Q10(b) if the answer remains skipped.",
+      "notes": "The scan shows Q10(b) skipped and Q10(c) attempted.",
+      "model_requested": "gemini-3.1-pro-preview",
+      "model_used": "gemini-3.1-pro-preview",
+      "outcome_type": "graded",
+      "marks_awarded": 11,
+      "confidence_score": 1,
+      "feedback_student": "You scored 11/16 marks. In part (a), you correctly found the values of a and b. In part (c), you successfully equated the line and curve, formed a quadratic equation, used the discriminant, and solved the resulting inequality to find the correct range for k. You lost 5 marks in part (b) because you skipped the graph sketch. Next time, try to sketch the graph even if you are unsure, as you can often pick up marks for drawing the asymptotes and intercepts you found in part (a).",
+      "feedback_teacher": "The student correctly answered part (a), earning both B1 marks for a=4 and b=3. Part (b) was explicitly skipped, so 0 marks were awarded. In part (c), the student used the alternative method (ALT) from the mark scheme. They correctly equated the line and curve (M1), removed fractions (A1), formed a 3-term quadratic (M1, A1), applied the discriminant condition for no real roots (M1), obtained the correct quadratic in k (A1), solved for the critical values (ddM1), chose the correct region (ddM1), and stated the final correct inequality (A1). Full marks were awarded for part (c).",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "10(a)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "B1 awarded for finding a=4 or b=3. Second B1 awarded for finding both correctly."
+        },
+        {
+          "label": "10(b)",
+          "marks_awarded": 0,
+          "max_marks": 5,
+          "comment": "Part (b) was skipped by the student."
+        },
+        {
+          "label": "10(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Equated the line and the curve."
+        },
+        {
+          "label": "10(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correctly removed fractions."
+        },
+        {
+          "label": "10(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Rearranged to form a 3-term quadratic equation in x."
+        },
+        {
+          "label": "10(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct 3-term quadratic equation obtained."
+        },
+        {
+          "label": "10(c) M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Applied the discriminant condition b^2 - 4ac < 0."
+        },
+        {
+          "label": "10(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct quadratic inequality in k obtained."
+        },
+        {
+          "label": "10(c) ddM1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Solved the quadratic in k to find the critical values."
+        },
+        {
+          "label": "10(c) ddM1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Chose the correct inside region for the inequality."
+        },
+        {
+          "label": "10(c) A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Final correct inequality stated."
+        }
+      ],
+      "transcription": "Eval-024\n10) a) y = (ax - 5) / (b - x)\nx = 3\n=> b - 3 = 0\n=> b = 3\n0 = (a(5/4) - 5) / (3 - 5/4)\n5/4 a - 5 = 0\na = 4\n\nb) skip\n\n[Crossed out work on the right:]\nb) skip x = 3\n=> y = 4x / -x => y = -4\n5 = 4(0) - 5 / 3 - 0 = -5/3 => (0, -5/3)\n\nc) 4y - 7x = k\n=> 4y = 7x + k => y = (7x + k) / 4\n=> (7x + k) / 4 = (4x - 5) / (3 - x)\n=> (7x + k)(3 - x) = 4(4x - 5)\n=> 21x - 7x^2 + 3k - kx = 16x - 20\n=> 21x - 7x^2 + 3k - kx = 16x - 20\n0 = 7x^2 + 16x - 21x + kx - 20 - 3k\n= 7x^2 + (k - 5)x - (3k + 20) = 0\n=> B^2 - 4AC < 0\n=> (k - 5)^2 - 4(7)(-3k - 20) < 0\n=> k^2 + 74k + 585 < 0\n=> (k + 9)(k + 65) = 0\n=> k = -9 or k = -65\n=> -65 < k < -9\n=> m = -65, n = -9",
+      "confidence_notes": "The student's work is clear and matches the alternative mark scheme for part (c) perfectly. Part (b) is explicitly skipped.",
+      "usage_metadata": {
+        "promptTokenCount": 5159,
+        "candidatesTokenCount": 1505,
+        "totalTokenCount": 7982,
+        "trafficType": "ON_DEMAND",
+        "promptTokensDetails": [
+          {
+            "modality": "IMAGE",
+            "tokenCount": 1092
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 4067
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 1505
+          }
+        ],
+        "thoughtsTokenCount": 1318
+      },
+      "latency_ms": 28792,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-022.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-gemini",
+        "requested_model": "gemini-3.1-pro-preview",
+        "model": "gemini-3.1-pro-preview",
+        "usage_metadata": {
+          "promptTokenCount": 5159,
+          "candidatesTokenCount": 1505,
+          "totalTokenCount": 7982,
+          "trafficType": "ON_DEMAND",
+          "promptTokensDetails": [
+            {
+              "modality": "IMAGE",
+              "tokenCount": 1092
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 4067
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1505
+            }
+          ],
+          "thoughtsTokenCount": 1318
+        },
+        "latency_ms": 28792,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 11,\n  \"max_marks\": 16,\n  \"feedback_student\": \"You scored 11/16 marks. In part (a), you correctly found the values of a and b. In part (c), you successfully equated the line and curve, formed a quadratic equation, used the discriminant, and solved the resulting inequality to find the correct range for k. You lost 5 marks in part (b) because you skipped the graph sketch. Next time, try to sketch the graph even if you are unsure, as you can often pick up marks for drawing the asymptotes and intercepts you found in part (a).\",\n  \"feedback_teacher\": \"The student correctly answered part (a), earning both B1 marks for a=4 and b=3. Part (b) was explicitly skipped, so 0 marks were awarded. In part (c), the student used the alternative method (ALT) from the mark scheme. They correctly equated the line and curve (M1), removed fractions (A1), formed a 3-term quadratic (M1, A1), applied the discriminant condition for no real roots (M1), obtained the correct quadratic in k (A1), solved for the critical values (ddM1), chose the correct region (ddM1), and stated the final correct inequality (A1). Full marks were awarded for part (c).\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"10(a)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"B1 awarded for finding a=4 or b=3. Second B1 awarded for finding both correctly.\"\n    },\n    {\n      \"label\": \"10(b)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 5,\n      \"comment\": \"Part (b) was skipped by the student.\"\n    },\n    {\n      \"label\": \"10(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Equated the line and the curve.\"\n    },\n    {\n      \"label\": \"10(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correctly removed fractions.\"\n    },\n    {\n      \"label\": \"10(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Rearranged to form a 3-term quadratic equation in x.\"\n    },\n    {\n      \"label\": \"10(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct 3-term quadratic equation obtained.\"\n    },\n    {\n      \"label\": \"10(c) M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Applied the discriminant condition b^2 - 4ac < 0.\"\n    },\n    {\n      \"label\": \"10(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct quadratic inequality in k obtained.\"\n    },\n    {\n      \"label\": \"10(c) ddM1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Solved the quadratic in k to find the critical values.\"\n    },\n    {\n      \"label\": \"10(c) ddM1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Chose the correct inside region for the inequality.\"\n    },\n    {\n      \"label\": \"10(c) A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Final correct inequality stated.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-024\\n10) a) y = (ax - 5) / (b - x)\\nx = 3\\n=> b - 3 = 0\\n=> b = 3\\n0 = (a(5/4) - 5) / (3 - 5/4)\\n5/4 a - 5 = 0\\na = 4\\n\\nb) skip\\n\\n[Crossed out work on the right:]\\nb) skip x = 3\\n=> y = 4x / -x => y = -4\\n5 = 4(0) - 5 / 3 - 0 = -5/3 => (0, -5/3)\\n\\nc) 4y - 7x = k\\n=> 4y = 7x + k => y = (7x + k) / 4\\n=> (7x + k) / 4 = (4x - 5) / (3 - x)\\n=> (7x + k)(3 - x) = 4(4x - 5)\\n=> 21x - 7x^2 + 3k - kx = 16x - 20\\n=> 21x - 7x^2 + 3k - kx = 16x - 20\\n0 = 7x^2 + 16x - 21x + kx - 20 - 3k\\n= 7x^2 + (k - 5)x - (3k + 20) = 0\\n=> B^2 - 4AC < 0\\n=> (k - 5)^2 - 4(7)(-3k - 20) < 0\\n=> k^2 + 74k + 585 < 0\\n=> (k + 9)(k + 65) = 0\\n=> k = -9 or k = -65\\n=> -65 < k < -9\\n=> m = -65, n = -9\",\n    \"confidence_notes\": \"The student's work is clear and matches the alternative mark scheme for part (c) perfectly. Part (b) is explicitly skipped.\"\n  },\n  \"confidence_score\": 1.0\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-024\n10) a) y = (ax - 5) / (b - x)\nx = 3\n=> b - 3 = 0\n=> b = 3\n0 = (a(5/4) - 5) / (3 - 5/4)\n5/4 a - 5 = 0\na = 4\n\nb) skip\n\n[Crossed out work on the right:]\nb) skip x = 3\n=> y = 4x / -x => y = -4\n5 = 4(0) - 5 / 3 - 0 = -5/3 => (0, -5/3)\n\nc) 4y - 7x = k\n=> 4y = 7x + k => y = (7x + k) / 4\n=> (7x + k) / 4 = (4x - 5) / (3 - x)\n=> (7x + k)(3 - x) = 4(4x - 5)\n=> 21x - 7x^2 + 3k - kx = 16x - 20\n=> 21x - 7x^2 + 3k - kx = 16x - 20\n0 = 7x^2 + 16x - 21x + kx - 20 - 3k\n= 7x^2 + (k - 5)x - (3k + 20) = 0\n=> B^2 - 4AC < 0\n=> (k - 5)^2 - 4(7)(-3k - 20) < 0\n=> k^2 + 74k + 585 < 0\n=> (k + 9)(k + 65) = 0\n=> k = -9 or k = -65\n=> -65 < k < -9\n=> m = -65, n = -9",
+          "confidence_notes": "The student's work is clear and matches the alternative mark scheme for part (c) perfectly. Part (b) is explicitly skipped."
+        }
+      }
+    }
+  ]
+}

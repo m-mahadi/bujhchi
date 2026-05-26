@@ -91,6 +91,21 @@ describe("parseModelResponse", () => {
     ).toThrow(/tags\[0\]/);
   });
 
+  it("accepts a needs-human-review escalation tag with low confidence", () => {
+    const result = parseModelResponse(
+      JSON.stringify(
+        validPayload({
+          tags: ["needs-human-review"],
+          confidence_score: 0.62,
+        }),
+      ),
+      ctx,
+    );
+
+    expect(result.tags).toEqual(["needs-human-review"]);
+    expect(result.confidence_score).toBe(0.62);
+  });
+
   it("rejects marks outside the allowed range", () => {
     expect(() =>
       parseModelResponse(

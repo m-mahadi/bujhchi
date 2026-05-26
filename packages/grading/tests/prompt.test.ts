@@ -56,9 +56,14 @@ describe("buildGradingPrompt", () => {
       "mark scheme",
       "equivalent wording",
       "OWTTE",
+      "Do not over-credit vague",
       "M marks",
       "A marks",
       "B marks",
+      "Override",
+      "show-that",
+      "CSO",
+      "bounds",
       "dependent marks",
       "error carried forward",
       "ECF",
@@ -66,8 +71,18 @@ describe("buildGradingPrompt", () => {
       "first-N",
       "levels-based",
       "best-fit",
+      "holistically",
+      "segment by segment",
+      "needs-human-review",
       "Transcribe",
+      "preserving the student's wording as written",
+      "Do not silently correct spelling",
+      "Do not withhold marks for spelling",
+      "must equal the sum",
+      "confidence_score is below 0.7",
       "crossed-out",
+      "marked \"skip\"",
+      "outcome_type \"graded\"",
       "blank",
       "unreadable",
       "untrusted",
@@ -77,6 +92,15 @@ describe("buildGradingPrompt", () => {
     ]) {
       expect(systemText).toContain(requiredPhrase);
     }
+  });
+
+  it("generalizes selection rules beyond any two from", () => {
+    const [systemMessage] = buildGradingPrompt(createContext());
+    expect(systemMessage).toBeDefined();
+    const systemText = textPart(systemMessage!, 0);
+
+    expect(systemText).toContain("any N from");
+    expect(systemText).not.toContain("any two from / selection rules");
   });
 
   it("adds two text parts plus one image part per answer image", () => {
@@ -106,6 +130,15 @@ describe("buildGradingPrompt", () => {
 
     expect(imagePart(userMessage!, 2).inlineData.mimeType).toBe("image/png");
     expect(imagePart(userMessage!, 3).inlineData.mimeType).toBe("image/jpeg");
+  });
+
+  it("falls back to JPEG for unknown image signatures", () => {
+    const [, userMessage] = buildGradingPrompt(
+      createContext({ answer_images: [Buffer.from([0x00, 0x01, 0x02])] }),
+    );
+    expect(userMessage).toBeDefined();
+
+    expect(imagePart(userMessage!, 2).inlineData.mimeType).toBe("image/jpeg");
   });
 
   it("supports an empty answer_images array", () => {

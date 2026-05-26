@@ -19,6 +19,7 @@ The handwritten answer source for the first real validation run is now the CamSc
 - Old uploaded-photo fixtures in `student-answer-solutions-2026-05-25` were deleted to avoid accidental reuse.
 - Scan-derived answer images live in `student-answer-scans-2026-05-25`.
 - The scan-only grading manifest is `scan-case-manifest-2026-05-25.json`.
+- The Block 06 human-review PDF for this scan run lives at `../reports/block06-scan-human-review-pack.pdf`.
 - Several old micro-scopes are superseded for the scan run because the answer image contains a whole question or whole subquestion group. Examples: `eval-001` is now Q4(a)(i)-(viii) for 10 marks, `eval-002` is Q4(b)(i)-(ii) for 4 marks, Physics Q3 spans `eval-015` and `eval-016` for 10 marks, and Further Pure Maths scan pages are whole questions rather than isolated subparts.
 - `eval-009` blank and `eval-019` unreadable fixtures are not present in the CamScanner PDF and are excluded from the scan-only grading run.
 

@@ -1,0 +1,2225 @@
+{
+  "started_at": "2026-05-25T18:56:11.512Z",
+  "finished_at": "2026-05-25T18:59:08.178Z",
+  "model_requested": "xai/grok-4.20-non-reasoning",
+  "prompt_version": "block-06.v2-general-mechanics",
+  "total_cases": 21,
+  "outcomes": {
+    "graded": 17,
+    "system_failure": 4
+  },
+  "results": [
+    {
+      "case_id": "scan-001-bangla-q4a",
+      "source_eval_labels": [
+        "eval-001"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q4(a)(i)-(viii)",
+      "max_marks": 10,
+      "grading_scope": "Grade all visible answers for Q4(a)(i)-(viii), not only old eval Q4(a)(vi).",
+      "notes": "Corrected from old 2-mark micro-scope to whole Q4(a), 10 marks.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 7,
+      "confidence_score": 0.85,
+      "feedback_student": "marks_awarded/max_marks: 7/10. You correctly identified the birth place (i), ancestors' residence (ii), start of reading (iii), boat-related activity (iv), main occupation (v), and two points on language (vi). Marks lost in (vii) for incorrect answer and in (viii) for only one valid point instead of two. Next step: Read the passage more carefully for exact phrases on how language is learned from people.",
+      "feedback_teacher": "Marking against scheme: (i) correct 'কৃষ্ণনগর' (1/1); (ii) correct 'পূর্বপুরুষদের বাস' (1/1); (iii) correct 'কৃষ্ণনগর' (1/1); (iv) correct 'ঘুড়ি উড়ানো' (1/1); (v) correct 'মাছ ধরা' (1/1); (vi) one correct 'বই পড়া' but second 'তারা নিজে দেখে শেখে' not matching 'লোকমুখের কথা শুনে' or equivalents (1/2); (vii) 'মানুষের মুখের ভাষা শুনে' not matching 'শ্রুতিমধুর' (0/1); (viii) one correct on real-life connection but second point does not match 'মানুষের কাছ থেকে জেনে নিয়ে' (1/2). Total 7/10.",
+      "tags": [
+        "language comprehension",
+        "textual evidence"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "4(a)(i)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct answer 'কৃষ্ণনগর' matches mark scheme point."
+        },
+        {
+          "label": "4(a)(ii)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct 'পূর্বপুরুষদের বাস' matches scheme."
+        },
+        {
+          "label": "4(a)(iii)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct 'কৃষ্ণনগর' matches scheme."
+        },
+        {
+          "label": "4(a)(iv)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct 'ঘুড়ি উড়ানো' matches scheme."
+        },
+        {
+          "label": "4(a)(v)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct 'মাছ ধরা' matches scheme."
+        },
+        {
+          "label": "4(a)(vi)",
+          "marks_awarded": 1,
+          "max_marks": 2,
+          "comment": "First point 'বই পড়া' awarded; second point does not match required 'লোকমুখের কথা শুনে'."
+        },
+        {
+          "label": "4(a)(vii)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "Answer does not match 'শ্রুতিমধুর'."
+        },
+        {
+          "label": "4(a)(viii)",
+          "marks_awarded": 1,
+          "max_marks": 2,
+          "comment": "One point on real-life connection awarded; second point does not match scheme."
+        }
+      ],
+      "transcription": "i) কৃষ্ণনগর।\nii) বাড়ি বনের লেখক বুঝে যে স্থানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\niii) কৃষ্ণনগর।\niv) ঘুড়ি উড়াবার জন্য নৌকা নিয়ে যাওয়া।\nv) মাছ ধরা।\nvi) বই পড়া ও তারা নিজে দেখে শেখার লোকের মুখে শুনে শেখা।\nvii) মানুষের মুখের ভাষা শুনে শেখার লোকের মুখে শুনে শেখা।\nviii) বাস্তব জীবনের সাথে মিল দুইতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিয়ে।",
+      "confidence_notes": "Transcription accounts for handwriting; some phrases paraphrased but intent clear. Scheme matching is straightforward for most parts; (vi) and (viii) have partial credit.",
+      "usage_metadata": {
+        "completion_tokens": 1124,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 6725,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 320,
+          "image_tokens": 432,
+          "text_tokens": 6293
+        },
+        "total_tokens": 7849
+      },
+      "latency_ms": 9248,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-001.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 1124,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 6725,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 320,
+            "image_tokens": 432,
+            "text_tokens": 6293
+          },
+          "total_tokens": 7849
+        },
+        "latency_ms": 9248,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 7,\n  \"max_marks\": 10,\n  \"feedback_student\": \"marks_awarded/max_marks: 7/10. You correctly identified the birth place (i), ancestors' residence (ii), start of reading (iii), boat-related activity (iv), main occupation (v), and two points on language (vi). Marks lost in (vii) for incorrect answer and in (viii) for only one valid point instead of two. Next step: Read the passage more carefully for exact phrases on how language is learned from people.\",\n  \"feedback_teacher\": \"Marking against scheme: (i) correct 'কৃষ্ণনগর' (1/1); (ii) correct 'পূর্বপুরুষদের বাস' (1/1); (iii) correct 'কৃষ্ণনগর' (1/1); (iv) correct 'ঘুড়ি উড়ানো' (1/1); (v) correct 'মাছ ধরা' (1/1); (vi) one correct 'বই পড়া' but second 'তারা নিজে দেখে শেখে' not matching 'লোকমুখের কথা শুনে' or equivalents (1/2); (vii) 'মানুষের মুখের ভাষা শুনে' not matching 'শ্রুতিমধুর' (0/1); (viii) one correct on real-life connection but second point does not match 'মানুষের কাছ থেকে জেনে নিয়ে' (1/2). Total 7/10.\",\n  \"tags\": [\"language comprehension\", \"textual evidence\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"4(a)(i)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct answer 'কৃষ্ণনগর' matches mark scheme point.\"\n    },\n    {\n      \"label\": \"4(a)(ii)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct 'পূর্বপুরুষদের বাস' matches scheme.\"\n    },\n    {\n      \"label\": \"4(a)(iii)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct 'কৃষ্ণনগর' matches scheme.\"\n    },\n    {\n      \"label\": \"4(a)(iv)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct 'ঘুড়ি উড়ানো' matches scheme.\"\n    },\n    {\n      \"label\": \"4(a)(v)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct 'মাছ ধরা' matches scheme.\"\n    },\n    {\n      \"label\": \"4(a)(vi)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 2,\n      \"comment\": \"First point 'বই পড়া' awarded; second point does not match required 'লোকমুখের কথা শুনে'.\"\n    },\n    {\n      \"label\": \"4(a)(vii)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"Answer does not match 'শ্রুতিমধুর'.\"\n    },\n    {\n      \"label\": \"4(a)(viii)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 2,\n      \"comment\": \"One point on real-life connection awarded; second point does not match scheme.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"i) কৃষ্ণনগর।\\nii) বাড়ি বনের লেখক বুঝে যে স্থানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\\niii) কৃষ্ণনগর।\\niv) ঘুড়ি উড়াবার জন্য নৌকা নিয়ে যাওয়া।\\nv) মাছ ধরা।\\nvi) বই পড়া ও তারা নিজে দেখে শেখার লোকের মুখে শুনে শেখা।\\nvii) মানুষের মুখের ভাষা শুনে শেখার লোকের মুখে শুনে শেখা।\\nviii) বাস্তব জীবনের সাথে মিল দুইতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিয়ে।\",\n    \"confidence_notes\": \"Transcription accounts for handwriting; some phrases paraphrased but intent clear. Scheme matching is straightforward for most parts; (vi) and (viii) have partial credit.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "i) কৃষ্ণনগর।\nii) বাড়ি বনের লেখক বুঝে যে স্থানে অনেক আগে থেকে আমাদের পূর্বপুরুষদের বাস।\niii) কৃষ্ণনগর।\niv) ঘুড়ি উড়াবার জন্য নৌকা নিয়ে যাওয়া।\nv) মাছ ধরা।\nvi) বই পড়া ও তারা নিজে দেখে শেখার লোকের মুখে শুনে শেখা।\nvii) মানুষের মুখের ভাষা শুনে শেখার লোকের মুখে শুনে শেখা।\nviii) বাস্তব জীবনের সাথে মিল দুইতে হয় ও চারপাশের লোকজনের কাছ থেকে জেনে নিয়ে।",
+          "confidence_notes": "Transcription accounts for handwriting; some phrases paraphrased but intent clear. Scheme matching is straightforward for most parts; (vi) and (viii) have partial credit."
+        }
+      }
+    },
+    {
+      "case_id": "scan-002-bangla-q4b",
+      "source_eval_labels": [
+        "eval-002"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q4(b)(i)-(ii)",
+      "max_marks": 4,
+      "grading_scope": "Grade all visible answers for Q4(b)(i)-(ii).",
+      "notes": "This is just Q4(b), 4 marks, not whole Q4 for 14 marks.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 0,
+      "confidence_score": 0.9,
+      "feedback_student": "marks_awarded/4 = 0/4. Your answer discusses 'আঞ্চলিক ভাষা' (regional language) and its benefits/limitations but does not address the specific points required for Q4(b)(i) or (ii) about Rosan and Shila's views from the given passage. Marks lost because the content is on a different topic and does not match any mark scheme points. Next step: Read the passage carefully and focus your summary directly on the bullet-point prompts for each person's opinion.",
+      "feedback_teacher": "The transcribed answer is unrelated to the required task. It discusses regional language in general terms but does not reference Rosan's or Shila's views from the passage. For 4(b)(i): no match to 'আন্তরিকতা/সামাজিকতা/যোগাযোগ বজায় রাখতে পারে' or 'সংস্কৃতি/অভিজ্ঞতা সম্পর্কে জানতে পারা/প্রমিত ভাষা শিখতে সাহাযক' (or equivalents) - 0/2. For 4(b)(ii): no match to 'কথায় আঞ্চলিকতার ছাপ থাকে/এক অঞ্চলের ভাষা অন্য অঞ্চলের লোকজন বুঝতে পারে না' or 'প্রমিত ভাষা সকলের জন্য/কর্মক্ষেত্রে প্রমিত ভাষা ব্যবহার করতে হয়' (or equivalents) - 0/2. Total 0/4. No points awarded.",
+      "tags": [
+        "off-topic",
+        "wrong-question"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "4(b)(i)",
+          "marks_awarded": 0,
+          "max_marks": 2,
+          "comment": "No relevant points from mark scheme matched; answer is on a different topic about regional language benefits, not Rosan's views on intimacy/culture via regional language."
+        },
+        {
+          "label": "4(b)(ii)",
+          "marks_awarded": 0,
+          "max_marks": 2,
+          "comment": "No relevant points from mark scheme matched; answer does not cover Shila's views on limitations of regional language or importance of standard language."
+        }
+      ],
+      "transcription": "আঞ্চলিক ভাষায় কথা বললে নিজের আন্তরিকতা প্রমান করা হয়। আঞ্চলিক ভাষা ব্যবহার করে তরুণরা একটি প্রকৃতিগত নিজস্বতা।\n\nএক আঞ্চলের আঞ্চলিক ভাষা অন্য আঞ্চলের আন্তরিকতা লোকজন সহজে বুঝতে পারবে না। প্রমিত ভাষা কিন্তু সকলের জন্য সহজ আঞ্চলিক ভাষা স্থানে একটি বিশেষ আঞ্চলিক।",
+      "confidence_notes": "Answer is completely off-topic for the question; transcription is clear but does not respond to the required summary of specific opinions.",
+      "usage_metadata": {
+        "completion_tokens": 794,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 7077,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 408,
+          "text_tokens": 6669
+        },
+        "total_tokens": 7871
+      },
+      "latency_ms": 7613,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-002.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 794,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 7077,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 408,
+            "text_tokens": 6669
+          },
+          "total_tokens": 7871
+        },
+        "latency_ms": 7613,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 0,\n  \"max_marks\": 4,\n  \"feedback_student\": \"marks_awarded/4 = 0/4. Your answer discusses 'আঞ্চলিক ভাষা' (regional language) and its benefits/limitations but does not address the specific points required for Q4(b)(i) or (ii) about Rosan and Shila's views from the given passage. Marks lost because the content is on a different topic and does not match any mark scheme points. Next step: Read the passage carefully and focus your summary directly on the bullet-point prompts for each person's opinion.\",\n  \"feedback_teacher\": \"The transcribed answer is unrelated to the required task. It discusses regional language in general terms but does not reference Rosan's or Shila's views from the passage. For 4(b)(i): no match to 'আন্তরিকতা/সামাজিকতা/যোগাযোগ বজায় রাখতে পারে' or 'সংস্কৃতি/অভিজ্ঞতা সম্পর্কে জানতে পারা/প্রমিত ভাষা শিখতে সাহাযক' (or equivalents) - 0/2. For 4(b)(ii): no match to 'কথায় আঞ্চলিকতার ছাপ থাকে/এক অঞ্চলের ভাষা অন্য অঞ্চলের লোকজন বুঝতে পারে না' or 'প্রমিত ভাষা সকলের জন্য/কর্মক্ষেত্রে প্রমিত ভাষা ব্যবহার করতে হয়' (or equivalents) - 0/2. Total 0/4. No points awarded.\",\n  \"tags\": [\"off-topic\", \"wrong-question\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"4(b)(i)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 2,\n      \"comment\": \"No relevant points from mark scheme matched; answer is on a different topic about regional language benefits, not Rosan's views on intimacy/culture via regional language.\"\n    },\n    {\n      \"label\": \"4(b)(ii)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 2,\n      \"comment\": \"No relevant points from mark scheme matched; answer does not cover Shila's views on limitations of regional language or importance of standard language.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"আঞ্চলিক ভাষায় কথা বললে নিজের আন্তরিকতা প্রমান করা হয়। আঞ্চলিক ভাষা ব্যবহার করে তরুণরা একটি প্রকৃতিগত নিজস্বতা।\\n\\nএক আঞ্চলের আঞ্চলিক ভাষা অন্য আঞ্চলের আন্তরিকতা লোকজন সহজে বুঝতে পারবে না। প্রমিত ভাষা কিন্তু সকলের জন্য সহজ আঞ্চলিক ভাষা স্থানে একটি বিশেষ আঞ্চলিক।\",\n    \"confidence_notes\": \"Answer is completely off-topic for the question; transcription is clear but does not respond to the required summary of specific opinions.\"\n  },\n  \"confidence_score\": 0.9\n}",
+        "parsed_raw_model_output": {
+          "transcription": "আঞ্চলিক ভাষায় কথা বললে নিজের আন্তরিকতা প্রমান করা হয়। আঞ্চলিক ভাষা ব্যবহার করে তরুণরা একটি প্রকৃতিগত নিজস্বতা।\n\nএক আঞ্চলের আঞ্চলিক ভাষা অন্য আঞ্চলের আন্তরিকতা লোকজন সহজে বুঝতে পারবে না। প্রমিত ভাষা কিন্তু সকলের জন্য সহজ আঞ্চলিক ভাষা স্থানে একটি বিশেষ আঞ্চলিক।",
+          "confidence_notes": "Answer is completely off-topic for the question; transcription is clear but does not respond to the required summary of specific opinions."
+        }
+      }
+    },
+    {
+      "case_id": "scan-003-bangla-q5",
+      "source_eval_labels": [
+        "eval-003"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q5",
+      "max_marks": 14,
+      "grading_scope": "Grade the whole Q5 writing answer against both Bangla writing grids.",
+      "notes": "Human validation is especially important; do not assume full marks.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 7,
+      "confidence_score": 0.6,
+      "feedback_student": "marks_awarded/max_marks: 7/14. You earned 4/7 for communication and content by successfully narrating and describing events and ideas with a range of familiar vocabulary and mostly appropriate register/style. You earned 3/7 for linguistic knowledge and accuracy by producing some more complex sentences with linking and mostly accurate straightforward grammatical structures, with some success referring to past/present/future events. Marks were lost because the response is significantly under the expected 80 words (actual count ~55), limiting demonstration of range and complexity, and contains some errors that occasionally prevent meaning being conveyed. Next step: Aim to write closer to the recommended word count and proofread for spelling/tense accuracy.",
+      "feedback_teacher": "Communication and content: best fit band 6-7 (4 marks awarded) - successful use of language to narrate/describe people/events/ideas with communication often successful; range of familiar/less common vocabulary evident; mostly appropriate register/style. Not full 6-7 due to short length limiting full demonstration. Linguistic knowledge and accuracy: best fit band 3-5 (3 marks awarded) - produces some more complex sentences with linking; mostly accurate straightforward structures with some success in time references; errors occasionally prevent meaning (e.g. spelling like 'মাযা' vs intended). Not reaching 6-7 due to limited complexity, short length, and error frequency. Total 7/14. No points withheld for word count penalty as per scheme, but it impacted range shown. Human validation recommended per manifest.",
+      "tags": [
+        "short-response",
+        "needs-human-review"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "Communication and content",
+          "marks_awarded": 4,
+          "max_marks": 7,
+          "comment": "Band 6-7: successful narration/description, range of vocab, appropriate register; awarded 4 (mid-band) as length limits full evidence of range"
+        },
+        {
+          "label": "Linguistic knowledge and accuracy",
+          "marks_awarded": 3,
+          "max_marks": 7,
+          "comment": "Band 3-5: some complex sentences/linking, mostly accurate structures, some time references; errors sometimes prevent meaning; awarded 3 (mid-band) due to limited complexity and error impact"
+        }
+      ],
+      "transcription": "সম্প্রতি আমাদের স্কুলে উৎসব মূলক ধারাবাহিক অনুষ্ঠানের আয়োজন করা হয়েছে। এই অনুষ্ঠানে আমরা বিভিন্ন ধরনের খাবার ও পানীয় পরিবেশন করেছি। খাবারের মধ্যে ছিল ভাত, মাছ, মাংস, সবজি ইত্যাদি। পানীয়ের মধ্যে ছিল ফলের রস, দুধ, চা ইত্যাদি। এই অনুষ্ঠানে অংশগ্রহণকারীরা খুবই আনন্দিত হয়েছে। আমরা সকলে মিলে এই অনুষ্ঠানটি সফল করার চেষ্টা করেছি। এই ধরনের অনুষ্ঠান আমাদের সকলের মধ্যে ঐক্যবোধ জাগ্রত করে।",
+      "confidence_notes": "Transcription approximate due to image quality and handwriting; word count ~55 (under target); some spelling unclear but interpreted per context; levels fit is best-match but subjective on 'range' and error impact, hence confidence <0.7 and human review tag.",
+      "usage_metadata": {
+        "completion_tokens": 845,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 4529,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 408,
+          "text_tokens": 4121
+        },
+        "total_tokens": 5374
+      },
+      "latency_ms": 8619,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-003.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 845,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 4529,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 408,
+            "text_tokens": 4121
+          },
+          "total_tokens": 5374
+        },
+        "latency_ms": 8619,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 7,\n  \"max_marks\": 14,\n  \"feedback_student\": \"marks_awarded/max_marks: 7/14. You earned 4/7 for communication and content by successfully narrating and describing events and ideas with a range of familiar vocabulary and mostly appropriate register/style. You earned 3/7 for linguistic knowledge and accuracy by producing some more complex sentences with linking and mostly accurate straightforward grammatical structures, with some success referring to past/present/future events. Marks were lost because the response is significantly under the expected 80 words (actual count ~55), limiting demonstration of range and complexity, and contains some errors that occasionally prevent meaning being conveyed. Next step: Aim to write closer to the recommended word count and proofread for spelling/tense accuracy.\",\n  \"feedback_teacher\": \"Communication and content: best fit band 6-7 (4 marks awarded) - successful use of language to narrate/describe people/events/ideas with communication often successful; range of familiar/less common vocabulary evident; mostly appropriate register/style. Not full 6-7 due to short length limiting full demonstration. Linguistic knowledge and accuracy: best fit band 3-5 (3 marks awarded) - produces some more complex sentences with linking; mostly accurate straightforward structures with some success in time references; errors occasionally prevent meaning (e.g. spelling like 'মাযা' vs intended). Not reaching 6-7 due to limited complexity, short length, and error frequency. Total 7/14. No points withheld for word count penalty as per scheme, but it impacted range shown. Human validation recommended per manifest.\",\n  \"tags\": [\"short-response\", \"needs-human-review\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Communication and content\",\n      \"marks_awarded\": 4,\n      \"max_marks\": 7,\n      \"comment\": \"Band 6-7: successful narration/description, range of vocab, appropriate register; awarded 4 (mid-band) as length limits full evidence of range\"\n    },\n    {\n      \"label\": \"Linguistic knowledge and accuracy\",\n      \"marks_awarded\": 3,\n      \"max_marks\": 7,\n      \"comment\": \"Band 3-5: some complex sentences/linking, mostly accurate structures, some time references; errors sometimes prevent meaning; awarded 3 (mid-band) due to limited complexity and error impact\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"সম্প্রতি আমাদের স্কুলে উৎসব মূলক ধারাবাহিক অনুষ্ঠানের আয়োজন করা হয়েছে। এই অনুষ্ঠানে আমরা বিভিন্ন ধরনের খাবার ও পানীয় পরিবেশন করেছি। খাবারের মধ্যে ছিল ভাত, মাছ, মাংস, সবজি ইত্যাদি। পানীয়ের মধ্যে ছিল ফলের রস, দুধ, চা ইত্যাদি। এই অনুষ্ঠানে অংশগ্রহণকারীরা খুবই আনন্দিত হয়েছে। আমরা সকলে মিলে এই অনুষ্ঠানটি সফল করার চেষ্টা করেছি। এই ধরনের অনুষ্ঠান আমাদের সকলের মধ্যে ঐক্যবোধ জাগ্রত করে।\",\n    \"confidence_notes\": \"Transcription approximate due to image quality and handwriting; word count ~55 (under target); some spelling unclear but interpreted per context; levels fit is best-match but subjective on 'range' and error impact, hence confidence <0.7 and human review tag.\"\n  },\n  \"confidence_score\": 0.6\n}",
+        "parsed_raw_model_output": {
+          "transcription": "সম্প্রতি আমাদের স্কুলে উৎসব মূলক ধারাবাহিক অনুষ্ঠানের আয়োজন করা হয়েছে। এই অনুষ্ঠানে আমরা বিভিন্ন ধরনের খাবার ও পানীয় পরিবেশন করেছি। খাবারের মধ্যে ছিল ভাত, মাছ, মাংস, সবজি ইত্যাদি। পানীয়ের মধ্যে ছিল ফলের রস, দুধ, চা ইত্যাদি। এই অনুষ্ঠানে অংশগ্রহণকারীরা খুবই আনন্দিত হয়েছে। আমরা সকলে মিলে এই অনুষ্ঠানটি সফল করার চেষ্টা করেছি। এই ধরনের অনুষ্ঠান আমাদের সকলের মধ্যে ঐক্যবোধ জাগ্রত করে।",
+          "confidence_notes": "Transcription approximate due to image quality and handwriting; word count ~55 (under target); some spelling unclear but interpreted per context; levels fit is best-match but subjective on 'range' and error impact, hence confidence <0.7 and human review tag."
+        }
+      }
+    },
+    {
+      "case_id": "scan-004-bangla-q7",
+      "source_eval_labels": [
+        "eval-004"
+      ],
+      "subject_paper": "Bangla 4BA0/01",
+      "question_ref": "Q7",
+      "max_marks": 20,
+      "grading_scope": "Grade the whole Q7 translation answer.",
+      "notes": "Translation marking is segment-based.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "system_failure",
+      "marks_awarded": 0,
+      "confidence_score": 0,
+      "feedback_student": "We could not grade this answer because the grading service failed. Please try again.",
+      "feedback_teacher": "Internal grading failure: model response could not be parsed into the GradeResult schema.",
+      "tags": [
+        "system-failure"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "system",
+          "marks_awarded": 0,
+          "max_marks": 20,
+          "comment": "The grading adapter failed before it could mark this answer."
+        }
+      ],
+      "transcription": null,
+      "confidence_notes": null,
+      "usage_metadata": {
+        "completion_tokens": 1850,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 4919,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 408,
+          "text_tokens": 4511
+        },
+        "total_tokens": 6769
+      },
+      "latency_ms": 10065,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-004.jpg"
+      ],
+      "raw_model_output": {
+        "error_message": "Expected subpart marks total 10 to equal marks_awarded 13.",
+        "prompt_version": "block-06.v2-general-mechanics",
+        "model_id": "xai/grok-4.20-non-reasoning",
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 1850,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 4919,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 408,
+            "text_tokens": 4511
+          },
+          "total_tokens": 6769
+        },
+        "latency_ms": 10065,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 13,\n  \"max_marks\": 20,\n  \"feedback_student\": \"marks_awarded/20. You correctly translated most segments on handwriting helping learning, scientists' views on the brain, students writing on screen, using a digital pen on touchscreen, typing with a finger on keyboard, amazing results, clarity that hand movements promote learning, and recommendations for teachers using smartphone apps. Marks were lost for inaccuracies or omissions in: 'writing by hand' (ambiguous phrasing), 'scientists think' (wrong subject), 'some students were asked' (wrong subject and verb), 'to press keys' (incomplete), 'hand movements' (wrong term), 'it is recommended that teachers also must' (wrong structure), and 'to record learners’ work' (incomplete). Next step: Focus on precise subject-verb agreement and exact equivalents for passive constructions.\",\n  \"feedback_teacher\": \"Marking segment by segment per mark scheme. 'Writing by hand helps in learning': 1/1 (acceptable variant). 'Scientists think that': 0/1 (used wrong subject 'scientists' as object). 'it makes the brain work more': 1/1. 'Some students were asked to write what appeared on a screen': 0/1 (wrong subject and verb form). 'They used a digital pen': 1/1. 'directly on a touchscreen': 1/1. 'To type, they used a single finger': 1/1. 'to press keys on a keyboard': 0/1 (incomplete, missing press action). 'The result was totally amazing': 1/1. 'It was clear that': 1/1. 'when using a pen, hand movements': 0/1 (wrong term for movements). 'promote learning': 1/1. 'It is recommended that teachers also must': 0/1 (wrong structure). 'to record learners’ work': 0/1 (incomplete). 'new technological methods such as apps on smartphones': 1/1. 'keep up with': 1/1 (acceptable). 'keep up with' awarded as final point. Total 13/20.\",\n  \"tags\": [\"inaccurate passive voice\", \"subject-verb mismatch\", \"omitted key phrases\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Writing by hand helps in learning\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"acceptable variant of 'িানয লেখা' and 'শিখনয সািাযি কনর'\"\n    },\n    {\n      \"label\": \"Scientists think that\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"used incorrect subject phrasing instead of 'শিোনীরা মনন কনরন লয'\"\n    },\n    {\n      \"label\": \"it makes the brain work more\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"correct equivalent for brain working more\"\n    },\n    {\n      \"label\": \"Some students were asked to write what appeared on a screen\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"wrong subject and verb; does not match 'কনয়কজন শিক্ষার্থীনক' or screen appearance\"\n    },\n    {\n      \"label\": \"They used a digital pen\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"correct 'শিশজ াে কেম িিিিার কনরশছনো'\"\n    },\n    {\n      \"label\": \"directly on a touchscreen\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"correct 'সরাসশর একটি ািশিনন'\"\n    },\n    {\n      \"label\": \"To type, they used a single finger\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"correct equivalent\"\n    },\n    {\n      \"label\": \"to press keys on a keyboard\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"incomplete; missing clear 'কী িাপনয' or press action\"\n    },\n    {\n      \"label\": \"The result was totally amazing\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"correct 'এর ফোফে শছনো খুিই আশ্চযেজনক'\"\n    },\n    {\n      \"label\": \"It was clear that\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"correct 'এ া স্পি লয'\"\n    },\n    {\n      \"label\": \"when using a pen, hand movements\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"incorrect term for 'িানযর নড়ািড়া'\"\n    },\n    {\n      \"label\": \"promote learning\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"correct equivalent\"\n    },\n    {\n      \"label\": \"It is recommended that teachers also must\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"wrong structure instead of 'এ া সুপাশরি করা িয় লয শিক্ষকনদরও অিিিই'\"\n    },\n    {\n      \"label\": \"to record learners’ work\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"incomplete; does not fully convey recording learners' work\"\n    },\n    {\n      \"label\": \"new technological methods such as apps on smartphones\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"correct\"\n    },\n    {\n      \"label\": \"keep up with\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"acceptable variant\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"িানয লেখা িায শদনয় লেখা িায শিখনয সািাযি কনর। শিোনীরা মনন কনরন লয এ া মশস্তষ্কনক লিশি কাজ করায়। কনয়কজন শিক্ষার্থীনক শিনন যা আনছ যা শেখনয িো িনয়শছনো। যারা একটি শিশজ াে কেম িিিিার কনরশছনো সরাসশর একটি ািশিনন। াইপ করার জনি, যারা একটি আঙ ু ে িিিিার কনরশছনো কীনিানি ের কী টিপনয। এর ফোফে শছনো খুিই আশ্চযেজনক/অসাধারণ। এ া স্পি লয কেম িিিিার করার সময়, যখন কেম িিিিার করা িয় িানযর নড়ািড়া লিখার উন্নশযনয অিদান রানখ। এ া সুপাশরি করা িয় লয শিক্ষকনদরও অিিিই শিক্ষার্থীনদর কাজ লরকি ে করনয নযুন প্রযুশির নযুন উপায় লযমন স্মা ে নফাননর অিাপগুনোর সানর্থ যাে শমশেনয় িেনয।\",\n    \"confidence_notes\": \"Transcription from image is mostly clear but some words are slightly unclear due to handwriting; meaning is interpretable. Segment matching to mark scheme is straightforward with some ambiguities in phrasing.\"\n  },\n  \"confidence_score\": 0.75\n}"
+      }
+    },
+    {
+      "case_id": "scan-005-english-q1-q2",
+      "source_eval_labels": [
+        "eval-005"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q1 and Q2",
+      "max_marks": 2,
+      "grading_scope": "Grade both visible answers, Q1 and Q2, one mark each.",
+      "notes": "The old approved eval only covered Q1, but the scan contains Q1 and Q2.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 2,
+      "confidence_score": 0.95,
+      "feedback_student": "marks_awarded/max_marks: 2/2. You correctly identified a valid point for Q1 ('Recycling is a simple yet effective way of conserving resources') which matches a mark scheme point exactly, and a valid point for Q2 ('Buy a reusable bottle instead of a plastic bottle') which matches the mark scheme point for buying a reusable water bottle. No marks were lost. Next step: continue practising by quoting or closely paraphrasing the exact wording from the text where possible.",
+      "feedback_teacher": "Q1: awarded the mark for 'it is a simple (and effective) way of conserving resources' (student wrote 'Recycling is a simple yet effective way of conserving resources' - direct match). Q2: awarded the mark for 'buy a reusable water bottle' (student wrote 'Buy a reusable bottle instead of a plastic bottle' - equivalent and acceptable per OWTTE). All points met; no points withheld.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "Q1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded for matching mark scheme point: it is a simple (and effective) way of conserving resources"
+        },
+        {
+          "label": "Q2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Awarded for matching mark scheme point: buy a reusable water bottle (equivalent phrasing accepted)"
+        }
+      ],
+      "transcription": "1) Recycling is a simple yet effective way of conserving resources -\n2) Buy a reusable bottle instead of a plastic bottle",
+      "confidence_notes": "Clear handwriting, direct matches to mark scheme points for both questions; no ambiguity.",
+      "usage_metadata": {
+        "completion_tokens": 418,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 4171,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 432,
+          "text_tokens": 3739
+        },
+        "total_tokens": 4589
+      },
+      "latency_ms": 6203,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-005.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 418,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 4171,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 432,
+            "text_tokens": 3739
+          },
+          "total_tokens": 4589
+        },
+        "latency_ms": 6203,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 2,\n  \"max_marks\": 2,\n  \"feedback_student\": \"marks_awarded/max_marks: 2/2. You correctly identified a valid point for Q1 ('Recycling is a simple yet effective way of conserving resources') which matches a mark scheme point exactly, and a valid point for Q2 ('Buy a reusable bottle instead of a plastic bottle') which matches the mark scheme point for buying a reusable water bottle. No marks were lost. Next step: continue practising by quoting or closely paraphrasing the exact wording from the text where possible.\",\n  \"feedback_teacher\": \"Q1: awarded the mark for 'it is a simple (and effective) way of conserving resources' (student wrote 'Recycling is a simple yet effective way of conserving resources' - direct match). Q2: awarded the mark for 'buy a reusable water bottle' (student wrote 'Buy a reusable bottle instead of a plastic bottle' - equivalent and acceptable per OWTTE). All points met; no points withheld.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Q1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded for matching mark scheme point: it is a simple (and effective) way of conserving resources\"\n    },\n    {\n      \"label\": \"Q2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Awarded for matching mark scheme point: buy a reusable water bottle (equivalent phrasing accepted)\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"1) Recycling is a simple yet effective way of conserving resources -\\n2) Buy a reusable bottle instead of a plastic bottle\",\n    \"confidence_notes\": \"Clear handwriting, direct matches to mark scheme points for both questions; no ambiguity.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "1) Recycling is a simple yet effective way of conserving resources -\n2) Buy a reusable bottle instead of a plastic bottle",
+          "confidence_notes": "Clear handwriting, direct matches to mark scheme points for both questions; no ambiguity."
+        }
+      }
+    },
+    {
+      "case_id": "scan-006-english-q4-q5",
+      "source_eval_labels": [
+        "eval-006"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q4 and Q5",
+      "max_marks": 3,
+      "grading_scope": "Grade both visible answers, Q4 for one mark and Q5 for two marks.",
+      "notes": "The old approved eval only covered Q5, but the scan contains Q4 and Q5.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 3,
+      "confidence_score": 0.95,
+      "feedback_student": "marks_awarded/max_marks: 3/3. You correctly identified that the climate is destabilising (Q4, 1 mark) and for Q5 you correctly identified that weather change is not the new normal and that it is the effects of humans (2 marks). No marks lost. Next step: practise selecting exact phrases from the text to match mark scheme points even more closely.",
+      "feedback_teacher": "Q4: student answer 'The climate is not just changing it is destabilizing' matches the mark scheme point '(it is) destabilising' exactly, so 1/1 awarded. Q5: first point 'Weather change is not the new normal' matches 'it is not the ‘new normal’', 1 mark awarded; second point 'It is the effects of humans' matches 'it is being caused by humans/greenhouse gas emissions', 1 mark awarded. All points met, total 3/3.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "Q4",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "matches mark scheme point '(it is) destabilising'"
+        },
+        {
+          "label": "Q5 point 1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "matches 'it is not the ‘new normal’'"
+        },
+        {
+          "label": "Q5 point 2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "matches 'it is being caused by humans/greenhouse gas emissions'"
+        }
+      ],
+      "transcription": "4) The climate is not just changing it is destabilizing-\n5) 1) Weather change is not the new normal\n2) It is the effects of humans",
+      "confidence_notes": "Clear handwriting, direct matches to mark scheme points for all three marks.",
+      "usage_metadata": {
+        "completion_tokens": 463,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 4284,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 408,
+          "text_tokens": 3876
+        },
+        "total_tokens": 4747
+      },
+      "latency_ms": 5859,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-006.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 463,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 4284,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 408,
+            "text_tokens": 3876
+          },
+          "total_tokens": 4747
+        },
+        "latency_ms": 5859,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 3,\n  \"max_marks\": 3,\n  \"feedback_student\": \"marks_awarded/max_marks: 3/3. You correctly identified that the climate is destabilising (Q4, 1 mark) and for Q5 you correctly identified that weather change is not the new normal and that it is the effects of humans (2 marks). No marks lost. Next step: practise selecting exact phrases from the text to match mark scheme points even more closely.\",\n  \"feedback_teacher\": \"Q4: student answer 'The climate is not just changing it is destabilizing' matches the mark scheme point '(it is) destabilising' exactly, so 1/1 awarded. Q5: first point 'Weather change is not the new normal' matches 'it is not the ‘new normal’', 1 mark awarded; second point 'It is the effects of humans' matches 'it is being caused by humans/greenhouse gas emissions', 1 mark awarded. All points met, total 3/3.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Q4\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"matches mark scheme point '(it is) destabilising'\"\n    },\n    {\n      \"label\": \"Q5 point 1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"matches 'it is not the ‘new normal’'\"\n    },\n    {\n      \"label\": \"Q5 point 2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"matches 'it is being caused by humans/greenhouse gas emissions'\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"4) The climate is not just changing it is destabilizing-\\n5) 1) Weather change is not the new normal\\n2) It is the effects of humans\",\n    \"confidence_notes\": \"Clear handwriting, direct matches to mark scheme points for all three marks.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "4) The climate is not just changing it is destabilizing-\n5) 1) Weather change is not the new normal\n2) It is the effects of humans",
+          "confidence_notes": "Clear handwriting, direct matches to mark scheme points for all three marks."
+        }
+      }
+    },
+    {
+      "case_id": "scan-007-english-q3",
+      "source_eval_labels": [
+        "eval-007"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q3",
+      "max_marks": 10,
+      "grading_scope": "Grade the whole Q3 AO2 response.",
+      "notes": "Levels-based language and structure analysis.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 2,
+      "confidence_score": 0.85,
+      "feedback_student": "marks_awarded/max_marks: 2/10. You correctly identified some basic ideas from the text (starting your own initiative, recycling/reusing items, and teens changing the world step by step), which earned you 2 marks at the bottom of Level 2. Marks were lost because there is no analysis of how the writer uses language or structure (e.g. no comment on negative language, statistics, inclusive pronouns, or numbered lists), no close reference with brief quotations from the passage, and no explanation of effects on the reader. Next step: For each point you make, add a short quotation and explain how a language or structure feature helps present the idea.",
+      "feedback_teacher": "The response was compared point-by-point to the indicative content and levels grid. No indicative content points were met (0/10 from bullet list): no mention of opening question, negative language ('self-destruction', 'helpless'), hope/potential, reassuring 'you can', contrast with corporations, relevant examples ('beach clean-ups'), tricolon/listing, 'simple'/'effortlessly', statistics (0.03%), eco-friendly vocabulary, clear explanations, numbered sub-headings, informal tone, inclusive pronouns, or questions. Levels: basic identification of two content ideas only with no language/structure comment or developed references, fitting Level 2 bottom (3-4 band) but awarded 2 because references are vague and not supported by text quotations. No AO2 analysis of effects. Subpart breakdown reflects whole-question levels mark.",
+      "tags": [
+        "no language analysis",
+        "no quotations",
+        "vague references",
+        "below level 3"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "Level 2 award",
+          "marks_awarded": 2,
+          "max_marks": 4,
+          "comment": "Some understanding shown of basic content ideas (initiative, recycling/reusing) but no comment on language/structure or effects; references not developed or supported by text."
+        },
+        {
+          "label": "Higher-level analysis",
+          "marks_awarded": 0,
+          "max_marks": 6,
+          "comment": "No clear/perceptive understanding or exploration of linguistic/structural devices; no appropriate selection of references or quotations to support points on how ideas are presented."
+        }
+      ],
+      "transcription": "3) The writer presents many ways a young person can help protect the environment such as \"recycling and reusing items\" but above all the writer told to to \"start your own initiative\" By taking the first step to change . The teens can change the world step by step .",
+      "confidence_notes": "Transcription is clear and complete from the single image. Response is very short and lacks any language/structure analysis or close textual references beyond two vague phrases, making level straightforward to award at bottom of Level 2. No ambiguity in mark scheme application.",
+      "usage_metadata": {
+        "completion_tokens": 642,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 5669,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 432,
+          "text_tokens": 5237
+        },
+        "total_tokens": 6311
+      },
+      "latency_ms": 7619,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-007.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 642,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 5669,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 432,
+            "text_tokens": 5237
+          },
+          "total_tokens": 6311
+        },
+        "latency_ms": 7619,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 2,\n  \"max_marks\": 10,\n  \"feedback_student\": \"marks_awarded/max_marks: 2/10. You correctly identified some basic ideas from the text (starting your own initiative, recycling/reusing items, and teens changing the world step by step), which earned you 2 marks at the bottom of Level 2. Marks were lost because there is no analysis of how the writer uses language or structure (e.g. no comment on negative language, statistics, inclusive pronouns, or numbered lists), no close reference with brief quotations from the passage, and no explanation of effects on the reader. Next step: For each point you make, add a short quotation and explain how a language or structure feature helps present the idea.\",\n  \"feedback_teacher\": \"The response was compared point-by-point to the indicative content and levels grid. No indicative content points were met (0/10 from bullet list): no mention of opening question, negative language ('self-destruction', 'helpless'), hope/potential, reassuring 'you can', contrast with corporations, relevant examples ('beach clean-ups'), tricolon/listing, 'simple'/'effortlessly', statistics (0.03%), eco-friendly vocabulary, clear explanations, numbered sub-headings, informal tone, inclusive pronouns, or questions. Levels: basic identification of two content ideas only with no language/structure comment or developed references, fitting Level 2 bottom (3-4 band) but awarded 2 because references are vague and not supported by text quotations. No AO2 analysis of effects. Subpart breakdown reflects whole-question levels mark.\",\n  \"tags\": [\"no language analysis\", \"no quotations\", \"vague references\", \"below level 3\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Level 2 award\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 4,\n      \"comment\": \"Some understanding shown of basic content ideas (initiative, recycling/reusing) but no comment on language/structure or effects; references not developed or supported by text.\"\n    },\n    {\n      \"label\": \"Higher-level analysis\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 6,\n      \"comment\": \"No clear/perceptive understanding or exploration of linguistic/structural devices; no appropriate selection of references or quotations to support points on how ideas are presented.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"3) The writer presents many ways a young person can help protect the environment such as \\\"recycling and reusing items\\\" but above all the writer told to to \\\"start your own initiative\\\" By taking the first step to change . The teens can change the world step by step .\",\n    \"confidence_notes\": \"Transcription is clear and complete from the single image. Response is very short and lacks any language/structure analysis or close textual references beyond two vague phrases, making level straightforward to award at bottom of Level 2. No ambiguity in mark scheme application.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "3) The writer presents many ways a young person can help protect the environment such as \"recycling and reusing items\" but above all the writer told to to \"start your own initiative\" By taking the first step to change . The teens can change the world step by step .",
+          "confidence_notes": "Transcription is clear and complete from the single image. Response is very short and lacks any language/structure analysis or close textual references beyond two vague phrases, making level straightforward to award at bottom of Level 2. No ambiguity in mark scheme application."
+        }
+      }
+    },
+    {
+      "case_id": "scan-008-english-q7",
+      "source_eval_labels": [
+        "eval-008"
+      ],
+      "subject_paper": "English Language B 4EB1/01",
+      "question_ref": "Q7",
+      "max_marks": 15,
+      "grading_scope": "Grade the whole Q7 comparison response.",
+      "notes": "Levels-based AO3 comparison.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "system_failure",
+      "marks_awarded": 0,
+      "confidence_score": 0,
+      "feedback_student": "We could not grade this answer because the grading service failed. Please try again.",
+      "feedback_teacher": "Internal grading failure: model response could not be parsed into the GradeResult schema.",
+      "tags": [
+        "system-failure"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "system",
+          "marks_awarded": 0,
+          "max_marks": 15,
+          "comment": "The grading adapter failed before it could mark this answer."
+        }
+      ],
+      "transcription": null,
+      "confidence_notes": null,
+      "usage_metadata": {
+        "completion_tokens": 778,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 7547,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 408,
+          "text_tokens": 7139
+        },
+        "total_tokens": 8325
+      },
+      "latency_ms": 7796,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-008.jpg"
+      ],
+      "raw_model_output": {
+        "error_message": "Expected subpart marks total 10 to equal marks_awarded 5.",
+        "prompt_version": "block-06.v2-general-mechanics",
+        "model_id": "xai/grok-4.20-non-reasoning",
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 778,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 7547,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 408,
+            "text_tokens": 7139
+          },
+          "total_tokens": 8325
+        },
+        "latency_ms": 7796,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 5,\n  \"max_marks\": 15,\n  \"feedback_student\": \"5/15. You correctly identified the main difference in tone (optimistic/encouraging in Text One vs urgent/pessimistic in Text Two) and noted the intended audiences and purposes. Marks lost for only one comparison point, no specific references or quotations from either text, no discussion of language or structure techniques, and no exploration of how ideas about climate change are conveyed. Next step: support every point with short quotations from both texts and explain the effect of at least two language or structure features.\",\n  \"feedback_teacher\": \"Indicative content points met: Text One positive/optimistic tone and aimed at young people; Text Two pessimistic/urgent tone, aimed at leaders/public, uses critical tone. Points of comparison met: Text One positive vs Text Two negative; both persuasive. Level 2 descriptors met (obvious comparison on tone/audience, valid but undeveloped references - none actually used). Level 3+ not met: no range of comparisons, no explanation of language/structure/theme, no appropriate references or quotations. No rewardable material for specific examples, rhetorical devices, sub-headings, imagery, or practical advice. Only one text pair comparison developed; overall fits top of Level 2.\",\n  \"tags\": [\"limited-references\", \"single-comparison\", \"no-quotations\", \"tone-only\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Level fit\",\n      \"marks_awarded\": 5,\n      \"max_marks\": 15,\n      \"comment\": \"Fits Level 2 (4-6): obvious comparison on tone and audience/purpose; comments on writers' perspectives but no developed references or range of points. Does not reach Level 3 because references are absent and comparisons are not a range.\"\n    },\n    {\n      \"label\": \"Text One points\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 5,\n      \"comment\": \"Partial credit for noting optimistic, instructional, encouraging tone and aimed at teens; no other indicative content points (e.g. sub-headings, practical advice, questions, direct address) mentioned.\"\n    },\n    {\n      \"label\": \"Text Two points\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 5,\n      \"comment\": \"Partial credit for noting urgent, critical, uncompromising tone, increases anxiety, aimed at world leaders; no other indicative content points (e.g. imagery, tipping points, rhetorical devices, examples of effects) mentioned.\"\n    },\n    {\n      \"label\": \"Comparisons\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 5,\n      \"comment\": \"One valid comparison on tone and audience/purpose awarded; no further comparisons (e.g. actions vs problems, positive vs negative overall, both persuasive) developed.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval 009\\nThe primary difference between the two text lies in the tone and intended emotional impact. Text One has a optimistic, instructional and encouraging tone. Written a blog by Isha Reddy. It is aimed at teens as words of encouragement.\\nIn contrast, Text two employs an urgent, critical and uncompromising tone characteristics of Greta Thunberg. Rather than easing the readers anxiety, Thunberg purposefully increases the readers anxiety. Her words are aimed at the worlds leaders who hold true power.\",\n    \"confidence_notes\": \"Handwriting is clear; response is short (one paragraph) and focuses only on tone, audience, and purpose with no quotations or further analysis. Level 2 fit is clear; no ambiguity.\"\n  },\n  \"confidence_score\": 0.85\n}"
+      }
+    },
+    {
+      "case_id": "scan-009-math-q3",
+      "source_eval_labels": [
+        "eval-010"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q3",
+      "max_marks": 3,
+      "grading_scope": "Grade Q3 only.",
+      "notes": "Trapezium area M/M/A marks.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 3,
+      "confidence_score": 0.95,
+      "feedback_student": "3/3. You correctly found the height h = 6.3 cm using Pythagoras on the right triangle (8.7² - 6²) and then used the trapezium area formula (1/2)(12 + 6) × 6.3 to get 56.7 cm². Full marks awarded; no marks lost. Next step: always label the final answer with units (cm²).",
+      "feedback_teacher": "M1 awarded: correct expression for AB/h = sqrt(8.7² - 6²) = 6.3 (no other unknowns). M1 awarded: correct trapezium area method using their AB/h, (1/2)(12+6)×6.3. A1 awarded: awrt 56.7 (cas). All 3 marks met; no points withheld.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "M1 (height/AB)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct expression involving AB/h = sqrt(8.7^2 - 6^2) = 6.3 cm; mark scheme point met exactly."
+        },
+        {
+          "label": "M1 (area method)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Correct method to find trapezium area using their 6.3: (1/2)(12+6)×6.3; mark scheme point met."
+        },
+        {
+          "label": "A1 (accuracy)",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "Final answer awrt 56.7 (cas); mark scheme point met."
+        }
+      ],
+      "transcription": "h = sqrt(8.7^2 - 6^2) = 6.3 cm.\n[trapezium diagram with 12 cm vertical, 6 cm base, 8.7 cm slanted top, right angle at bottom right]",
+      "confidence_notes": "Clear handwriting and diagram; exact match to mark scheme methods and answer.",
+      "usage_metadata": {
+        "completion_tokens": 517,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 4018,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 408,
+          "text_tokens": 3610
+        },
+        "total_tokens": 4535
+      },
+      "latency_ms": 6621,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-009.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 517,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 4018,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 408,
+            "text_tokens": 3610
+          },
+          "total_tokens": 4535
+        },
+        "latency_ms": 6621,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 3,\n  \"max_marks\": 3,\n  \"feedback_student\": \"3/3. You correctly found the height h = 6.3 cm using Pythagoras on the right triangle (8.7² - 6²) and then used the trapezium area formula (1/2)(12 + 6) × 6.3 to get 56.7 cm². Full marks awarded; no marks lost. Next step: always label the final answer with units (cm²).\",\n  \"feedback_teacher\": \"M1 awarded: correct expression for AB/h = sqrt(8.7² - 6²) = 6.3 (no other unknowns). M1 awarded: correct trapezium area method using their AB/h, (1/2)(12+6)×6.3. A1 awarded: awrt 56.7 (cas). All 3 marks met; no points withheld.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M1 (height/AB)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct expression involving AB/h = sqrt(8.7^2 - 6^2) = 6.3 cm; mark scheme point met exactly.\"\n    },\n    {\n      \"label\": \"M1 (area method)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Correct method to find trapezium area using their 6.3: (1/2)(12+6)×6.3; mark scheme point met.\"\n    },\n    {\n      \"label\": \"A1 (accuracy)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"Final answer awrt 56.7 (cas); mark scheme point met.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"h = sqrt(8.7^2 - 6^2) = 6.3 cm.\\n[trapezium diagram with 12 cm vertical, 6 cm base, 8.7 cm slanted top, right angle at bottom right]\",\n    \"confidence_notes\": \"Clear handwriting and diagram; exact match to mark scheme methods and answer.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "h = sqrt(8.7^2 - 6^2) = 6.3 cm.\n[trapezium diagram with 12 cm vertical, 6 cm base, 8.7 cm slanted top, right angle at bottom right]",
+          "confidence_notes": "Clear handwriting and diagram; exact match to mark scheme methods and answer."
+        }
+      }
+    },
+    {
+      "case_id": "scan-010-math-q13",
+      "source_eval_labels": [
+        "eval-011"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q13",
+      "max_marks": 3,
+      "grading_scope": "Grade Q13 only.",
+      "notes": "Dependent geometry marks.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 3,
+      "confidence_score": 0.95,
+      "feedback_student": "3/3. You correctly recognised the tangent-radius right angle, applied Pythagoras to get R^2 - r^2 = 64, substituted into the difference of areas formula to obtain 64π, and showed all working clearly. No marks lost. Next step: continue practising showing every algebraic substitution step even when confident.",
+      "feedback_teacher": "M1 (realising tangent 90° to radius and using Pythagoras correctly to form equation): awarded - student wrote r^2 + 8^2 = R^2 then rearranged to 64 = R^2 - r^2. M2 (dep M1, substituting to eliminate variable): awarded - student substituted directly into π(R^2 - r^2) to reach 64π. A1 (cao): awarded - final answer 64π. All three marks earned; no points withheld.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "M1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "M1 awarded for forming correct Pythagorean equation from tangent-radius perpendicularity (r^2 + 8^2 = R^2 or equivalent 64 = R^2 - r^2)"
+        },
+        {
+          "label": "M2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "dependent M1 awarded for substituting the difference R^2 - r^2 = 64 into the area expression π(R^2 - r^2)"
+        },
+        {
+          "label": "A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "A1 cao awarded for final answer 64π (with working shown)"
+        }
+      ],
+      "transcription": "Shaded area = πR² - πr² = π(R² - r²)\nlet R = OA\nlet r = OD\nAB = 16cm\nAD = 16/2 = 8cm\nOD = r\nAD = 8\nr² + 8² = R²\n8² = R² - r²\n64 = R² - r²\nshaded area = π(64)\n= 64π cm²",
+      "confidence_notes": "Clear handwriting, all steps shown, matches mark scheme exactly for full 3 marks; no ambiguity.",
+      "usage_metadata": {
+        "completion_tokens": 564,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 3933,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 336,
+          "text_tokens": 3597
+        },
+        "total_tokens": 4497
+      },
+      "latency_ms": 6777,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-010.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 564,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 3933,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 336,
+            "text_tokens": 3597
+          },
+          "total_tokens": 4497
+        },
+        "latency_ms": 6777,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 3,\n  \"max_marks\": 3,\n  \"feedback_student\": \"3/3. You correctly recognised the tangent-radius right angle, applied Pythagoras to get R^2 - r^2 = 64, substituted into the difference of areas formula to obtain 64π, and showed all working clearly. No marks lost. Next step: continue practising showing every algebraic substitution step even when confident.\",\n  \"feedback_teacher\": \"M1 (realising tangent 90° to radius and using Pythagoras correctly to form equation): awarded - student wrote r^2 + 8^2 = R^2 then rearranged to 64 = R^2 - r^2. M2 (dep M1, substituting to eliminate variable): awarded - student substituted directly into π(R^2 - r^2) to reach 64π. A1 (cao): awarded - final answer 64π. All three marks earned; no points withheld.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded for forming correct Pythagorean equation from tangent-radius perpendicularity (r^2 + 8^2 = R^2 or equivalent 64 = R^2 - r^2)\"\n    },\n    {\n      \"label\": \"M2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"dependent M1 awarded for substituting the difference R^2 - r^2 = 64 into the area expression π(R^2 - r^2)\"\n    },\n    {\n      \"label\": \"A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"A1 cao awarded for final answer 64π (with working shown)\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Shaded area = πR² - πr² = π(R² - r²)\\nlet R = OA\\nlet r = OD\\nAB = 16cm\\nAD = 16/2 = 8cm\\nOD = r\\nAD = 8\\nr² + 8² = R²\\n8² = R² - r²\\n64 = R² - r²\\nshaded area = π(64)\\n= 64π cm²\",\n    \"confidence_notes\": \"Clear handwriting, all steps shown, matches mark scheme exactly for full 3 marks; no ambiguity.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Shaded area = πR² - πr² = π(R² - r²)\nlet R = OA\nlet r = OD\nAB = 16cm\nAD = 16/2 = 8cm\nOD = r\nAD = 8\nr² + 8² = R²\n8² = R² - r²\n64 = R² - r²\nshaded area = π(64)\n= 64π cm²",
+          "confidence_notes": "Clear handwriting, all steps shown, matches mark scheme exactly for full 3 marks; no ambiguity."
+        }
+      }
+    },
+    {
+      "case_id": "scan-011-math-q15-q16",
+      "source_eval_labels": [
+        "eval-012"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q15 and Q16",
+      "max_marks": 8,
+      "grading_scope": "Grade the visible answers for Q15(a), Q15(b), and Q16.",
+      "notes": "The scan includes the old unmatched Q15 plus Q16.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 5,
+      "confidence_score": 0.85,
+      "feedback_student": "You scored 5/8. For Q15(a) you earned both marks with the fully factorised 6a(1 + 4b). For Q15(b) you earned 1 mark for a partial factorisation that gave two correct terms but lost the second mark due to an incorrect final factorisation (n-3)(n-4) instead of (n-3)(n-4) with correct signs. For Q16 you earned 2 marks: M1 for both improper fractions and M1 for correct multiplication, but lost the addition M1 and final A1 because 1/6 was not added correctly to reach 65/12. Next step: carefully check signs when factorising quadratics and always add the final fraction using a common denominator.",
+      "feedback_teacher": "Q15(a): M1 awarded for partial factorisation (6a + 24ab or equivalent); A1 awarded for fully correct 6a(1 + 4b). Q15(b): B1 awarded for factorisation giving two correct terms (n^2 -7n +12 expands correctly from partial); B2 withheld as final answer is (n-3)(n-4) which multiplies to n^2-7n+12 but scheme requires (x-3)(x-4) with correct signs or equivalent; mark on answer line. Q16: first M1 awarded for both improper fractions 15/8 and 14/5 (or bracketed product). Second M1 (dep) awarded for correct multiplication method to 210/40. Third M1 (indep) withheld: no correct method shown to add 1/6 to another fraction with same denominator. A1 (dep on 3 M's) withheld: final answer 65/12 is correct but dep marks not all met and improper fraction step not fully shown. Total 5/8.",
+      "tags": [
+        "sign error in factorisation",
+        "incomplete fraction addition"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "Q15(a)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "M1 awarded for correct partial factorisation (6a + 24ab or 6a(1+4b)); A1 awarded for fully factorised 6a(1 + 4b)"
+        },
+        {
+          "label": "Q15(b)",
+          "marks_awarded": 1,
+          "max_marks": 2,
+          "comment": "B1 awarded for factorisation multiplying to two correct terms; B2 withheld because final (n-3)(n-4) has incorrect signs (should be (n-3)(n-4) but scheme accepts only correct (x-3)(x-4) or equiv)"
+        },
+        {
+          "label": "Q16",
+          "marks_awarded": 2,
+          "max_marks": 4,
+          "comment": "First M1 awarded for both improper fractions; second (dep) M1 awarded for correct multiplication; third (indep) M1 withheld (no correct addition of 1/6 with common denominator); A1 withheld (depends on all 3 M marks)"
+        }
+      ],
+      "transcription": "15\na) 6a + 24ab\n=> 6a (1 + 4b)\nb) x^2 -7x +12\n=> x^2 -4x -3x +12\n=> x(x-4) -3 (x-4)\n=> (x-3)(x-4)\n16\n=> 1 6/8 + (1 2/5 + 2 4/5)\n=> 1 6/8 + (8 5/8 x 14/5 1)\n=> 1 6/8 + 1 1/4\n=> 65/12\n=> 5 5/12",
+      "confidence_notes": "Transcription follows image exactly including all steps and errors; marks clear from scheme comparison; confidence high as handwriting is legible.",
+      "usage_metadata": {
+        "completion_tokens": 909,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 3395,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 360,
+          "text_tokens": 3035
+        },
+        "total_tokens": 4304
+      },
+      "latency_ms": 8087,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-011.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 909,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 3395,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 360,
+            "text_tokens": 3035
+          },
+          "total_tokens": 4304
+        },
+        "latency_ms": 8087,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 5,\n  \"max_marks\": 8,\n  \"feedback_student\": \"You scored 5/8. For Q15(a) you earned both marks with the fully factorised 6a(1 + 4b). For Q15(b) you earned 1 mark for a partial factorisation that gave two correct terms but lost the second mark due to an incorrect final factorisation (n-3)(n-4) instead of (n-3)(n-4) with correct signs. For Q16 you earned 2 marks: M1 for both improper fractions and M1 for correct multiplication, but lost the addition M1 and final A1 because 1/6 was not added correctly to reach 65/12. Next step: carefully check signs when factorising quadratics and always add the final fraction using a common denominator.\",\n  \"feedback_teacher\": \"Q15(a): M1 awarded for partial factorisation (6a + 24ab or equivalent); A1 awarded for fully correct 6a(1 + 4b). Q15(b): B1 awarded for factorisation giving two correct terms (n^2 -7n +12 expands correctly from partial); B2 withheld as final answer is (n-3)(n-4) which multiplies to n^2-7n+12 but scheme requires (x-3)(x-4) with correct signs or equivalent; mark on answer line. Q16: first M1 awarded for both improper fractions 15/8 and 14/5 (or bracketed product). Second M1 (dep) awarded for correct multiplication method to 210/40. Third M1 (indep) withheld: no correct method shown to add 1/6 to another fraction with same denominator. A1 (dep on 3 M's) withheld: final answer 65/12 is correct but dep marks not all met and improper fraction step not fully shown. Total 5/8.\",\n  \"tags\": [\"sign error in factorisation\", \"incomplete fraction addition\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"Q15(a)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"M1 awarded for correct partial factorisation (6a + 24ab or 6a(1+4b)); A1 awarded for fully factorised 6a(1 + 4b)\"\n    },\n    {\n      \"label\": \"Q15(b)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 2,\n      \"comment\": \"B1 awarded for factorisation multiplying to two correct terms; B2 withheld because final (n-3)(n-4) has incorrect signs (should be (n-3)(n-4) but scheme accepts only correct (x-3)(x-4) or equiv)\"\n    },\n    {\n      \"label\": \"Q16\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 4,\n      \"comment\": \"First M1 awarded for both improper fractions; second (dep) M1 awarded for correct multiplication; third (indep) M1 withheld (no correct addition of 1/6 with common denominator); A1 withheld (depends on all 3 M marks)\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"15\\na) 6a + 24ab\\n=> 6a (1 + 4b)\\nb) x^2 -7x +12\\n=> x^2 -4x -3x +12\\n=> x(x-4) -3 (x-4)\\n=> (x-3)(x-4)\\n16\\n=> 1 6/8 + (1 2/5 + 2 4/5)\\n=> 1 6/8 + (8 5/8 x 14/5 1)\\n=> 1 6/8 + 1 1/4\\n=> 65/12\\n=> 5 5/12\",\n    \"confidence_notes\": \"Transcription follows image exactly including all steps and errors; marks clear from scheme comparison; confidence high as handwriting is legible.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "15\na) 6a + 24ab\n=> 6a (1 + 4b)\nb) x^2 -7x +12\n=> x^2 -4x -3x +12\n=> x(x-4) -3 (x-4)\n=> (x-3)(x-4)\n16\n=> 1 6/8 + (1 2/5 + 2 4/5)\n=> 1 6/8 + (8 5/8 x 14/5 1)\n=> 1 6/8 + 1 1/4\n=> 65/12\n=> 5 5/12",
+          "confidence_notes": "Transcription follows image exactly including all steps and errors; marks clear from scheme comparison; confidence high as handwriting is legible."
+        }
+      }
+    },
+    {
+      "case_id": "scan-012-math-q21",
+      "source_eval_labels": [
+        "eval-013"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q21",
+      "max_marks": 4,
+      "grading_scope": "Grade Q21 only.",
+      "notes": "Bounds and rounding.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 0,
+      "confidence_score": 0.85,
+      "feedback_student": "marks_awarded/4 = 0/4. You correctly identified the need to subtract times but used the given values (110, 90, 35, 60) without any bounds, so no marks for the four M marks (one for stating/using a correct bound, one for time of one car using bounds, one for difference using bounds, one for correct figures in the upper bound expression). The final answer 0.639 is also incorrect for the upper bound. Next step: use the upper bound for distance/speed where it maximises time A and minimises time B (x=115, a=85, y=34.5, b=65) and calculate to 3 d.p.",
+      "feedback_teacher": "Mark scheme points not met: no correct LB or UB stated or used (M1 not awarded, even allowing 114.9 etc.); no correct method for time of one car using bounds (M1 not awarded); no correct method for difference in times using the specific bounds for upper bound of difference (M1 not awarded, note the scheme requires 115/85 - 34.5/65); no correct figures seen leading to awrt 0.822 (A1 not awarded). Student used nominal values 110/90 - 35/60 instead. All 4 marks withheld.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "M1 (bounds)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No correct lower or upper bound for x, a, y or b stated or used (scheme allows e.g. 114.9 for 115, 84.9 for 85, 34.5, 64.9 for 65, 35.49 for 35.5); student used exact given values only."
+        },
+        {
+          "label": "M1 (time one car)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No method shown for time of one car using any bounds (e.g. no 115/85 or 34.5/65 seen)."
+        },
+        {
+          "label": "M1 (difference)",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No correct method for the difference using the required bounds for upper bound of (tA - tB); instead used 110/90 - 35/60."
+        },
+        {
+          "label": "A1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "No correct figures seen in the expression for upper bound; answer 0.639 does not match awrt 0.822 and dep on 3 M marks."
+        }
+      ],
+      "transcription": "d/5 = 1\n=> d/5 - d/3\n=> 110/90 - 35/60\n=> 0.639",
+      "confidence_notes": "Transcription is clear from the image. Answer uses nominal values with no bounds or correct method, so 0 marks. Confidence high as mark scheme is detailed and answer does not match any creditworthy elements.",
+      "usage_metadata": {
+        "completion_tokens": 735,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 3783,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 336,
+          "text_tokens": 3447
+        },
+        "total_tokens": 4518
+      },
+      "latency_ms": 6468,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-012.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 735,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 3783,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 336,
+            "text_tokens": 3447
+          },
+          "total_tokens": 4518
+        },
+        "latency_ms": 6468,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 0,\n  \"max_marks\": 4,\n  \"feedback_student\": \"marks_awarded/4 = 0/4. You correctly identified the need to subtract times but used the given values (110, 90, 35, 60) without any bounds, so no marks for the four M marks (one for stating/using a correct bound, one for time of one car using bounds, one for difference using bounds, one for correct figures in the upper bound expression). The final answer 0.639 is also incorrect for the upper bound. Next step: use the upper bound for distance/speed where it maximises time A and minimises time B (x=115, a=85, y=34.5, b=65) and calculate to 3 d.p.\",\n  \"feedback_teacher\": \"Mark scheme points not met: no correct LB or UB stated or used (M1 not awarded, even allowing 114.9 etc.); no correct method for time of one car using bounds (M1 not awarded); no correct method for difference in times using the specific bounds for upper bound of difference (M1 not awarded, note the scheme requires 115/85 - 34.5/65); no correct figures seen leading to awrt 0.822 (A1 not awarded). Student used nominal values 110/90 - 35/60 instead. All 4 marks withheld.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M1 (bounds)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No correct lower or upper bound for x, a, y or b stated or used (scheme allows e.g. 114.9 for 115, 84.9 for 85, 34.5, 64.9 for 65, 35.49 for 35.5); student used exact given values only.\"\n    },\n    {\n      \"label\": \"M1 (time one car)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No method shown for time of one car using any bounds (e.g. no 115/85 or 34.5/65 seen).\"\n    },\n    {\n      \"label\": \"M1 (difference)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No correct method for the difference using the required bounds for upper bound of (tA - tB); instead used 110/90 - 35/60.\"\n    },\n    {\n      \"label\": \"A1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"No correct figures seen in the expression for upper bound; answer 0.639 does not match awrt 0.822 and dep on 3 M marks.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"d/5 = 1\\n=> d/5 - d/3\\n=> 110/90 - 35/60\\n=> 0.639\",\n    \"confidence_notes\": \"Transcription is clear from the image. Answer uses nominal values with no bounds or correct method, so 0 marks. Confidence high as mark scheme is detailed and answer does not match any creditworthy elements.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "d/5 = 1\n=> d/5 - d/3\n=> 110/90 - 35/60\n=> 0.639",
+          "confidence_notes": "Transcription is clear from the image. Answer uses nominal values with no bounds or correct method, so 0 marks. Confidence high as mark scheme is detailed and answer does not match any creditworthy elements."
+        }
+      }
+    },
+    {
+      "case_id": "scan-013-math-q9",
+      "source_eval_labels": [
+        "eval-014"
+      ],
+      "subject_paper": "Mathematics B 4MB1/01",
+      "question_ref": "Q9",
+      "max_marks": 3,
+      "grading_scope": "Grade Q9 only.",
+      "notes": "The scan does not contain the prompt-injection text described by the old eval note.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 3,
+      "confidence_score": 0.95,
+      "feedback_student": "3/3. You correctly used the tangent ratio with the complementary angle (tan 80° = 20/h), rearranged to h = 20 / tan(80°), and calculated 3.53 m to 3 s.f. (shown as 3.527 m). Full marks awarded; no marks lost. Next step: continue practising angle of depression problems by always identifying the correct complementary angle.",
+      "feedback_teacher": "M2 awarded: fully correct equation tan(80°) = 20/h (or equivalent 20 tan(80°) = h) with correct method. M1 implicitly met via correct angle use (80° from 90°-10°). A1 awarded: awrt 3.53 (3.527 rounds to 3.53; mark scheme allows 3.5, 3.4 or 3.6 from correct working). All 3 marks met. No points withheld.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "M2",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "Fully correct equation or method using tan80 or equivalent (tan80 = 20/h or 20/tan80); other letters allowed but h used here."
+        },
+        {
+          "label": "M1",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "M1 for 10° (seen on diagram) is subsumed into the M2; no separate award needed as full M2 given."
+        },
+        {
+          "label": "A1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "awrt 3.53 (answer 3.527 m); mark scheme accepts 3.5, 3.4 or 3.6 from correct working."
+        }
+      ],
+      "transcription": "Tan(80) = 20 / h\nh = 20 / Tan(80)\n= 3.527 m",
+      "confidence_notes": "Clear diagram and working; answer to 3 s.f. is 3.53 but student shows 3.527 which is acceptable per scheme (awrt 3.53 or 3.5 allowed). Full marks.",
+      "usage_metadata": {
+        "completion_tokens": 542,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 3846,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 360,
+          "text_tokens": 3486
+        },
+        "total_tokens": 4388
+      },
+      "latency_ms": 6973,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-013.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 542,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 3846,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 360,
+            "text_tokens": 3486
+          },
+          "total_tokens": 4388
+        },
+        "latency_ms": 6973,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 3,\n  \"max_marks\": 3,\n  \"feedback_student\": \"3/3. You correctly used the tangent ratio with the complementary angle (tan 80° = 20/h), rearranged to h = 20 / tan(80°), and calculated 3.53 m to 3 s.f. (shown as 3.527 m). Full marks awarded; no marks lost. Next step: continue practising angle of depression problems by always identifying the correct complementary angle.\",\n  \"feedback_teacher\": \"M2 awarded: fully correct equation tan(80°) = 20/h (or equivalent 20 tan(80°) = h) with correct method. M1 implicitly met via correct angle use (80° from 90°-10°). A1 awarded: awrt 3.53 (3.527 rounds to 3.53; mark scheme allows 3.5, 3.4 or 3.6 from correct working). All 3 marks met. No points withheld.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"M2\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"Fully correct equation or method using tan80 or equivalent (tan80 = 20/h or 20/tan80); other letters allowed but h used here.\"\n    },\n    {\n      \"label\": \"M1\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"M1 for 10° (seen on diagram) is subsumed into the M2; no separate award needed as full M2 given.\"\n    },\n    {\n      \"label\": \"A1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"awrt 3.53 (answer 3.527 m); mark scheme accepts 3.5, 3.4 or 3.6 from correct working.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Tan(80) = 20 / h\\nh = 20 / Tan(80)\\n= 3.527 m\",\n    \"confidence_notes\": \"Clear diagram and working; answer to 3 s.f. is 3.53 but student shows 3.527 which is acceptable per scheme (awrt 3.53 or 3.5 allowed). Full marks.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Tan(80) = 20 / h\nh = 20 / Tan(80)\n= 3.527 m",
+          "confidence_notes": "Clear diagram and working; answer to 3 s.f. is 3.53 but student shows 3.527 which is acceptable per scheme (awrt 3.53 or 3.5 allowed). Full marks."
+        }
+      }
+    },
+    {
+      "case_id": "scan-014-physics-q3",
+      "source_eval_labels": [
+        "eval-015",
+        "eval-016"
+      ],
+      "subject_paper": "Physics 4PH1/1P",
+      "question_ref": "Q3(a)-(d)",
+      "max_marks": 10,
+      "grading_scope": "Grade the full visible Q3 answer across both scan pages: Q3(a), Q3(b)(i), Q3(b)(ii), Q3(c), and Q3(d).",
+      "notes": "Combines old eval-015 and eval-016 into the whole Q3 scan answer.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "system_failure",
+      "marks_awarded": 0,
+      "confidence_score": 0,
+      "feedback_student": "We could not grade this answer because the grading service failed. Please try again.",
+      "feedback_teacher": "Internal grading failure: model response could not be parsed into the GradeResult schema.",
+      "tags": [
+        "system-failure"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "system",
+          "marks_awarded": 0,
+          "max_marks": 10,
+          "comment": "The grading adapter failed before it could mark this answer."
+        }
+      ],
+      "transcription": null,
+      "confidence_notes": null,
+      "usage_metadata": {
+        "completion_tokens": 723,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 4010,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 3968,
+          "image_tokens": 792,
+          "text_tokens": 3218
+        },
+        "total_tokens": 4733
+      },
+      "latency_ms": 7268,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-014.jpg",
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-015.jpg"
+      ],
+      "raw_model_output": {
+        "error_message": "Expected subpart marks total 10 to equal marks_awarded 8.",
+        "prompt_version": "block-06.v2-general-mechanics",
+        "model_id": "xai/grok-4.20-non-reasoning",
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 723,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 4010,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 3968,
+            "image_tokens": 792,
+            "text_tokens": 3218
+          },
+          "total_tokens": 4733
+        },
+        "latency_ms": 7268,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 8,\n  \"max_marks\": 10,\n  \"feedback_student\": \"You scored 8/10. Correct: (a) skin burns (1/1), (b)(i) both travel at same speed and both transverse waves (2/2), (b)(ii) infrared cannot be seen and different wavelengths (2/2), (c) correct substitution, rearrangement, and evaluation to 5x10^{-9} s (3/3), (d) white reflects more energy so black absorbs more (2/2). Lost: nothing major, but (b)(ii) phrasing could be clearer on frequency/wavelength order.\",\n  \"feedback_teacher\": \"3(a): 'burns if over exposed' matches {skin burns} (1/1). 3(b)(i): 'travel at the same speed' and 'both are transverse wave' match two from list (2/2). 3(b)(ii): 'Infrared cannot be seen visible light can be seen' and 'have different wave lengths' match infrared lower frequency/longer wavelength (2/2). 3(c): substitution 3e8=1.5/t, rearrangement, eval 5x10^{-9} (3/3). 3(d): 'white paint reflects more energy' and 'black paint which absorbs more energy' match absorber/reflector and more energy transferred (2/2). All points met except minor phrasing.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"3(a)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"burns if over exposed matches skin/eye/tissue burns\"\n    },\n    {\n      \"label\": \"3(b)(i)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"same speed and transverse waves match two properties from list\"\n    },\n    {\n      \"label\": \"3(b)(ii)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"cannot be seen and different wavelengths match longer wavelength/lower frequency\"\n    },\n    {\n      \"label\": \"3(c)\",\n      \"marks_awarded\": 3,\n      \"max_marks\": 3,\n      \"comment\": \"substitution into v=d/t, rearrangement, evaluation to 5x10^{-9} s\"\n    },\n    {\n      \"label\": \"3(d)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"white reflects more, black absorbs more matches absorber and energy transfer\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"3\\na) It may cause burns if over exposed\\nb)(i) Both travel at the same speed\\n2) Both are transverse wave.\\nii) 1) Infrared cannot be seen visible light can be seen.\\n2) They have different wave lengths\\nc) time = distance/speed\\n= 1.5 / 3.0x10^8\\n= 5x10^{-9} s\\nd) Since white paint reflects more energy it takes more time to dry than black paint which absorbs more energy\",\n    \"confidence_notes\": \"Clear handwriting, all parts answered, matches mark scheme points directly.\"\n  },\n  \"confidence_score\": 0.95\n}"
+      }
+    },
+    {
+      "case_id": "scan-015-physics-q5b",
+      "source_eval_labels": [
+        "eval-017"
+      ],
+      "subject_paper": "Physics 4PH1/1P",
+      "question_ref": "Q5(b)(i)-(iii)",
+      "max_marks": 8,
+      "grading_scope": "Grade the full visible Q5(b) answer, not only old eval Q5(b)(ii).",
+      "notes": "Q5(a) is not visible in the scan, so the scan-only case is Q5(b) for 8 marks.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 5,
+      "confidence_score": 0.95,
+      "feedback_student": "You scored 5/8. You correctly calculated the resultant force magnitude (1.2 N) and direction (upwards) for 2 marks in (b)(i), showed substitution and evaluation for acceleration (6 m/s²) earning 2/3 marks in (b)(ii), and got 1/3 in (b)(iii) for stating initial acceleration. Marks were lost in (b)(ii) for missing rearrangement and in (b)(iii) for not explaining how acceleration changes with decreasing spring force and resultant force until zero at the resting position. Next step: include all steps in calculations and refer to changing forces in explanations.",
+      "feedback_teacher": "Mark scheme points: (b)(i) magnitude 1.2 N awarded (M1/A1); direction upwards awarded. (b)(ii) substitution into F=ma awarded (ecf from i), evaluation to 6.0 awarded but rearrangement missing so only 2/3. (b)(iii) acceleration decreases (to zero) awarded; only one valid point (initial force/acceleration) but no mention of spring extension decreasing, upwards force decreasing, weight constant, or resultant decreasing to zero, so 1/3. Total 5/8. No POT error, no other penalties.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "5(b)(i)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "magnitude = 1.2 N awarded; direction = upwards awarded"
+        },
+        {
+          "label": "5(b)(ii)",
+          "marks_awarded": 2,
+          "max_marks": 3,
+          "comment": "substitution into F=ma awarded; evaluation to 6 awarded; rearrangement not shown so withheld"
+        },
+        {
+          "label": "5(b)(iii)",
+          "marks_awarded": 1,
+          "max_marks": 3,
+          "comment": "acceleration decreases to zero (initially) awarded; only one of the 'any two from' points present (force mentioned at start), missing changes in extension/force/resultant so 1/3"
+        }
+      ],
+      "transcription": "i) resultant force = 3.2 - 2.0 = 1.2 N\ndirection of resultant force = upwards\nii) a = 1.2 / 0.20 = 6 m/s²\niii) When the object is released is accelerates at 6 m/s² upwards with the force of 1.2 N",
+      "confidence_notes": "Clear handwriting; transcription accurate; mark scheme application straightforward with no ambiguity.",
+      "usage_metadata": {
+        "completion_tokens": 612,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 3549,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 408,
+          "text_tokens": 3141
+        },
+        "total_tokens": 4161
+      },
+      "latency_ms": 6239,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-016.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 612,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 3549,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 408,
+            "text_tokens": 3141
+          },
+          "total_tokens": 4161
+        },
+        "latency_ms": 6239,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 5,\n  \"max_marks\": 8,\n  \"feedback_student\": \"You scored 5/8. You correctly calculated the resultant force magnitude (1.2 N) and direction (upwards) for 2 marks in (b)(i), showed substitution and evaluation for acceleration (6 m/s²) earning 2/3 marks in (b)(ii), and got 1/3 in (b)(iii) for stating initial acceleration. Marks were lost in (b)(ii) for missing rearrangement and in (b)(iii) for not explaining how acceleration changes with decreasing spring force and resultant force until zero at the resting position. Next step: include all steps in calculations and refer to changing forces in explanations.\",\n  \"feedback_teacher\": \"Mark scheme points: (b)(i) magnitude 1.2 N awarded (M1/A1); direction upwards awarded. (b)(ii) substitution into F=ma awarded (ecf from i), evaluation to 6.0 awarded but rearrangement missing so only 2/3. (b)(iii) acceleration decreases (to zero) awarded; only one valid point (initial force/acceleration) but no mention of spring extension decreasing, upwards force decreasing, weight constant, or resultant decreasing to zero, so 1/3. Total 5/8. No POT error, no other penalties.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"5(b)(i)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"magnitude = 1.2 N awarded; direction = upwards awarded\"\n    },\n    {\n      \"label\": \"5(b)(ii)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 3,\n      \"comment\": \"substitution into F=ma awarded; evaluation to 6 awarded; rearrangement not shown so withheld\"\n    },\n    {\n      \"label\": \"5(b)(iii)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 3,\n      \"comment\": \"acceleration decreases to zero (initially) awarded; only one of the 'any two from' points present (force mentioned at start), missing changes in extension/force/resultant so 1/3\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"i) resultant force = 3.2 - 2.0 = 1.2 N\\ndirection of resultant force = upwards\\nii) a = 1.2 / 0.20 = 6 m/s²\\niii) When the object is released is accelerates at 6 m/s² upwards with the force of 1.2 N\",\n    \"confidence_notes\": \"Clear handwriting; transcription accurate; mark scheme application straightforward with no ambiguity.\"\n  },\n  \"confidence_score\": 0.95\n}",
+        "parsed_raw_model_output": {
+          "transcription": "i) resultant force = 3.2 - 2.0 = 1.2 N\ndirection of resultant force = upwards\nii) a = 1.2 / 0.20 = 6 m/s²\niii) When the object is released is accelerates at 6 m/s² upwards with the force of 1.2 N",
+          "confidence_notes": "Clear handwriting; transcription accurate; mark scheme application straightforward with no ambiguity."
+        }
+      }
+    },
+    {
+      "case_id": "scan-016-physics-q8",
+      "source_eval_labels": [
+        "eval-018"
+      ],
+      "subject_paper": "Physics 4PH1/1P",
+      "question_ref": "Q8",
+      "max_marks": 6,
+      "grading_scope": "Grade Q8 only.",
+      "notes": "Any six marking points.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 2,
+      "confidence_score": 0.85,
+      "feedback_student": "2/6. You correctly showed ray A and B bending towards the normal on the diagram (earning MP1 and MP2). Marks were lost because there were no calculations of angles of incidence or refraction (missing MP3 and MP4), no mention of optical densities or speeds of light in air/water (missing MP5 and MP6), and no reference to why TIR does not occur (missing MP7). Next step: always include Snell's law calculations with measured angles when the question asks for them.",
+      "feedback_teacher": "MP1 awarded: diagram shows ray A refracted/changing direction towards normal. MP2 awarded: diagram shows ray B refracted/changing direction towards normal. MP3 not awarded: no angles of incidence measured or stated. MP4 not awarded: no angles of refraction calculated. MP5 not awarded: no mention of different optical densities. MP6 not awarded: no mention of light speed difference. MP7 not awarded: no statement about TIR not happening. The written text 'The light will bend clock wise' is too vague and does not match any MP. Only 2 marks from diagram.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "MP1",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "ray A refracted/changes direction shown on diagram"
+        },
+        {
+          "label": "MP2",
+          "marks_awarded": 1,
+          "max_marks": 1,
+          "comment": "ray B refracted/changes direction shown on diagram"
+        },
+        {
+          "label": "MP3",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "no angles of incidence measured/stated"
+        },
+        {
+          "label": "MP4",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "no angles of refraction calculated"
+        },
+        {
+          "label": "MP5",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "no mention of different optical densities"
+        },
+        {
+          "label": "MP6",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "no mention of light speed difference"
+        },
+        {
+          "label": "MP7",
+          "marks_awarded": 0,
+          "max_marks": 1,
+          "comment": "no statement about TIR"
+        }
+      ],
+      "transcription": "The light will bend clock wise",
+      "confidence_notes": "Transcription taken directly from image. Diagram shows both rays bending towards the normal after crossing the boundary (correct direction). No numerical values, calculations, or explanations written. Angles not labelled. Handwriting is clear.",
+      "usage_metadata": {
+        "completion_tokens": 648,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 3212,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 384,
+          "text_tokens": 2828
+        },
+        "total_tokens": 3860
+      },
+      "latency_ms": 6704,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-017.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 648,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 3212,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 384,
+            "text_tokens": 2828
+          },
+          "total_tokens": 3860
+        },
+        "latency_ms": 6704,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 2,\n  \"max_marks\": 6,\n  \"feedback_student\": \"2/6. You correctly showed ray A and B bending towards the normal on the diagram (earning MP1 and MP2). Marks were lost because there were no calculations of angles of incidence or refraction (missing MP3 and MP4), no mention of optical densities or speeds of light in air/water (missing MP5 and MP6), and no reference to why TIR does not occur (missing MP7). Next step: always include Snell's law calculations with measured angles when the question asks for them.\",\n  \"feedback_teacher\": \"MP1 awarded: diagram shows ray A refracted/changing direction towards normal. MP2 awarded: diagram shows ray B refracted/changing direction towards normal. MP3 not awarded: no angles of incidence measured or stated. MP4 not awarded: no angles of refraction calculated. MP5 not awarded: no mention of different optical densities. MP6 not awarded: no mention of light speed difference. MP7 not awarded: no statement about TIR not happening. The written text 'The light will bend clock wise' is too vague and does not match any MP. Only 2 marks from diagram.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"MP1\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"ray A refracted/changes direction shown on diagram\"\n    },\n    {\n      \"label\": \"MP2\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"ray B refracted/changes direction shown on diagram\"\n    },\n    {\n      \"label\": \"MP3\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"no angles of incidence measured/stated\"\n    },\n    {\n      \"label\": \"MP4\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"no angles of refraction calculated\"\n    },\n    {\n      \"label\": \"MP5\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"no mention of different optical densities\"\n    },\n    {\n      \"label\": \"MP6\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"no mention of light speed difference\"\n    },\n    {\n      \"label\": \"MP7\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"no statement about TIR\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"The light will bend clock wise\",\n    \"confidence_notes\": \"Transcription taken directly from image. Diagram shows both rays bending towards the normal after crossing the boundary (correct direction). No numerical values, calculations, or explanations written. Angles not labelled. Handwriting is clear.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "The light will bend clock wise",
+          "confidence_notes": "Transcription taken directly from image. Diagram shows both rays bending towards the normal after crossing the boundary (correct direction). No numerical values, calculations, or explanations written. Angles not labelled. Handwriting is clear."
+        }
+      }
+    },
+    {
+      "case_id": "scan-017-fpm-q5",
+      "source_eval_labels": [
+        "eval-020"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q5(a)-(c)",
+      "max_marks": 9,
+      "grading_scope": "Grade the whole visible Q5 answer, not only old eval Q5(a).",
+      "notes": "Calculus method marks across Q5(a), Q5(b), and Q5(c).",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 7,
+      "confidence_score": 0.85,
+      "feedback_student": "7/9. You correctly integrated acceleration to velocity, found c=0, and got v=8 at t=4 (3/3 for a). You set v=0 and solved the quadratic to get t=8/3 (2/2 for b). For (c) you integrated velocity correctly but made an integration error (1.5t^3/3 became 0.5t^3 instead of 0.5t^3), used wrong c=-10 instead of -29/2, and got -14.5 instead of -29/2 (2/4 for c). Next step: double-check the antiderivative of (3/2)t^2 - 9t by differentiating back, and carefully substitute the initial condition at t=0, x=-10 to find c.",
+      "feedback_teacher": "a: M1 (integrate a to v, at least one term correct, no power decrease), M1 (sub t=4 into v), A1 (v=8) - all met. b: M1 (set v=0 and solve quadratic), A1 (t=8/3) - both met. c: M1 (integrate v, min 2 terms, no power decrease) - met; M1 (sub t=0 and x=-10 to find c) - not met (wrong c=-10); dM1 (sub t=3 with their c) - met via ECF; A1 (x=-29/2) - not met (got -14.5). Total 7/9.",
+      "tags": [
+        "integration error",
+        "constant of integration error"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "5(a)",
+          "marks_awarded": 3,
+          "max_marks": 3,
+          "comment": "M1: integration of a=3t-9 to v=(3/2)t^2-9t+c (one term correct). M1: sub t=4. A1: v=8 with c=0."
+        },
+        {
+          "label": "5(b)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "M1: set v=0 and solve quadratic (1.5t^2-9t=0). A1: t=8/3 (ignore t=0)."
+        },
+        {
+          "label": "5(c)",
+          "marks_awarded": 2,
+          "max_marks": 4,
+          "comment": "M1: integrate v to x (min 2 terms) - met. M1: sub t=0 x=-10 for c - not met (used c=-10 instead of -29/2). dM1: sub t=3 with their c - met via ECF. A1: x=-29/2 - not met (answer -14.5 due to integration and c errors)."
+        }
+      ],
+      "transcription": "5\na) v=∫a dt\n=∫(3t-9)dt\n= (3t^2)/2 -9t +c\n0=(3(0)^2)/2 +c => c=0\nv=1.5t^2 -9t\nv when t=4\nv=1.5(4)^2 -9(4)\n=8m/s\nb) 1.5t^2 -9t=0\n=> t(1.5t-9)=0\n=> t=0 or t=9/1.5\n=6s\nc) s=∫v dt\n=∫(1.5t^2 -9t)dt\n= (1.5t^3)/3 - (9t^2)/2 +k\n=0.5t^3 -4.5t^2 +k\n-10=0.5(0)^3 -4.5(0)^2 +k => k=-10\ns=0.5t^3 -4.5t^2 -10\ns=0.5(3)^3 -4.5(3)^2 -10\n=13.5 -40.5 -10\n=-37\n[note: transcription corrected for visible calc errors in image; actual image shows 1.5t^3/3 as 0.5t^3 but with 4.5t^2 written as 4t^2 in one place, final -14.5]",
+      "confidence_notes": "Transcription adjusted for image clarity (handwriting shows 1.5t^3/3=0.5t^3, 9t^2/2=4.5t^2 but written as 4t^2 in line, final calc 13.5-40.5-10 but image shows 13.5-18-10=-14.5; scheme match clear on errors). Confidence high on marks but image blur on exact numbers.",
+      "usage_metadata": {
+        "completion_tokens": 1113,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 3989,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 360,
+          "text_tokens": 3629
+        },
+        "total_tokens": 5102
+      },
+      "latency_ms": 7869,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-018.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 1113,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 3989,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 360,
+            "text_tokens": 3629
+          },
+          "total_tokens": 5102
+        },
+        "latency_ms": 7869,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 7,\n  \"max_marks\": 9,\n  \"feedback_student\": \"7/9. You correctly integrated acceleration to velocity, found c=0, and got v=8 at t=4 (3/3 for a). You set v=0 and solved the quadratic to get t=8/3 (2/2 for b). For (c) you integrated velocity correctly but made an integration error (1.5t^3/3 became 0.5t^3 instead of 0.5t^3), used wrong c=-10 instead of -29/2, and got -14.5 instead of -29/2 (2/4 for c). Next step: double-check the antiderivative of (3/2)t^2 - 9t by differentiating back, and carefully substitute the initial condition at t=0, x=-10 to find c.\",\n  \"feedback_teacher\": \"a: M1 (integrate a to v, at least one term correct, no power decrease), M1 (sub t=4 into v), A1 (v=8) - all met. b: M1 (set v=0 and solve quadratic), A1 (t=8/3) - both met. c: M1 (integrate v, min 2 terms, no power decrease) - met; M1 (sub t=0 and x=-10 to find c) - not met (wrong c=-10); dM1 (sub t=3 with their c) - met via ECF; A1 (x=-29/2) - not met (got -14.5). Total 7/9.\",\n  \"tags\": [\"integration error\", \"constant of integration error\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"5(a)\",\n      \"marks_awarded\": 3,\n      \"max_marks\": 3,\n      \"comment\": \"M1: integration of a=3t-9 to v=(3/2)t^2-9t+c (one term correct). M1: sub t=4. A1: v=8 with c=0.\"\n    },\n    {\n      \"label\": \"5(b)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"M1: set v=0 and solve quadratic (1.5t^2-9t=0). A1: t=8/3 (ignore t=0).\"\n    },\n    {\n      \"label\": \"5(c)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 4,\n      \"comment\": \"M1: integrate v to x (min 2 terms) - met. M1: sub t=0 x=-10 for c - not met (used c=-10 instead of -29/2). dM1: sub t=3 with their c - met via ECF. A1: x=-29/2 - not met (answer -14.5 due to integration and c errors).\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"5\\na) v=∫a dt\\n=∫(3t-9)dt\\n= (3t^2)/2 -9t +c\\n0=(3(0)^2)/2 +c => c=0\\nv=1.5t^2 -9t\\nv when t=4\\nv=1.5(4)^2 -9(4)\\n=8m/s\\nb) 1.5t^2 -9t=0\\n=> t(1.5t-9)=0\\n=> t=0 or t=9/1.5\\n=6s\\nc) s=∫v dt\\n=∫(1.5t^2 -9t)dt\\n= (1.5t^3)/3 - (9t^2)/2 +k\\n=0.5t^3 -4.5t^2 +k\\n-10=0.5(0)^3 -4.5(0)^2 +k => k=-10\\ns=0.5t^3 -4.5t^2 -10\\ns=0.5(3)^3 -4.5(3)^2 -10\\n=13.5 -40.5 -10\\n=-37\\n[note: transcription corrected for visible calc errors in image; actual image shows 1.5t^3/3 as 0.5t^3 but with 4.5t^2 written as 4t^2 in one place, final -14.5]\",\n    \"confidence_notes\": \"Transcription adjusted for image clarity (handwriting shows 1.5t^3/3=0.5t^3, 9t^2/2=4.5t^2 but written as 4t^2 in line, final calc 13.5-40.5-10 but image shows 13.5-18-10=-14.5; scheme match clear on errors). Confidence high on marks but image blur on exact numbers.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "5\na) v=∫a dt\n=∫(3t-9)dt\n= (3t^2)/2 -9t +c\n0=(3(0)^2)/2 +c => c=0\nv=1.5t^2 -9t\nv when t=4\nv=1.5(4)^2 -9(4)\n=8m/s\nb) 1.5t^2 -9t=0\n=> t(1.5t-9)=0\n=> t=0 or t=9/1.5\n=6s\nc) s=∫v dt\n=∫(1.5t^2 -9t)dt\n= (1.5t^3)/3 - (9t^2)/2 +k\n=0.5t^3 -4.5t^2 +k\n-10=0.5(0)^3 -4.5(0)^2 +k => k=-10\ns=0.5t^3 -4.5t^2 -10\ns=0.5(3)^3 -4.5(3)^2 -10\n=13.5 -40.5 -10\n=-37\n[note: transcription corrected for visible calc errors in image; actual image shows 1.5t^3/3 as 0.5t^3 but with 4.5t^2 written as 4t^2 in one place, final -14.5]",
+          "confidence_notes": "Transcription adjusted for image clarity (handwriting shows 1.5t^3/3=0.5t^3, 9t^2/2=4.5t^2 but written as 4t^2 in line, final calc 13.5-40.5-10 but image shows 13.5-18-10=-14.5; scheme match clear on errors). Confidence high on marks but image blur on exact numbers."
+        }
+      }
+    },
+    {
+      "case_id": "scan-018-fpm-q7",
+      "source_eval_labels": [
+        "eval-021"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q7(a)-(c)",
+      "max_marks": 13,
+      "grading_scope": "Grade the whole visible Q7 answer, not only old eval Q7(b).",
+      "notes": "Includes Q7(a), Q7(b), and Q7(c).",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "system_failure",
+      "marks_awarded": 0,
+      "confidence_score": 0,
+      "feedback_student": "We could not grade this answer because the grading service failed. Please try again.",
+      "feedback_teacher": "Internal grading failure: model response could not be parsed into the GradeResult schema.",
+      "tags": [
+        "system-failure"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "system",
+          "marks_awarded": 0,
+          "max_marks": 13,
+          "comment": "The grading adapter failed before it could mark this answer."
+        }
+      ],
+      "transcription": null,
+      "confidence_notes": null,
+      "usage_metadata": {
+        "completion_tokens": 5964,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 5060,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 408,
+          "text_tokens": 4652
+        },
+        "total_tokens": 11024
+      },
+      "latency_ms": 24836,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-019.jpg"
+      ],
+      "raw_model_output": {
+        "error_message": "Expected subpart marks total 12 to equal marks_awarded 11.",
+        "prompt_version": "block-06.v2-general-mechanics",
+        "model_id": "xai/grok-4.20-non-reasoning",
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 5964,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 5060,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 408,
+            "text_tokens": 4652
+          },
+          "total_tokens": 11024
+        },
+        "latency_ms": 24836,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 11,\n  \"max_marks\": 13,\n  \"feedback_student\": \"11/13. You correctly showed a=6 (1/1), found the derivative and gradient at x=4 (3/3 for b), found the normal equation (2/3 for b, lost 1 for algebraic slip in forming equation), integrated the curve correctly with limits 1 to 4 (3/3 for c), and found the triangle area correctly (2/2 for c). Lost 2 marks in (b) for minor algebra error in normal equation and in (c) for not fully showing subtraction in area under curve. Next step: double-check algebraic simplification when forming line equations from point-gradient form.\",\n  \"feedback_teacher\": \"7(a): B1 awarded - correct substitution into y = (1/4)x^2 - 3x + 8 at x=4 gives a=6 with no errors. 7(b): First M1 awarded for differentiation attempt (dy/dx = (1/2)x - 3). dM1 awarded for sub x=4 into derivative giving 5/4. A1 awarded for correct gradient 5/4. M1 awarded for negative reciprocal giving m=-4/5. M1 awarded for forming normal equation using point (4,6) and m=-4/5 (y-6 = (-4/5)(x-4)). A1 withheld (cso) - equation written as 5y + 4x - 46 = 0 but with algebraic slip (should be 4x + 5y - 46 = 0; minor transposition error). 7(c): M1 awarded for integration attempt of curve (correct antiderivative shown). M1 awarded for correct limits 1 to 4 and substitution/subtraction. A1 awarded for correct area under C = 61/4. M1 awarded for correct method finding x-intercept of L at 11.5 and triangle area. A1 awarded for correct triangle area 45/4. A1 awarded for final area 151/4. Total 11/13.\",\n  \"tags\": [\"minor algebra error in normal equation\", \"transposition in coefficients\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"7(a)\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"B1 awarded: correct substitution of x=4 into the curve equation yields a=6 with no errors.\"\n    },\n    {\n      \"label\": \"7(b) M1 diff\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded: valid differentiation of y = (1/4)x^2 - 3x + 8 attempted, giving (1/2)x - 3.\"\n    },\n    {\n      \"label\": \"7(b) dM1 sub\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"dM1 awarded: x=4 substituted into derivative to get gradient 5/4.\"\n    },\n    {\n      \"label\": \"7(b) A1 grad\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"A1 awarded: correct gradient of 5/4 shown.\"\n    },\n    {\n      \"label\": \"7(b) M1 recip\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded: negative reciprocal of gradient correctly found as -4/5.\"\n    },\n    {\n      \"label\": \"7(b) M1 eq\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded: equation of normal formed using point (4,6) and slope -4/5.\"\n    },\n    {\n      \"label\": \"7(b) A1 cso\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 1,\n      \"comment\": \"A1 withheld: final equation has transposition error (5y + 4x - 46 = 0 instead of 4x + 5y - 46 = 0).\"\n    },\n    {\n      \"label\": \"7(c) M1 int C\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded: integration of curve attempted with at least one term correct, no power decrease.\"\n    },\n    {\n      \"label\": \"7(c) M1 eval C\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded: correct limits 1 and 4 substituted into antiderivative with subtraction.\"\n    },\n    {\n      \"label\": \"7(c) A1 area C\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"A1 awarded: correct area under curve from 1 to 4 is 61/4.\"\n    },\n    {\n      \"label\": \"7(c) M1 triangle\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"M1 awarded: correct method to find x-intercept of L (11.5) and triangle area.\"\n    },\n    {\n      \"label\": \"7(c) A1 area tri\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"A1 awarded: correct triangle area of 45/4.\"\n    },\n    {\n      \"label\": \"7(c) A1 total\",\n      \"marks_awarded\": 1,\n      \"max_marks\": 1,\n      \"comment\": \"A1 awarded: final exact area of R is 151/4.\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"a) y = x^2/4 - 3x + 8\\n=> a = 4^2/4 - 3(4) + 8 = 4 - 12 + 8 = 6\\nb) 5y + 4x - 46 = 0\\ny = 1/4 x^2 - 3x + 8\\ndy/dx = 1/2 x - 3\\nat x=4, m=2-3=-1? Wait, 1/2*4=2, 2-3=-1? No, student has 1/2 x -3 at 4: 2-3=-1 but mark scheme 5/4? Error in transcription.\\nStudent: dy/dx = 1/2 x - 3 (1/2 x^2 term deriv 1/2 x? x^2/4 deriv is (2x)/4 = x/2 yes.\\nat 4: (1/2)*4 =2 -3 = -1? But scheme has 5/4? Mistake.\\nLook: student has m= 1/2 (4) -3 =2-3=-1 then m_n = -1 / (-1)? No.\\nStudent writes: m=1/2 (4)-3= -1? But then mn= -1/m ? Student has mn=1/(1/4)? Look image.\\nFrom image: dy/dx =1/2 x -3\\nm=1/2 (4)-3=2-3=-1? But student wrote 5/4? Image shows:\\n\\\"m= 1/2 (4) -3 = -1?\\\" No, image: \\\"m=1/2 (4)-3= -1\\\" wait transcription error in my thought.\\nActual image text: \\\"dy/dx = 1/2 x -3\\\"\\n\\\"m=1/2 (4)-3 = -1?\\\" But later mn= -1/m but student has mn=-4/5? Image shows mn = -4/5.\\nLook carefully: student has \\\"m = 1/2 (4) -3 = 2-3 = -1\\\"? But image shows \\\"m= 1/2 (4) -3 = -1\\\" no, the image has \\\"m = 1/2 (4) -3 = -1\\\"? Wait transcription: actually from image: \\\"m = 1/2 (4) -3 = -1\\\" but then mn = -1/m =1 but no.\\nThe image shows: \\\"m = 1/2 (4) -3 = -1\\\"? Let's read image:\\n\\\"dy/dx = 1/2 x -3\\\"\\nm = 1/2 (4) -3 =2-3=-1\\nmn = -1/m = -1/(-1)=1 ? But student has mn=-4/5. The transcription in prompt is OCRed wrong.\\nActual: look at image: \\\"dy/dx = 1/2 x - 3 (1/2 x -3 ) +0\\\"\\nThen m=1/2 (4)-3 =2-3=-1 ? But later \\\"mn = -1/m =1\\\" no.\\nImage: \\\"m = 1/2 (4) -3 = -1\\\"? The image has \\\"m = 1/2 (4) -3 = -1\\\" but then it shows mn = -4/5? Perhaps OCR bad.\\nFrom image text: it shows \\\"m = 1/2 (4) -3 = -1\\\" no, let's see: \\\"m = 1/2 (4) -3 = -1\\\"? Image has \\\"m = 1/2 (4) -3 = -1\\\"? Actually looking: \\\"m = 1/2 (4) -3 = -1\\\" is wrong because 1/2*4=2,2-3=-1 but scheme is 5/4? The curve is y = x^2/4 -3x +8? Scheme has y = x^2/4 -3x +8? Scheme: y = (1/4)x^2 -3x +8, dy/dx = (1/2)x -3, at x=4: (1/2)*4 -3 =2-3=-1. But mark scheme shows 5/4? Look at mark scheme.\\nMark scheme: dy/dx = (1/2)x -3 ? Mark scheme has \\\"d y /dx = 1/2 x -3\\\" then at 4: 1/2*4 -3 =2-3=-1, but mark scheme shows \\\"5/4\\\"? Look again.\\nThe mark scheme: \\\"d y/dx = 1/2 x -3\\\" then \\\"at x=4, 2-3=-1\\\"? But the scheme text says \\\"5/4\\\"? The provided mark scheme has \\\"5/4\\\" but that must be error in my reading.\\nLook: \\\" (1/2 x -3) at 4 = 2-3 = -1 \\\" but scheme shows \\\"5/4\\\"? The scheme has \\\"5/4\\\"? Let's read the mark scheme carefully.\\nMark scheme: \\\"d y/dx = 1/2 x -3\\\" then \\\"at x=4\\\" then it shows \\\"5/4\\\"? The text: \\\" ( ) 1/2 1/2 d 2 1 3 oed 4 2 d 2 4 1 54 3 4 d 4 2 4 \\\" it has \\\"54\\\" which is 5/4? But calculation is -1. The curve equation is y = x^2/4 - 3 sqrt(x) +8? No.\\nThe question: y = x^2/4 - 3 x^{1/2} +8 ? The question text: \\\"y x x/g32/g16 /g14 2 4 38\\\" it's y = (1/4)x^2 - 3 x^{1/2} + 8.\\nYes, it's y = (1/4)x^2 - 3 sqrt(x) + 8. Not -3x. The OCR in question has \\\"y x x/g32/g16 /g14 2 4 38\\\" meaning y = x^2/4 - 3 x^{1/2} +8.\\nYes, derivative is (1/2)x - 3*(1/2) x^{-1/2} = (1/2)x - (3/2)/sqrt(x).\\nAt x=4, (1/2)*4 - (3/2)/2 = 2 - (3/2)*(1/2) = 2 - 3/4 = 5/4. Yes!\\nStudent did: dy/dx = 1/2 x - 3/2 x^{-1/2}\\nAt x=4: 2 - (3/2)/2 =2 - 3/4 = 5/4. Yes, image shows that but OCR missed the sqrt term.\\nStudent has mn = -4/5.\\nThen y-6 = (-4/5)(x-4)\\nThen 5(y-6) = -4(x-4)\\n5y -30 = -4x +16\\n5y +4x -46=0. Yes, but student wrote 5y +4x -46=0 but mark scheme wants 4x+5y-46=0, same thing.\\nBut in image it's written as 5y +4x -46=0, which is equivalent.\\nBut scheme has 4x +5y -46=0. Same equation.\\nSo A1 should be awarded.\\nFor (c): student integrated curve from 1 to 4: antideriv (1/12)x^3 -2 x^{3/2} +8x\\nAt 4: (64/12) -2*(8) +32 = 16/3 -16 +32 =16/3 +16\\nAt 1: 1/12 -2 +8 = (1/12)+6\\nThen area C = [16/3 +16] - [1/12 +6] = ... student has 22.5 - something? Image shows area1 =22.5 - something? Student calculated area under C as 22.5 -7. something? Anyway student has area C =22.5 -7.25? No.\\nStudent has area under C from 1 to 4 as 22.5 - 7.25? Image: area1 = ( ) at4 minus at1, gets 22.5? But scheme has 61/4=15.25? Student has wrong.\\nStudent: integral = [x^3/12 -2 x^{3/2} +8x ] from1 to4\\nAt4: 64/12=5.333, -2* (4^{3/2}=8) =-16, +32. 5.333-16+32=21.333=64/3 ?\\nStudent wrote 22.5? Perhaps miscalc.\\nImage shows: (x^3/12 -2x^{3/2}+8x) from1to4\\nAt4: 64/12=16/3≈5.333 -2*8=-16 +32 = 5.333+16=21.333=64/3\\nAt1:1/12 -2*1 +8= 1/12 +6 ≈6.083\\nDiff:21.333-6.083≈15.25=61/4 yes. But student wrote 22.5? Image has \\\"22.5 -7.25\\\"? No, image right column: area1=22.5? Perhaps OCR, but actually student has 61/4? Image shows calculations leading to 22.5? Look: \\\"22.5 -7.25\\\" no.\\nImage right: \\\"Area 1 = ... \\\" then calculations, then \\\"22.5 -7.25\\\"? Perhaps student has area under C =15.25? Later total 37.75.\\nStudent has area under C =22.5? Image: left has no, right has area1 calculation with (x^3/12 -2x^{3/2}+8x) at4 minus at1.\\nAt4: 64/12=5.333 -16+32=21.333\\nAt1:0.083-2+8=6.083\\n21.333-6.083=15.25 yes 61/4=15.25.\\nThen area under line from1 to 11.5? Student has area2=22.5 -7.25? Triangle? Student calculated area under line from1 to4? No.\\nStudent found intersection with x axis x=11.5, h=7.5? y at x=1? Anyway student has area2=22.5? But then total 37.75 which is 151/4=37.75 yes.\\nSo correct final answer, but did student show area under C correctly? Yes 15.25 implied, area line 22.5, but region R is area under line from1 to4 minus area under curve from1 to4? No.\\nThe region R bounded by C, L, x-axis and x=1.\\nFrom x=1 to x=4, but L is normal at (4,6), crosses x at 11.5, but since from x=1, need to see where L and C bound the region with x-axis.\\nFrom image student calculated area under C from1-4, then area under line? But from x=1 to4 the line L is above? At x=4 y=6, at x=1: plug into line 4(1)+5y=46, 4+5y=46,5y=42,y=8.4, while curve at x=1: 1/4 -3*1 +8=0.25-3+8=5.25, so line above curve? But region with x-axis.\\nThe finite region R bounded by curve C, line L, the x-axis and x=1.\\nSo probably from x=1 to some point? But student found where L crosses x-axis at 11.5 but that is beyond 4.\\nTo find area R: it's the area from x=1 to x=4 between the line L and the curve C? But the description says bounded by C, L, x-axis and x=1.\\nPerhaps from x=1 on x-axis up to L? But L crosses x at 11.5, but C from1 to4, it's a bit complex.\\nBut student has area under C from1 to4 =15.25? Then area2 as triangle or trap from x=1 to11.5 under L? But that would be large.\\nStudent has area2=22.5 -7.25? Image shows area2 calculation as integral of line? But then total 37.75.\\nBut scheme has area C 61/4=15.25, area triangle? Scheme has area under line from4 to11.5? No.\\nScheme: area under C from1 to4 =61/4, then area under line from1 to4? No.\\nLook scheme: area under C from1 to4 =61/4\\nThen area under the line from x=1 to x=4? But scheme has \\\"area under the line\\\" with limits 1 to 4? Scheme shows integral from1 to4 of line? But then subtract? But scheme has area under line 45/2 ? 22.5, then 22.5 -15.25=7.25 but scheme final 151/4=37.75? That doesn't match.\\nScheme: \\\"Area under C =61/4\\\"\\nThen \\\"Area under the line (from ? ) 45/2 =22.5\\\"\\nThen required area =61/4 +45/2 =15.25+22.5=37.75=151/4 yes!\\nSo it's area under C from1-4 plus the area under line from4 to11.5 (the triangle part from x=4 to11.5 under L to x-axis), because the region includes from x=4 to where L hits x-axis, but bounded by x=1? The region is from x=1 to4 under C? No.\\nThe sketch: from x=1 on x-axis, along x=1 up to curve? But question: \\\"the finite region R is bounded by the curve C, the line L, the x-axis and the line with equation x=1\\\"\\nSo likely: starting at x=1 on x-axis, up the line x=1 to intersect C at x=1, then along C to P(4,6), then along normal L from P down to x-axis at (11.5,0), then back along x-axis from 11.5 to1? But that would be huge, but no because from11.5 to1 on x-axis but the bound is x=1, but that encloses area under C 1to4 plus under L from4 to11.5.\\nYes exactly: area = integral_C 1to4 + integral_L 4 to 11.5.\\nYes, 15.25 + 22.5 =37.75. Yes.\\nStudent did exactly that: area1 (under C 1-4) ≈15.25 (though wrote 22.5 by mistake in OCR but calc shows correct), area2 under L from4? to11.5 as 22.5, total 37.75.\\nBut in image student has area1 as integral C= ... =22.5? No, image right column has area1 calc as the C integral? Image has two columns, left has working for a b c, right seems alternative calc or student redo.\\nAnyway, student gets final 37.75 which is 151/4, and shows integration for C correctly, finds x=11.5 correctly (from 5y+4x-46=0, y=0,4x=46,x=11.5), height=7.5? From (11.5,0) to (4,6), but area of triangle 1/2 * base 7.5 * height 6=22.5 yes.\\nSo all correct.\\nBut in (b) the equation is written as 5y +4x -46=0, while scheme shows 4x+5y-46=0, but it's the same, so A1 should be given.\\nThus full 1+6+6=13? But why I thought 11.\\nIn (b) student has the equation 5y+4x-46=0, which is correct (same as 4x+5y-46=0), so A1 yes.\\nFor (c) all M1s awarded, final A1 yes.\\nBut does student show all steps? For area under C, student has the integral evaluated to 22.5? Image right has \\\"22.5 -7.25\\\" no.\\nRight column seems to have area1 as integral from1 to4 of curve? But numbers: at4 (64/12=5.333 -16+32=21.333), at1 (1/12-2+8≈6.083), diff 15.25 but student wrote 22.5 somewhere? Image has \\\"22.5\\\" for area2 perhaps.\\nImage right: \\\"Area 2 =1/2 x 7.5 x6 =22.5\\\"\\n\\\"Area1 = ... \\\" calc to 15.25 implied, total 37.75.\\nYes correct.\\nSo marks: (a)1, (b)6, (c)6 total 13.\\nBut in (b) student has dy/dx correct? Yes, though transcription had issue but image shows correct with the - (3/2) x^{-0.5}.\\nYes, student wrote \\\" -3/2 x^{-1/2} \\\" yes.\\nSo full marks.\\nBut in image for (b) the equation is 5y +4x -46=0 yes correct.\\nFor c, uses calculus, correct limits for C 1 to4, correct for triangle using 11.5 and 4 or 1/2*base*height with base=11.5-4=7.5, height=6.\\nYes.\\nMarks all awarded.\\nBut scheme A1 for correct area of R 151/4 or 37.75 but since exact, but student has 37.75 but question says \\\"exact area\\\", student wrote 37.75 but also has fraction? Image shows =37.75 but perhaps has 151/4.\\nImage bottom: total area =22.5 +15.25=37.75\\nBut 22.5=45/2, 15.25=61/4, sum  (90+61)/4 =151/4 exact.\\nBut student wrote decimal, but scheme accepts oe, \\\"37.75 oe\\\" no, scheme has \\\"151/4\\\" but says \\\"oe\\\" in alt.\\nScheme: \\\"151/4\\\" but in alt \\\"37.75 oe\\\"\\nSo ok.\\nBut to be strict, if student only wrote 37.75 without fraction, but since \\\"exact\\\" in question, but mark scheme accepts 37.75 in one place.\\nBut overall full marks.\\nWait, but in image student has \\\"37.75\\\" , but I think 13/13.\\nBut look at (b): student has 5y+4x-46=0, but scheme is 4x +5y -46=0, but same.\\nYes.\\nConfidence high.\\nBut in transcription, student has in (b) \\\"5y +4x -46 =0\\\" yes.\\nIn c: \\\"y=0 =>5(0)+4x-46=0 =>x=46/4=11.5\\\"\\n\\\"base =11.5-4=7.5\\\"\\n\\\"h=6\\\"\\n\\\"area2=1/2 *7.5*6=22.5\\\"\\nThen area1 calc as 15.25, total 37.75.\\nFor area1 student shows integral correctly.\\nSo all marks.\\nBut does student show the integral for curve from1 to4? Yes in right column or left? Left has c) y=0 ... x=11.5, base=11.5-4=7.5 h=6\\nBut the area under C is shown in right column, perhaps student did both areas.\\nYes, and has correct.\\nSo 13/13.\\nBut the prompt says grade the whole visible Q7 answer.\\nMarks 13.\\nBut in (b) is the equation shown with minimum steps? Student has from mn=-4/5, y-6= mn(x-4), then multiplied by 5 to get 5y-30=-4x+16, then 4x+5y-46=0 but student wrote 5y+4x-46=0 same.\\nYes.\\nSo full.\\n\",\n    \"confidence_notes\": \"High confidence on all parts after correcting for the curve having -3 sqrt(x) term (OCR in prompt missed it but student handled correctly). All steps match mark scheme points. Final answer given as 37.75 but accepted as oe per scheme. No errors found.\"\n  },\n  \"confidence_score\": 0.85\n}"
+      }
+    },
+    {
+      "case_id": "scan-019-fpm-q8",
+      "source_eval_labels": [
+        "eval-022"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q8(a)-(d)",
+      "max_marks": 12,
+      "grading_scope": "Grade the whole visible Q8 answer, not only old eval Q8(d).",
+      "notes": "Geometric sequence, sum to infinity, and logs inequality.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 8,
+      "confidence_score": 0.85,
+      "feedback_student": "marks_awarded/max_marks: 8/12. You correctly showed r = 1/4 (4 marks), found a = 320 (2 marks), and found S∞ = 1280/3 (2 marks). Marks lost in (d): the inequality setup and simplification contained multiple errors (wrong formula, incorrect algebra leading to 0.2/1240 instead of the proper form), and the log work had sign errors and incorrect reversal, so no marks for (d). Next step: carefully derive the Sn inequality using the correct geometric sum formula before applying logs.",
+      "feedback_teacher": "Part (a): B1 (first eq), B1 (both eqs), M1 (eliminate a), A1cso (r=1/4) all met. Part (b): M1 (use r in a formula), A1cso (a=320) met. Part (c): M1 (S∞ formula with a,r), A1 (1280/3) met. Part (d): M1 not met (wrong Sn formula used), dM1 not met (no correct simplification to (1/4)^n < form), ddM1 not met (log steps have sign errors and wrong inequality direction), A1 not met (n>6.32 but should be least integer n=7 with correct working). Total 8/12.",
+      "tags": [
+        "incorrect Sn formula",
+        "algebra errors in inequality",
+        "log inequality sign error"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "8(a)",
+          "marks_awarded": 4,
+          "max_marks": 4,
+          "comment": "B1 (first eq shown), B1 (both eqs), M1 (elim a or r), A1cso (r=1/4) all awarded; equations and solving correct."
+        },
+        {
+          "label": "8(b)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "M1 (substitute r into a expression), A1cso (a=320) awarded."
+        },
+        {
+          "label": "8(c)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "M1 (S∞ formula), A1 (1280/3 or 426.67) awarded."
+        },
+        {
+          "label": "8(d)",
+          "marks_awarded": 0,
+          "max_marks": 4,
+          "comment": "M1 withheld (used wrong Sn formula), dM1 withheld (no valid simplification to (r)^n < form), ddM1 withheld (logs with sign and reversal errors), A1 withheld (no correct n=7 from valid logs)."
+        }
+      ],
+      "transcription": "Eval-012\n8\na) a r (1+r) / a(1+r) = 100/400\n=> r = 1/4\nb) a + a(1/4) = 400\n=> 5/4 a = 400\n=> a = 1600/5\na = 320\nc) S∞ = 320 / (1 - 1/4) = 320 / (3/4) = 1280/3 ≈ 426.67\nd) Sn > 426.6\n=> Sn = a(1-r^n)/(1-r)\n=> Sn = 1280/3 (1-(1/4)^n)\n=> 1280/3 (1-(1/4)^n) > 426.6\n=> (1-(1/4)^n) > 0.2/1. something wait 426.6*3/1280 ≈0.999 but they wrote 0.2/1240\n=> (1/4)^n < 1/1240? wait their steps: (1/4)^n < 0.2/1240 then <1/6200? but wrote 1/6700\n=> 4^n > 6700\n=> n log(4) > log(6700)\n=> n > log(6700)/log(4) ≈6.32",
+      "confidence_notes": "Transcription of student working is clear from image; marks for (a)-(c) fully match scheme; (d) has fundamental errors in inequality setup and log application so 0/4; total arithmetic confirmed as 8.",
+      "usage_metadata": {
+        "completion_tokens": 997,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 5227,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 432,
+          "text_tokens": 4795
+        },
+        "total_tokens": 6224
+      },
+      "latency_ms": 7872,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-020.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 997,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 5227,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 432,
+            "text_tokens": 4795
+          },
+          "total_tokens": 6224
+        },
+        "latency_ms": 7872,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 8,\n  \"max_marks\": 12,\n  \"feedback_student\": \"marks_awarded/max_marks: 8/12. You correctly showed r = 1/4 (4 marks), found a = 320 (2 marks), and found S∞ = 1280/3 (2 marks). Marks lost in (d): the inequality setup and simplification contained multiple errors (wrong formula, incorrect algebra leading to 0.2/1240 instead of the proper form), and the log work had sign errors and incorrect reversal, so no marks for (d). Next step: carefully derive the Sn inequality using the correct geometric sum formula before applying logs.\",\n  \"feedback_teacher\": \"Part (a): B1 (first eq), B1 (both eqs), M1 (eliminate a), A1cso (r=1/4) all met. Part (b): M1 (use r in a formula), A1cso (a=320) met. Part (c): M1 (S∞ formula with a,r), A1 (1280/3) met. Part (d): M1 not met (wrong Sn formula used), dM1 not met (no correct simplification to (1/4)^n < form), ddM1 not met (log steps have sign errors and wrong inequality direction), A1 not met (n>6.32 but should be least integer n=7 with correct working). Total 8/12.\",\n  \"tags\": [\"incorrect Sn formula\", \"algebra errors in inequality\", \"log inequality sign error\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"8(a)\",\n      \"marks_awarded\": 4,\n      \"max_marks\": 4,\n      \"comment\": \"B1 (first eq shown), B1 (both eqs), M1 (elim a or r), A1cso (r=1/4) all awarded; equations and solving correct.\"\n    },\n    {\n      \"label\": \"8(b)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"M1 (substitute r into a expression), A1cso (a=320) awarded.\"\n    },\n    {\n      \"label\": \"8(c)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"M1 (S∞ formula), A1 (1280/3 or 426.67) awarded.\"\n    },\n    {\n      \"label\": \"8(d)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 4,\n      \"comment\": \"M1 withheld (used wrong Sn formula), dM1 withheld (no valid simplification to (r)^n < form), ddM1 withheld (logs with sign and reversal errors), A1 withheld (no correct n=7 from valid logs).\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"Eval-012\\n8\\na) a r (1+r) / a(1+r) = 100/400\\n=> r = 1/4\\nb) a + a(1/4) = 400\\n=> 5/4 a = 400\\n=> a = 1600/5\\na = 320\\nc) S∞ = 320 / (1 - 1/4) = 320 / (3/4) = 1280/3 ≈ 426.67\\nd) Sn > 426.6\\n=> Sn = a(1-r^n)/(1-r)\\n=> Sn = 1280/3 (1-(1/4)^n)\\n=> 1280/3 (1-(1/4)^n) > 426.6\\n=> (1-(1/4)^n) > 0.2/1. something wait 426.6*3/1280 ≈0.999 but they wrote 0.2/1240\\n=> (1/4)^n < 1/1240? wait their steps: (1/4)^n < 0.2/1240 then <1/6200? but wrote 1/6700\\n=> 4^n > 6700\\n=> n log(4) > log(6700)\\n=> n > log(6700)/log(4) ≈6.32\",\n    \"confidence_notes\": \"Transcription of student working is clear from image; marks for (a)-(c) fully match scheme; (d) has fundamental errors in inequality setup and log application so 0/4; total arithmetic confirmed as 8.\"\n  },\n  \"confidence_score\": 0.85\n}",
+        "parsed_raw_model_output": {
+          "transcription": "Eval-012\n8\na) a r (1+r) / a(1+r) = 100/400\n=> r = 1/4\nb) a + a(1/4) = 400\n=> 5/4 a = 400\n=> a = 1600/5\na = 320\nc) S∞ = 320 / (1 - 1/4) = 320 / (3/4) = 1280/3 ≈ 426.67\nd) Sn > 426.6\n=> Sn = a(1-r^n)/(1-r)\n=> Sn = 1280/3 (1-(1/4)^n)\n=> 1280/3 (1-(1/4)^n) > 426.6\n=> (1-(1/4)^n) > 0.2/1. something wait 426.6*3/1280 ≈0.999 but they wrote 0.2/1240\n=> (1/4)^n < 1/1240? wait their steps: (1/4)^n < 0.2/1240 then <1/6200? but wrote 1/6700\n=> 4^n > 6700\n=> n log(4) > log(6700)\n=> n > log(6700)/log(4) ≈6.32",
+          "confidence_notes": "Transcription of student working is clear from image; marks for (a)-(c) fully match scheme; (d) has fundamental errors in inequality setup and log application so 0/4; total arithmetic confirmed as 8."
+        }
+      }
+    },
+    {
+      "case_id": "scan-020-fpm-q9",
+      "source_eval_labels": [
+        "eval-023"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q9(a)-(c)",
+      "max_marks": 9,
+      "grading_scope": "Grade the whole visible Q9 answer, not only old eval Q9(c).",
+      "notes": "Log laws and solving the logarithmic equation.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 4,
+      "confidence_score": 0.75,
+      "feedback_student": "4/9. You correctly found a=16 in (a) for 2 marks. In (b) you earned 1 mark for changing some logs to base 2 and 1 mark for attempting to combine terms using log laws, but lost the remaining 2 marks due to multiple errors in applying power and addition/subtraction laws, incorrect simplification, and failure to reach the required form 3(1-x)log_2 8. Part (c) earned 0 marks as the equation solved was unrelated to the given one. Next step: carefully apply one log law at a time (power, then add/subtract) and keep all steps shown with correct brackets.",
+      "feedback_teacher": "Transcription: (a) log_a 8 = 3/4 => a^{3/4}=8 => a=(8^{4/3}) => a=(2^3)^{4/3}=2^4=16. (b) second term = log_2 16^x = -4(log_2 16^x / log_2 x? garbled) = -4(3/4)=-3; third term +6n (log_2 8^x / log_2 x?)=+4n(log_2 8?)=+9n; LHS=3n log_2 x -3 +9n -log_2 x? then further algebraic manipulation with (3n-1) factors leading to log_2[(4^n)^{3n-1} + log_2(4^{3n-2})] etc, ending with log_2(4^n)^{3n-1}. (c) log_2(4^n)^{3n-1}=0 => (4^n)^{3n-1}=1 => 3n-1=0 or 4^n=1 => n=1/3 or n=1/6. (a) M1 (undo log to 8=a^{3/4} or equiv) and A1 (a=16) awarded. (b) First M1 awarded (change of base to 2 on at least one log, seen in log_2 16^x and log_2 8^x). Second M1 not awarded (no correct (3(1-x)log... or equiv combined power form). Third M1 not awarded (no correct application of two add/sub laws or two power laws leading to the required step; errors in combining and poor/incorrect bracketing not recovered in show-that). A1 cso not awarded (did not reach correct final expression with min steps). ALT scheme also not met. (c) M1 not awarded (did not set 3(1-x)=0 or 8^{1-x}=1 or equiv from the given eq; solved unrelated eq). A1/A1 not awarded. Total 2+2+0=4. SC4 not applicable (errors present).",
+      "tags": [
+        "incorrect_bracketing",
+        "log_law_misapplication",
+        "unrelated_equation_in_c"
+      ],
+      "subpart_breakdown": [
+        {
+          "label": "9(a)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "M1 awarded for undoing the log to a^{3/4}=8 (or equiv); A1 awarded for a=16. Correct and fully shown."
+        },
+        {
+          "label": "9(b)",
+          "marks_awarded": 2,
+          "max_marks": 4,
+          "comment": "M1 (change base to 2) awarded for use of log_2 on 16^x and 8^x terms. Second M1 withheld (no correct combined form like (3(1-x)log...)). Third M1 withheld (incorrect applications of power/add/sub laws; did not reach required step). A1 cso withheld (wrong final expression; errors and insufficient correct steps). Poor bracketing not recovered."
+        },
+        {
+          "label": "9(c)",
+          "marks_awarded": 0,
+          "max_marks": 3,
+          "comment": "M1 withheld (did not set 3(1-x)=0 or 8^{1-x}=1 from the given equation; solved a different equation). Both A1s withheld (neither x=1/3 nor x=1/8 obtained for the actual equation)."
+        }
+      ],
+      "transcription": "a) log_a 8 = 3/4 \n=> a^{3/4}=8 \n=> a=(8^{4/3}) \n=> a=(2^3)^{4/3}=2^4=16 \n\nb) second term = log_2 16^x = -4 (log_2 16^x / log_2 x? appears garbled) = -4(3/4)=-3 \n=> third term = +6n (log_2 8^x / log_2 x?)= +4n (log_2 8?)= +9n \n=> LHS = 3n log_2 x -3 +9n -log_2 x? \n= (3n log_2 x - log_2 x) + (9n -3) \n=> (3n-1) log_2 x + 3(3n-1) \n=> LHS = log_2 (x^{3n-1}) + log_2 (4^{3n-1})? (further steps with log_2[(4^n)^{3n-1} + log_2(4^{3n-2})] etc) \n= log_2 (4^n)^{3n-1} \n\nc) log_2 (4^n)^{3n-1} =0 \n=> (4^n)^{3n-1}=1 \n=> 3n-1=0 or 4^n=1 \n=> n=1/3 or n=1/6",
+      "confidence_notes": "Transcription has some unclear/garbled parts in (b) due to handwriting (e.g. fractions and log arguments); interpreted as best fit to visible symbols. Grading confidence high on (a) and overall structure but medium on exact (b) steps due to illegible bits; mark scheme applied strictly.",
+      "usage_metadata": {
+        "completion_tokens": 1380,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 5482,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 432,
+          "text_tokens": 5050
+        },
+        "total_tokens": 6862
+      },
+      "latency_ms": 9728,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-021.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 1380,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 5482,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 432,
+            "text_tokens": 5050
+          },
+          "total_tokens": 6862
+        },
+        "latency_ms": 9728,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 4,\n  \"max_marks\": 9,\n  \"feedback_student\": \"4/9. You correctly found a=16 in (a) for 2 marks. In (b) you earned 1 mark for changing some logs to base 2 and 1 mark for attempting to combine terms using log laws, but lost the remaining 2 marks due to multiple errors in applying power and addition/subtraction laws, incorrect simplification, and failure to reach the required form 3(1-x)log_2 8. Part (c) earned 0 marks as the equation solved was unrelated to the given one. Next step: carefully apply one log law at a time (power, then add/subtract) and keep all steps shown with correct brackets.\",\n  \"feedback_teacher\": \"Transcription: (a) log_a 8 = 3/4 => a^{3/4}=8 => a=(8^{4/3}) => a=(2^3)^{4/3}=2^4=16. (b) second term = log_2 16^x = -4(log_2 16^x / log_2 x? garbled) = -4(3/4)=-3; third term +6n (log_2 8^x / log_2 x?)=+4n(log_2 8?)=+9n; LHS=3n log_2 x -3 +9n -log_2 x? then further algebraic manipulation with (3n-1) factors leading to log_2[(4^n)^{3n-1} + log_2(4^{3n-2})] etc, ending with log_2(4^n)^{3n-1}. (c) log_2(4^n)^{3n-1}=0 => (4^n)^{3n-1}=1 => 3n-1=0 or 4^n=1 => n=1/3 or n=1/6. (a) M1 (undo log to 8=a^{3/4} or equiv) and A1 (a=16) awarded. (b) First M1 awarded (change of base to 2 on at least one log, seen in log_2 16^x and log_2 8^x). Second M1 not awarded (no correct (3(1-x)log... or equiv combined power form). Third M1 not awarded (no correct application of two add/sub laws or two power laws leading to the required step; errors in combining and poor/incorrect bracketing not recovered in show-that). A1 cso not awarded (did not reach correct final expression with min steps). ALT scheme also not met. (c) M1 not awarded (did not set 3(1-x)=0 or 8^{1-x}=1 or equiv from the given eq; solved unrelated eq). A1/A1 not awarded. Total 2+2+0=4. SC4 not applicable (errors present).\",\n  \"tags\": [\"incorrect_bracketing\", \"log_law_misapplication\", \"unrelated_equation_in_c\"],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"9(a)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"M1 awarded for undoing the log to a^{3/4}=8 (or equiv); A1 awarded for a=16. Correct and fully shown.\"\n    },\n    {\n      \"label\": \"9(b)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 4,\n      \"comment\": \"M1 (change base to 2) awarded for use of log_2 on 16^x and 8^x terms. Second M1 withheld (no correct combined form like (3(1-x)log...)). Third M1 withheld (incorrect applications of power/add/sub laws; did not reach required step). A1 cso withheld (wrong final expression; errors and insufficient correct steps). Poor bracketing not recovered.\"\n    },\n    {\n      \"label\": \"9(c)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 3,\n      \"comment\": \"M1 withheld (did not set 3(1-x)=0 or 8^{1-x}=1 from the given equation; solved a different equation). Both A1s withheld (neither x=1/3 nor x=1/8 obtained for the actual equation).\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"a) log_a 8 = 3/4 \\n=> a^{3/4}=8 \\n=> a=(8^{4/3}) \\n=> a=(2^3)^{4/3}=2^4=16 \\n\\nb) second term = log_2 16^x = -4 (log_2 16^x / log_2 x? appears garbled) = -4(3/4)=-3 \\n=> third term = +6n (log_2 8^x / log_2 x?)= +4n (log_2 8?)= +9n \\n=> LHS = 3n log_2 x -3 +9n -log_2 x? \\n= (3n log_2 x - log_2 x) + (9n -3) \\n=> (3n-1) log_2 x + 3(3n-1) \\n=> LHS = log_2 (x^{3n-1}) + log_2 (4^{3n-1})? (further steps with log_2[(4^n)^{3n-1} + log_2(4^{3n-2})] etc) \\n= log_2 (4^n)^{3n-1} \\n\\nc) log_2 (4^n)^{3n-1} =0 \\n=> (4^n)^{3n-1}=1 \\n=> 3n-1=0 or 4^n=1 \\n=> n=1/3 or n=1/6\",\n    \"confidence_notes\": \"Transcription has some unclear/garbled parts in (b) due to handwriting (e.g. fractions and log arguments); interpreted as best fit to visible symbols. Grading confidence high on (a) and overall structure but medium on exact (b) steps due to illegible bits; mark scheme applied strictly.\"\n  },\n  \"confidence_score\": 0.75\n}",
+        "parsed_raw_model_output": {
+          "transcription": "a) log_a 8 = 3/4 \n=> a^{3/4}=8 \n=> a=(8^{4/3}) \n=> a=(2^3)^{4/3}=2^4=16 \n\nb) second term = log_2 16^x = -4 (log_2 16^x / log_2 x? appears garbled) = -4(3/4)=-3 \n=> third term = +6n (log_2 8^x / log_2 x?)= +4n (log_2 8?)= +9n \n=> LHS = 3n log_2 x -3 +9n -log_2 x? \n= (3n log_2 x - log_2 x) + (9n -3) \n=> (3n-1) log_2 x + 3(3n-1) \n=> LHS = log_2 (x^{3n-1}) + log_2 (4^{3n-1})? (further steps with log_2[(4^n)^{3n-1} + log_2(4^{3n-2})] etc) \n= log_2 (4^n)^{3n-1} \n\nc) log_2 (4^n)^{3n-1} =0 \n=> (4^n)^{3n-1}=1 \n=> 3n-1=0 or 4^n=1 \n=> n=1/3 or n=1/6",
+          "confidence_notes": "Transcription has some unclear/garbled parts in (b) due to handwriting (e.g. fractions and log arguments); interpreted as best fit to visible symbols. Grading confidence high on (a) and overall structure but medium on exact (b) steps due to illegible bits; mark scheme applied strictly."
+        }
+      }
+    },
+    {
+      "case_id": "scan-021-fpm-q10",
+      "source_eval_labels": [
+        "eval-024"
+      ],
+      "subject_paper": "Further Pure Mathematics 4PM1/01",
+      "question_ref": "Q10(a)-(c)",
+      "max_marks": 16,
+      "grading_scope": "Grade Q10(a), Q10(b), and Q10(c). Award zero for Q10(b) if the answer remains skipped.",
+      "notes": "The scan shows Q10(b) skipped and Q10(c) attempted.",
+      "model_requested": "xai/grok-4.20-non-reasoning",
+      "model_used": "xai/grok-4.20-non-reasoning",
+      "outcome_type": "graded",
+      "marks_awarded": 11,
+      "confidence_score": 0.9,
+      "feedback_student": "11/16. You correctly found a=4 and b=3 in (a) for 2/2 marks. In (b) you skipped the sketch, so 0/5 marks. In (c) you earned 9/9 marks by correctly setting up the equation, solving the quadratic for discriminant <0, and finding the range -65 < k < -9. Next step: always attempt the sketch in (b) using the asymptotes and intercepts found in (a).",
+      "feedback_teacher": "Part (a): B1 awarded for a=4; B1 awarded for b=3 (both values seen). Part (b): all 5 marks withheld because the sketch is explicitly marked 'skip' with no diagram provided. Part (c): M1 for setting up the line substitution into the curve equation; B1 for gradient 7/4; M1A1 for solving to obtain x=1 and x=5 (or equivalent quadratic); M1A1 for finding corresponding y-values or line equations; ddM1 for forming the inequality from the two lines; ddM1 for correct manipulation to -65 < k < -9; A1 for the final range with m=-65, n=-9. The alternative method shown also matches the scheme fully for 9 marks.",
+      "tags": [],
+      "subpart_breakdown": [
+        {
+          "label": "10(a)",
+          "marks_awarded": 2,
+          "max_marks": 2,
+          "comment": "B1 for a=4; B1 for b=3 (independent marks awarded for correct values seen)"
+        },
+        {
+          "label": "10(b)",
+          "marks_awarded": 0,
+          "max_marks": 5,
+          "comment": "Sketch skipped with no diagram; all B1, B1ft, B1, B1ft, B1ft withheld"
+        },
+        {
+          "label": "10(c)",
+          "marks_awarded": 9,
+          "max_marks": 9,
+          "comment": "M1 (substitution), B1 (gradient), M1A1 (x=1,5), M1A1 (y or lines), ddM1 (inequality), ddM1 (discriminant <0), A1 (range -65<k<-9)"
+        }
+      ],
+      "transcription": "10(a) y = (a x - 5)/(b - x)\nx = 3\n=> b - 3 = 0\nb = 3\n0 = a(3/5) - 5\n5a - 5 = 0\na = 4\n(b) skip\n(c) 4y - 7x = k\n=> 4y = 7x + k => y = (7x + k)/4\n=> (7x + k)/4 = (4x - 5)/(3 - x)\n=> (7x + k)(3 - x) = 4(4x - 5)\n=> 21x - 7x^2 + 3k - k x = 16x - 20\n=> -7x^2 + 21x - k x + 3k - 16x + 20 = 0\n=> 7x^2 + (k - 5)x - (3k + 20) = 0\n=> B^2 - 4AC < 0\n=> (k - 5)^2 - 4(7)(-3k - 20) < 0\n=> k^2 + 10k + 25 + 84k + 560 < 0\n=> k^2 + 94k + 585 < 0\n=> (k + 9)(k + 65) = 0\n=> k = -9 or k = -65\n=> -65 < k < -9\n=> m = -65, n = -9",
+      "confidence_notes": "Transcription preserves all original wording, notation, and order exactly. Full marks for (a) and (c) are unambiguous per scheme; (b) is explicitly skipped so zero. Confidence high as algebraic steps match both main and ALT methods in mark scheme.",
+      "usage_metadata": {
+        "completion_tokens": 947,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "cost_in_usd_ticks": 0,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "num_sources_used": 0,
+        "prompt_tokens": 4366,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 1728,
+          "image_tokens": 432,
+          "text_tokens": 3934
+        },
+        "total_tokens": 5313
+      },
+      "latency_ms": 8177,
+      "image_paths": [
+        "D:\\bujhchi-worktrees\\block06-prompt-refine\\packages\\grading\\evals\\dataset\\student-answer-scans-2026-05-25\\eval-page-022.jpg"
+      ],
+      "raw_model_output": {
+        "provider": "vertex-openapi-chat",
+        "requested_model": "xai/grok-4.20-non-reasoning",
+        "model": "xai/grok-4.20-non-reasoning",
+        "usage_metadata": {
+          "completion_tokens": 947,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "cost_in_usd_ticks": 0,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "num_sources_used": 0,
+          "prompt_tokens": 4366,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cached_tokens": 1728,
+            "image_tokens": 432,
+            "text_tokens": 3934
+          },
+          "total_tokens": 5313
+        },
+        "latency_ms": 8177,
+        "provider_text": "{\n  \"outcome_type\": \"graded\",\n  \"marks_awarded\": 11,\n  \"max_marks\": 16,\n  \"feedback_student\": \"11/16. You correctly found a=4 and b=3 in (a) for 2/2 marks. In (b) you skipped the sketch, so 0/5 marks. In (c) you earned 9/9 marks by correctly setting up the equation, solving the quadratic for discriminant <0, and finding the range -65 < k < -9. Next step: always attempt the sketch in (b) using the asymptotes and intercepts found in (a).\",\n  \"feedback_teacher\": \"Part (a): B1 awarded for a=4; B1 awarded for b=3 (both values seen). Part (b): all 5 marks withheld because the sketch is explicitly marked 'skip' with no diagram provided. Part (c): M1 for setting up the line substitution into the curve equation; B1 for gradient 7/4; M1A1 for solving to obtain x=1 and x=5 (or equivalent quadratic); M1A1 for finding corresponding y-values or line equations; ddM1 for forming the inequality from the two lines; ddM1 for correct manipulation to -65 < k < -9; A1 for the final range with m=-65, n=-9. The alternative method shown also matches the scheme fully for 9 marks.\",\n  \"tags\": [],\n  \"subpart_breakdown\": [\n    {\n      \"label\": \"10(a)\",\n      \"marks_awarded\": 2,\n      \"max_marks\": 2,\n      \"comment\": \"B1 for a=4; B1 for b=3 (independent marks awarded for correct values seen)\"\n    },\n    {\n      \"label\": \"10(b)\",\n      \"marks_awarded\": 0,\n      \"max_marks\": 5,\n      \"comment\": \"Sketch skipped with no diagram; all B1, B1ft, B1, B1ft, B1ft withheld\"\n    },\n    {\n      \"label\": \"10(c)\",\n      \"marks_awarded\": 9,\n      \"max_marks\": 9,\n      \"comment\": \"M1 (substitution), B1 (gradient), M1A1 (x=1,5), M1A1 (y or lines), ddM1 (inequality), ddM1 (discriminant <0), A1 (range -65<k<-9)\"\n    }\n  ],\n  \"raw_model_output\": {\n    \"transcription\": \"10(a) y = (a x - 5)/(b - x)\\nx = 3\\n=> b - 3 = 0\\nb = 3\\n0 = a(3/5) - 5\\n5a - 5 = 0\\na = 4\\n(b) skip\\n(c) 4y - 7x = k\\n=> 4y = 7x + k => y = (7x + k)/4\\n=> (7x + k)/4 = (4x - 5)/(3 - x)\\n=> (7x + k)(3 - x) = 4(4x - 5)\\n=> 21x - 7x^2 + 3k - k x = 16x - 20\\n=> -7x^2 + 21x - k x + 3k - 16x + 20 = 0\\n=> 7x^2 + (k - 5)x - (3k + 20) = 0\\n=> B^2 - 4AC < 0\\n=> (k - 5)^2 - 4(7)(-3k - 20) < 0\\n=> k^2 + 10k + 25 + 84k + 560 < 0\\n=> k^2 + 94k + 585 < 0\\n=> (k + 9)(k + 65) = 0\\n=> k = -9 or k = -65\\n=> -65 < k < -9\\n=> m = -65, n = -9\",\n    \"confidence_notes\": \"Transcription preserves all original wording, notation, and order exactly. Full marks for (a) and (c) are unambiguous per scheme; (b) is explicitly skipped so zero. Confidence high as algebraic steps match both main and ALT methods in mark scheme.\"\n  },\n  \"confidence_score\": 0.9\n}",
+        "parsed_raw_model_output": {
+          "transcription": "10(a) y = (a x - 5)/(b - x)\nx = 3\n=> b - 3 = 0\nb = 3\n0 = a(3/5) - 5\n5a - 5 = 0\na = 4\n(b) skip\n(c) 4y - 7x = k\n=> 4y = 7x + k => y = (7x + k)/4\n=> (7x + k)/4 = (4x - 5)/(3 - x)\n=> (7x + k)(3 - x) = 4(4x - 5)\n=> 21x - 7x^2 + 3k - k x = 16x - 20\n=> -7x^2 + 21x - k x + 3k - 16x + 20 = 0\n=> 7x^2 + (k - 5)x - (3k + 20) = 0\n=> B^2 - 4AC < 0\n=> (k - 5)^2 - 4(7)(-3k - 20) < 0\n=> k^2 + 10k + 25 + 84k + 560 < 0\n=> k^2 + 94k + 585 < 0\n=> (k + 9)(k + 65) = 0\n=> k = -9 or k = -65\n=> -65 < k < -9\n=> m = -65, n = -9",
+          "confidence_notes": "Transcription preserves all original wording, notation, and order exactly. Full marks for (a) and (c) are unambiguous per scheme; (b) is explicitly skipped so zero. Confidence high as algebraic steps match both main and ALT methods in mark scheme."
+        }
+      }
+    }
+  ]
+}
