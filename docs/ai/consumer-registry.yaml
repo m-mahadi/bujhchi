@@ -1,4 +1,11 @@
-# Tracks public surfaces and known consumers.
-# Update this before changing a stable API, RPC, event, or package export.
+# Tracks every stable public surface and the modules that consume it.
+# Key format: <package-or-app>:<surface-name>
+# Example:
+# surfaces:
+#   "@bujhchi/grading:grade":
+#     consumers:
+#       - module: worker
+#         fields_used: [marks_awarded, feedback_student]
+#         critical: true
 
-surfaces: []
+surfaces: {}

@@ -18,7 +18,7 @@ Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (alw
 
 - **Committed blocks:** 01–06 (shared types, grading prototype, image-capture spike, prompt builder, eval dataset, eval runner + `grade()` adapter).
 - **Latest commit:** `f773240 Add founder tool workflow guide`.
-- **Block 07 in progress:** Monorepo + Supabase local + typegen. Mini-spec at `docs/workflows/block-07-monorepo-supabase-typegen-mini-spec.md`. Mode: 🟢 Lean.
+- **Block 07 complete (pending Docker validation):** Monorepo + Supabase local + typegen. Mini-spec at `docs/workflows/block-07-monorepo-supabase-typegen-mini-spec.md`. Mode: 🟢 Lean. `pnpm install` and `pnpm test:grading` pass; `pnpm migrate` / `pnpm db:types` require Docker + local Supabase.
 - **Next:** Block 08 (migrations part 1 — identity + classroom + assignment), 🟡 Standard.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
 

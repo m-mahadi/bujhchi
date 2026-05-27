@@ -2,20 +2,27 @@
   "name": "bujhchi",
   "private": true,
   "version": "0.1.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.33.2"
+  },
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck:scripts && npm run typecheck --workspaces --if-present",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm run typecheck:scripts && pnpm -r --if-present typecheck",
     "typecheck:scripts": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run test --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present",
+    "test": "pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint",
     "grade:once": "ts-node scripts/grade-once.ts",
-    "dev:web": "npm run dev -w apps/web",
-    "dev:mobile": "npm run start -w apps/mobile",
-    "dev:worker": "npm run dev -w apps/worker"
+    "dev:web": "pnpm --dir apps/web dev",
+    "dev:mobile": "pnpm --dir apps/mobile start",
+    "dev:worker": "pnpm --dir apps/worker dev",
+    "db:start": "pnpm --filter @bujhchi/db db:start",
+    "db:stop": "pnpm --filter @bujhchi/db db:stop",
+    "db:status": "pnpm --filter @bujhchi/db db:status",
+    "migrate": "pnpm --filter @bujhchi/db migrate",
+    "db:types": "pnpm --filter @bujhchi/db typegen",
+    "test:grading": "pnpm --filter @bujhchi/grading test"
   },
   "ts-node": {
     "require": [
@@ -30,6 +37,7 @@
     "@types/node": "^22.15.21",
     "dotenv": "^17.4.2",
     "google-auth-library": "^10.6.2",
+    "supabase": "^2.101.0",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.8.3",

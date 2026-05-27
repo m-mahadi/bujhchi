@@ -1,1 +1,1 @@
-export type Database = Record<string, unknown>;
+export type { Database, Json } from "./types";

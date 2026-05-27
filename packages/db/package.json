@@ -6,6 +6,11 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:start": "node ./scripts/supabase.mjs start",
+    "db:stop": "node ./scripts/supabase.mjs stop",
+    "db:status": "node ./scripts/supabase.mjs status",
+    "migrate": "node ./scripts/supabase.mjs migrate",
+    "typegen": "node ./scripts/typegen.mjs"
   }
 }
