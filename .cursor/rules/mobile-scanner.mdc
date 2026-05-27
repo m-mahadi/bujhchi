@@ -1,0 +1,42 @@
+---
+description: Mobile app and document-scanner conventions — Expo, ML Kit, device-required work
+globs: apps/mobile/**
+alwaysApply: false
+---
+
+# Mobile rules
+
+## Scanner port
+
+- The app-facing API for document scanning is `DocumentScannerPort` in `apps/mobile/src/scanner/DocumentScannerPort.ts`.
+- Screens call the port, not the wrapper SDK directly.
+- `MlKitDocumentScanner` is the Android implementation via `react-native-document-scanner-plugin`.
+- Block 24 may extend `DocumentScannerPort` with new optional fields/methods but must not rename or remove existing exports.
+
+## Device-required reality
+
+Many mobile blocks (03, 15, 23, 24, 43) can only be fully validated on a physical Android device (Pixel 6a target) with an Expo dev build.
+
+- When a check requires a device, the agent runs what it can locally, then **clearly separates** locally validated checks from device-required checks in the report.
+- Don't claim Block 03/24-style work done without saying which checks were locally verified and which still need the device.
+
+## Expo / build
+
+- Use `expo-dev-client` based dev builds, not Expo Go (ML Kit needs native code).
+- Native plugin config lives in `apps/mobile/app.json`.
+- iOS scanner is **not in scope** for Block 03. Don't add iOS support unless the current block explicitly asks.
+
+## Image budget
+
+- Target ~1 MB per page, hard cap 2 MB per page (enforced server-side in a later block).
+- Don't add a JS-side image compression library without a block that explicitly asks for one.
+
+## File-size reads
+
+- Use `expo-file-system/legacy` for file size where available.
+- Android content URIs may not be statable; in that case display "size unavailable" rather than failing the whole scan.
+
+## Don't
+
+- Don't bind screens to `react-native-document-scanner-plugin` directly — go through the port.
+- Don't use `expo-camera` as the primary capture path; it's a fallback only if ML Kit is blocked, and must be documented as such in `docs/decisions/image-capture.md`.

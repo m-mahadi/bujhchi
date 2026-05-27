@@ -1,0 +1,42 @@
+---
+description: Grading package conventions — prompts, adapters, evals, and the Grader contract
+globs: packages/grading/**,scripts/grade-once.ts
+alwaysApply: false
+---
+
+# Grading package rules
+
+## Contract
+
+- `Grader = (ctx: GradingContext) => Promise<GradeResult>` — defined in `@bujhchi/types`. Do not redefine.
+- `grade()` must **never throw**. Any provider/parse/transport failure becomes a `GradeResult` with `outcome_type: "system_failure"`, marks zero, and a useful teacher message.
+- `outcome_type` values: `"graded" | "blank" | "input_unreadable" | "system_failure"`. Do not invent new ones.
+- Blank input image set → `"blank"`. Garbled / unreadable → `"input_unreadable"`. Provider/parse failure → `"system_failure"`.
+
+## Prompt work
+
+- Prompts live in `packages/grading/src/prompt.ts` (and future `prompts/v*.ts` when Block 37 lands).
+- Every grade result records the exact `prompt_version` that produced it. Don't silently change prompt content without bumping the version label.
+- Prompt-injection defense is mandatory: the prompt frames student images as untrusted input. Don't strip that framing.
+
+## Eval discipline
+
+- Block 06 gate: ≥ 80% passed (marks within ±1 AND outcome_type correct) on the 20-case dataset, run cost under $0.50. Don't claim Block 06 done without an eval run showing both.
+- Eval artifacts live in `packages/grading/evals/reports/`. Don't delete prior runs; add new ones.
+- The scan dataset under `packages/grading/evals/dataset/student-answer-scans-2026-05-25/` is checked in intentionally as human validation. Don't move or rename without spec amendment.
+
+## Provider
+
+- Vertex/Gemini is the current primary path. The fallback model chain is in `docs/decisions/grading-model.md`.
+- Do not hardcode service-account keys or API tokens. Pull from env via the existing `google-auth-library` flow.
+
+## Tests
+
+- `pnpm test:grading` (vitest) is the local gate. All 34 tests must stay green.
+- Mock-provider unit tests are required; one real-API integration test stays gated behind an env flag.
+
+## Don't
+
+- Don't import from `@bujhchi/db` or `@bujhchi/integrations` from pure prompt/grade logic.
+- Don't widen `GradingContext` or `GradeResult` shape here — change it in `@bujhchi/types` instead, with the user's approval.
+- Don't introduce a second grading entry point. There is one `grade()`.

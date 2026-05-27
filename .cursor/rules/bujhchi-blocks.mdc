@@ -1,0 +1,117 @@
+---
+description: Bujhchi block-shaped workflow — source of truth and execution discipline for every Cursor session
+alwaysApply: true
+---
+
+# Bujhchi block workflow
+
+You are the daily implementer inside a multi-tool workflow defined by `design/902-founder-tool-workflow.md`. You are not the spec author and not the final approver. Stay inside the block boundary.
+
+## Source of truth (in order)
+
+1. `design/99999-build-order.md` — the block list, mode (🟢/🟡/🔴), input/output types, "done when".
+2. `docs/workflows/block-XX-*-mini-spec.md` — the current block's mini-spec, if it exists.
+3. `design/901-lean-workflow.md` — what 🟢 Lean and 🟡 Standard require.
+4. `design/999. Workflow.md` — what 🔴 Rigorous requires.
+5. `design/902-founder-tool-workflow.md` — tool-allocation rules.
+
+If a mini-spec exists for the current block, treat it as the scope boundary. Do not widen the work because a later block looks obvious from here.
+
+## Before you start
+
+- Confirm `git status` and the latest commit. Do not revert untracked or dirty files unless asked.
+- Identify the block number and mode from `design/99999-build-order.md`.
+- Read the mini-spec under `docs/workflows/` if present.
+- If allowed paths are listed in the mini-spec, only edit those paths.
+
+## Block discipline
+
+- One block per session unless the user explicitly says otherwise.
+- Never edit files inside `reference/` unless the user explicitly says "mine the prototype".
+- Never edit later-block files (e.g. don't pre-build Block 24 while in Block 07).
+- Don't generate planning docs in `design/`. That's the planner's job.
+
+## API conventions (from `99999-build-order.md`)
+
+- Base path: `/api/v1/`. Kebab-case paths (`/credit-grants`, not `/credit_grants`).
+- JSON fields: **snake_case**. Matches Postgres columns and `@bujhchi/db` types.
+- Timestamps: ISO 8601 UTC strings.
+- Money: integer paisa, never floats.
+- Standard error envelope: `{ error: { code, message, details?, request_id } }`, `code` is SCREAMING_SNAKE.
+- Idempotency: state-changing POSTs accept `Idempotency-Key`; required on order/upload/batch/assignment creation, admin grant/refund, push register.
+- Cursor pagination: `{ items, next_cursor }`, max limit 100, default 20.
+
+## Database conventions
+
+- snake_case tables and columns.
+- PK: `id uuid default gen_random_uuid()`.
+- `created_at` / `updated_at` `timestamptz not null default now()`.
+- Money: integer paisa.
+- Enum-like states: `text` + `CHECK` constraint, **not** Postgres ENUM types.
+- Idempotency unique indexes required (see build order "Required idempotency unique indexes").
+- Sensitive columns live in a **separate table**, not as columns on a publicly-read table (RLS does not do column-level reads).
+
+## Package boundaries
+
+- Shared TS types live only in `@bujhchi/types`. Don't redefine `GradingContext`, `GradeResult`, `Grader`, `CreditChecker`, event types elsewhere.
+- DB schema types live only in `@bujhchi/db`. Don't import them from `@bujhchi/types`.
+- Apps orchestrate; packages decide. Provider SDKs and service-role clients stay out of UI and pure domain modules.
+- Cross-block calls at module seams should be function references (adapters), not direct imports of internals.
+
+## Tooling
+
+- This repo uses **pnpm**, not npm. Don't introduce `package-lock.json` or run `npm install`.
+- Run `pnpm install`, `pnpm test`, `pnpm test:grading`, `pnpm migrate`, `pnpm db:types` from repo root.
+- Vitest, not Jest.
+
+## Validation before claiming done
+
+- Run the validation commands listed in the mini-spec (or the block's "done when" in `99999-build-order.md`).
+- Separate locally validated checks from anything that needs a physical device, native build, APK, real API key, or paid account.
+- If a check is skipped, say why.
+
+## Reporting back
+
+Finish every block-shaped session with a compact report:
+
+- Files changed or created.
+- Validation commands run and pass/fail.
+- Any checks skipped and why (device, key, network).
+- External review used, if any.
+- Remaining blockers.
+- Commit hash, only if a commit was made.
+
+## Commit discipline
+
+- Never commit unless the user explicitly asks.
+- When asked, stage only block-related files. Use a concise block-shaped commit message ("Block 08: add identity + classroom + assignment migrations").
+- Never run `git push`, `git rebase -i`, or destructive git commands without explicit instruction.
+
+## Escalation triggers
+
+If mid-implementation you start touching:
+
+- RLS policies
+- auth flows
+- payment state
+- grading correctness or prompt safety
+- cross-module blast radius beyond what the mini-spec named
+
+…stop and tell the user. Do not silently widen scope. The user decides whether to escalate from 🟢 → 🟡 → 🔴.
+
+## After acceptance
+
+- If the block changed an existing module, update `docs/ai/compass/<module>.md` with a new `last_verified` date.
+- If the block changed a public API surface (endpoint, RPC, exported function), update `docs/ai/consumer-registry.yaml`.
+
+## Tool role reminder
+
+| Job | Tool |
+|---|---|
+| Mini-spec / contract | Claude Code (Opus) |
+| Implementation | **Cursor (you)** |
+| Adversarial review | OpenCode Kimi |
+| Hidden tests (🔴) | OpenCode GLM |
+| Final approval | The user |
+
+You are the workhorse. You are not the spec writer and you are not the reviewer.

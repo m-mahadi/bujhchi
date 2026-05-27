@@ -1,0 +1,76 @@
+---
+description: Database, migrations, and RLS conventions — high blast radius, follow strictly
+globs: supabase/**,packages/db/**
+alwaysApply: false
+---
+
+# DB + RLS rules
+
+## High-risk surface
+
+Any change here is at least 🟡 Standard, often 🔴 Rigorous (per `design/99999-build-order.md`). If the user has not provided a mini-spec, ask before editing.
+
+## Schema conventions
+
+- snake_case everywhere.
+- Primary key: `id uuid not null default gen_random_uuid()`.
+- Timestamps: `created_at timestamptz not null default now()`, `updated_at timestamptz not null default now()` maintained by trigger.
+- Money: integer paisa. Never `numeric`, never `float`.
+- Enum-like state columns: `text` with `CHECK (status IN (...))`. **Do not** use Postgres ENUM types.
+- Soft delete: avoid. Use explicit domain state columns (`archived`, `left`, `expired`, `revoked`, `missed_not_submitted`).
+
+## Required idempotency unique indexes
+
+When the relevant tables land, ensure these uniques exist (from `99999-build-order.md`):
+
+- `UNIQUE (delivery_id, student_id)` on `submissions`
+- `UNIQUE (submission_id, question_number)` on `submission_answers`
+- `UNIQUE (submission_answer_id)` on `answer_uploads`
+- `UNIQUE (submission_answer_id)` on `grade_results`
+- `UNIQUE (delivery_id)` on `batch_processing_runs`
+- `UNIQUE (order_id)` on `fulfillments`
+- `UNIQUE (provider, idempotency_key)` on `payment_webhook_events`
+- `UNIQUE (join_code) WHERE revoked_at IS NULL` on `batches`
+- `UNIQUE (email)` on `teachers`, `students`, `admin_users`
+
+## Required hot-path indexes
+
+See `99999-build-order.md` "Required hot-path indexes". Don't skip them.
+
+## Sensitive-column pattern
+
+RLS is row-level, not column-level. Sensitive fields go in a **separate table**:
+
+- `grade_results_internal` (1:1 with `grade_results`) holds `raw_model_output`, `confidence_score`, `prompt_version`, `model_id`.
+- `delivery_grading_snapshot` (1:1 with `assignment_deliveries`) holds the mark scheme half of the snapshot.
+
+Authenticated roles must have **no** policy on these tables. Service-role / worker only.
+
+## RLS testing
+
+- Every user-facing table has RLS enabled.
+- New policies require both positive ("teacher reads own batches") and negative ("cross-teacher blocked") tests.
+- Suspended-user and expired-teacher cases must be covered.
+
+## Migrations
+
+- One numbered SQL file per concern, run in order (`001_identity.sql`, `002_classroom.sql`, …).
+- Migrations are append-only. Don't rewrite a committed migration; add a new one.
+- `pnpm migrate` must run clean on a fresh DB before claiming done.
+- After schema changes, run `pnpm db:types` and commit the regenerated `packages/db/src/types.ts`.
+
+## Typegen safety
+
+- `packages/db/src/types.ts` is the only file generated typegen overwrites.
+- A failed typegen run must not modify the checked-in file. Write to a temp file first, then move on success.
+
+## Concurrency
+
+- Worker queue pulls use `SELECT ... FOR UPDATE SKIP LOCKED`.
+- Counter decrements: `UPDATE ... WHERE counter > 0 RETURNING counter` — atomic, never read-then-write.
+
+## Forbidden
+
+- Don't insert seed/test data into production migrations. Seeds live in `packages/db/seeds/`.
+- Don't expose `service_role` credentials in app code or commit them.
+- Don't let client roles update `purchase_orders.status` to `'paid'` — that path is webhook-only via service role.
