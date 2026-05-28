@@ -1,5 +1,13 @@
 # Bujhchi - Implementation Roadmap
 
+> **Status: superseded — historical only.**
+> This folder contains earlier planning that pre-dates the current block-based workflow. The current source of truth is:
+> - `design/99999-build-order.md` — 44 blocks, modes, conventions
+> - `docs/ai/block-status.md` — completion table + schema reference
+> - `docs/workflows/block-XX-*-mini-spec.md` — per-block specs
+>
+> Read this folder for context on *why* certain decisions were made (e.g. building the grading prototype first), but do not follow its sequencing.
+
 ## Purpose
 
 This folder turns the design docs into a buildable plan.

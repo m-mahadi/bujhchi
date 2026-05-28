@@ -1,0 +1,127 @@
+# Bujhchi — Block Status
+
+Single-source view of all 44 build blocks.
+**Update this file and `AGENTS.md` current-state after every accepted block.**
+
+## Legend
+
+| Symbol | Meaning |
+|--------|---------|
+| ✅ | Committed to git |
+| 🏁 | Validated and complete; not yet committed |
+| ➡️ | Next block to build |
+| ⬜ | Not started |
+
+## Current position: Block 10 is next (🔴 Rigorous)
+
+---
+
+## Stage −1 — AI Grading Prototype (Blocks 01–06)
+
+| # | Name | Mode | Status | Key output |
+|---|------|------|--------|-----------|
+| 01 | Core shared types | 🟢 | ✅ | `packages/types/src/` — `GradeResult`, `GradingContext`, `Grader`, `CreditChecker`, events |
+| 02 | AI model + first grading call | 🟢 | ✅ | `scripts/grade-once.ts`, `docs/decisions/grading-model.md` |
+| 03 | Image capture spike (phone) | 🟢 | ✅ | `apps/mobile/src/scanner/`, `docs/decisions/image-capture.md`, debug APK in `artifacts/block-03/` |
+| 04 | Grading prompt v1 + buildGradingPrompt | 🟢 | ✅ | `packages/grading/src/prompt.ts` |
+| 05 | Eval dataset (20 hand-graded cases) | 🟢 | ✅ | `packages/grading/evals/dataset/` (scans + expected JSON) |
+| 06 | Eval runner + grade() adapter | 🟢 | ✅ | `packages/grading/src/index.ts` (`grade()`), `packages/grading/evals/run-scan-eval.ts`, reports in `packages/grading/evals/reports/` |
+
+---
+
+## Stage 0 — Foundation (Blocks 07–12)
+
+| # | Name | Mode | Status | Key output |
+|---|------|------|--------|-----------|
+| 07 | Monorepo + Supabase local + typegen | 🟢 | ✅ | `pnpm-workspace.yaml`, `supabase/config.toml`, `packages/db/scripts/`, `docs/ai/compass/` (10 module compasses), `docs/ai/consumer-registry.yaml` |
+| 08 | Migrations part 1 (identity + classroom + assignment) | 🟡 | 🏁 | `supabase/migrations/001_identity.sql` – `003_assignments.sql`, `packages/db/tests/smoke-08.mjs` |
+| 09 | Migrations part 2 (submission + grading + payment + notify + queue) | 🟡 | 🏁 | `supabase/migrations/004_submissions.sql` – `008_queue.sql`, `packages/db/tests/smoke-09.mjs` (35 steps) |
+| 10 | RLS harness + identity/classroom policies | 🔴 | ➡️ | `supabase/migrations/008_rls_identity.sql`, `009_rls_classroom.sql`, `packages/db/tests/rls.ts` |
+| 11 | RLS assignment/submission/payment policies | 🔴 | ⬜ | `supabase/migrations/010_rls_assignments.sql` – `012_rls_payments.sql` |
+| 12 | Seed fixtures + fakeGrade + fakeCreditChecker | 🟢 | ⬜ | `packages/db/seeds/`, `packages/grading/src/fake.ts`, `packages/grading/src/fake-credit.ts` |
+
+---
+
+## Stage 1 — Classroom Loop (Blocks 13–31)
+
+| # | Name | Mode | Status | Key output |
+|---|------|------|--------|-----------|
+| 13 | Teacher + student signup APIs | 🔴 | ⬜ | `POST /api/v1/auth/teacher/signup`, `POST /api/v1/auth/student/signup` |
+| 14 | Login + session (web) | 🟢 | ⬜ | Next.js login page + teacher/student home |
+| 15 | Login + session (Expo) | 🟢 | ⬜ | Expo login screen, SecureStore session |
+| 16 | Batch create + join code | 🟡 | ⬜ | `POST /api/v1/batches`, `POST /api/v1/batches/:id/regenerate-join-code` |
+| 17 | Student join + teacher accept/reject + enrollment events | 🟡 | ⬜ | `POST /api/v1/enrollments/join`, accept/reject RPCs |
+| 18 | Enrollment backfill worker | 🟡 | ⬜ | Worker consuming `enrollment_events` PGMQ queue |
+| 19 | Assignment create + PDF upload | 🟡 | ⬜ | `POST /api/v1/assignments`, signed upload URL |
+| 20 | Question + mark scheme extraction from PDFs | 🔴 | ⬜ | `extractMaterials()` in `packages/domain/src/assignments/` |
+| 21 | Teacher confirms questions (web) | 🟢 | ⬜ | Question review screen + `POST /api/v1/assignments/:id/confirm-questions` |
+| 22 | Publish delivery + create submission slots | 🔴 | ⬜ | `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` |
+| 23 | Student dashboard + question view (mobile) | 🟢 | ⬜ | Expo screens: delivery list + question view |
+| 24 | Answer image capture (mobile) | 🟢 | ⬜ | Expo camera screen, reuses Block 03 scanner |
+| 25 | Answer upload to storage (signed URLs) | 🟡 | ⬜ | `POST /api/v1/uploads/initiate`, `POST /api/v1/uploads/:id/finalize` |
+| 26 | Submit + reopen + deadline auto-submit worker | 🟡 | ⬜ | `POST /api/v1/submissions/:id/submit`, pg_cron auto-submit, `delivery_events` queue |
+| 27 | Processing worker (with adapters) | 🔴 | ⬜ | `ProcessingWorker` class, calls `enqueue_grading_job()` DB function |
+| 28 | Grading dispatch worker + release-when-done | 🔴 | ⬜ | `GradingWorker` class, writes `grade_results` + `grade_results_internal` |
+| 29 | Full Results screen (web) | 🟢 | ⬜ | Teacher web table: per-student-per-question marks |
+| 30 | Class Diagnosis generation + screen | 🟡 | ⬜ | `generateClassDiagnosis()`, web screen reads `class_diagnosis_snapshot` |
+| 31 | Student Progress + answer evidence viewer | 🟡 | ⬜ | `GET /api/v1/evidence/answer-images/:id` (signed URL), progress screen |
+
+---
+
+## Stage 2 — Payments and Credits (Blocks 32–35)
+
+| # | Name | Mode | Status | Key output |
+|---|------|------|--------|-----------|
+| 32 | Purchase order + SSLCOMMERZ checkout init | 🔴 | ⬜ | `POST /api/v1/payments/orders`, checkout session |
+| 33 | Webhook receiver + fulfillment | 🔴 | ⬜ | `POST /api/v1/webhooks/sslcommerz`, fulfillment transaction |
+| 34 | Credit lot grant + spend (real creditChecker) | 🔴 | ⬜ | `packages/credits/src/index.ts` — `grantCredits()`, `spendCredits()`, `realCreditChecker` |
+| 35 | Teacher top-up UI + admin refund/grant | 🔴 | ⬜ | Top-up web+Expo screens, `POST /api/v1/admin/refunds`, `POST /api/v1/admin/credit-grants` |
+
+---
+
+## Stage 3 — Real Grading + Launch (Blocks 36–40)
+
+| # | Name | Mode | Status | Key output |
+|---|------|------|--------|-----------|
+| 36 | Wire real grader + AI cost instrumentation | 🔴 | ⬜ | Per-teacher feature flag, `ai_provider_calls` rows, `isRealGradingEnabledFor()` |
+| 37 | Prompt registry + CI eval gate | 🔴 | ⬜ | `packages/grading/src/prompts/v1.ts`, `pnpm eval` CI gate |
+| 38 | Push tokens + result-ready/held notifications | 🟢 | ⬜ | `POST /api/v1/push/register`, notification worker consuming `notification_events` |
+| 39 | Admin support dashboard (web) | 🟢 | ⬜ | Web admin UI, `scripts/bootstrap-admin.ts` |
+| 40 | Launch readiness (load + backup + rate limits) | 🟢 | ⬜ | `docs/runbooks/launch-readiness.md` |
+
+---
+
+## Stage 4 — Student Self-Practice (Blocks 41–44)
+
+| # | Name | Mode | Status | Key output |
+|---|------|------|--------|-----------|
+| 41 | Paper pack purchase + fulfillment | 🔴 | ⬜ | Reuses Block 32 endpoints with `product_type = 'paper_pack_*'` |
+| 42 | Self-practice session + PDF upload + parse | 🟡 | ⬜ | `POST /api/v1/self-practice/sessions` |
+| 43 | Self-practice capture + upload + grading | 🟢 | ⬜ | Reuses Blocks 24, 25, 28 |
+| 44 | Result sharing + revocation | 🟡 | ⬜ | `POST /api/v1/self-practice/sessions/:id/share` |
+
+---
+
+## Key schema reference (Blocks 08–09 output)
+
+All migrations live in `supabase/migrations/`. The prefix number controls apply order.
+
+| Migration file | Tables created |
+|----------------|---------------|
+| `001_identity.sql` | `auth_user_roles`, `teachers`, `students`, `admin_users` |
+| `002_classroom.sql` | `batches`, `enrollments` |
+| `003_assignments.sql` | `assignments`, `assignment_questions`, `assignment_deliveries` |
+| `004_submissions.sql` | `submissions`, `submission_answers`, `answer_uploads`, `answer_upload_images`, `grade_results`, `grade_results_internal` + `enforce_grade_results_release_invariant` trigger |
+| `005_processing.sql` | `batch_processing_runs`, `worker_jobs`, `ai_provider_calls`, `delivery_grading_snapshot` |
+| `006_payments.sql` | `purchase_orders`, `payment_attempts`, `teacher_plan_periods`, `credit_lots`, `credit_transactions`, `payment_webhook_events`, `fulfillments`, `payment_refunds` + `prevent_update_delete()` trigger function |
+| `007_admin_and_notify.sql` | `notifications`, `admin_audit_logs`, `push_tokens`, `idempotency_keys` + `jsonb_has_only_keys()` helper |
+| `008_queue.sql` | pgmq extension + queues (`enrollment_events`, `delivery_events`, `grading_jobs`, `notification_events`) + pg_cron extension + `enqueue_grading_job()`, `read_queue_once()`, `pop_queue_once()` functions |
+
+**Append-only tables** (DELETE and UPDATE both blocked by trigger):
+- `credit_transactions` — financial ledger
+- `admin_audit_logs` — security audit trail
+- `payment_refunds` — refund ledger
+
+**Split tables** (sensitive fields separated for column-level access control):
+- `grade_results` (student/teacher visible) + `grade_results_internal` (service-role only: `raw_model_output`, `confidence_score`, `prompt_version`, `model_id`)
+- `assignment_deliveries.questions_snapshot` (student-safe) + `delivery_grading_snapshot` (worker/teacher only: mark scheme)

@@ -1,17 +1,46 @@
 # submissions
 
 owner: Monir
-lifecycle: planned
+lifecycle: schema_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-05-27 @ 4713393
+last_verified: 2026-05-28 @ block-09
 
 ## purpose
 
-Owns submission lifecycle, answer upload state, reopen rules, deadline locking, and result-release visibility.
+Owns submission lifecycle, answer upload state, reopen rules, deadline locking, and result-release visibility. Also owns the processing infrastructure (batch runs and worker jobs) that drives grading.
+
+## schema_tables
+
+Submissions and uploads — `supabase/migrations/004_submissions.sql`:
+
+| Table | Purpose |
+|-------|---------|
+| `submissions` | One student's overall work for one delivery. Status machine: `not_started` → `in_progress` → `submitted` → `locked_for_processing` → `results_ready` (or `missed_not_submitted`). |
+| `submission_answers` | Pre-created slot per question per submission. Status: `not_started`, `uploaded`, `blank`, `graded`, `input_unreadable`, `system_failure`. |
+| `answer_uploads` | One logical handwritten answer (1–10 pages) for one question. `is_current` flag; partial UNIQUE on `(submission_answer_id) WHERE is_current = true`. |
+| `answer_upload_images` | One image file inside one upload. `page_order`, `storage_path`, `sha256`. |
+| `grade_results` | AI grading output — student/teacher-visible fields. `results_released_at` may only be set once the parent submission is `results_ready`. **Append-safe: results_released_at is immutable once set** (enforced by `enforce_grade_results_release_invariant` trigger). |
+| `grade_results_internal` | 1:1 with `grade_results`. Holds `raw_model_output`, `confidence_score`, `prompt_version`, `model_id`. ON DELETE CASCADE from `grade_results`. Service-role only; no RLS for authenticated roles. |
+
+Processing infrastructure — `supabase/migrations/005_processing.sql`:
+
+| Table | Purpose |
+|-------|---------|
+| `batch_processing_runs` | One row per delivery (UNIQUE on `assignment_delivery_id`). Tracks `pending_count`, credit spend, status (`ready_to_evaluate`, `held_inactive_plan`, `held_insufficient_credits`, `processing`, `completed`, `failed_system_error`). All retries update this row in place. |
+| `worker_jobs` | Ledger row for every job sent to PGMQ. Idempotency via UNIQUE on `idempotency_key`. Status: `pending` → `queued` → `running` → `succeeded` / `retry_wait` / `dead_letter`. |
+| `ai_provider_calls` | Append-only observability log for every AI API call (grading, extraction, etc). Linked to `grade_results.ai_provider_call_id`. |
+| `delivery_grading_snapshot` | 1:1 with `assignment_deliveries`. Holds mark scheme per question (`per_question jsonb`, `schema_version int`). Worker/service only; RLS will exclude students. |
+
+Key constraints on submissions:
+- `UNIQUE (student_id, assignment_delivery_id)` on `submissions`
+- `UNIQUE (submission_id, assignment_question_id)` on `submission_answers`
+- `locked_at IS NOT NULL` only when `status IN ('locked_for_processing', 'results_ready')`
+- `status = 'missed_not_submitted'` must have `locked_at IS NULL`
 
 ## public_surface
 
-- `packages/domain/src/submissions/index.ts` currently exports no verified domain symbols.
+- `packages/domain/src/submissions/index.ts` — no verified domain symbols yet (placeholder).
+- DB tables in `004_submissions.sql` and `005_processing.sql` are the current stable surface.
 
 ## allowed_dependencies
 
@@ -27,15 +56,23 @@ Owns submission lifecycle, answer upload state, reopen rules, deadline locking, 
 
 ## key_files
 
+- `supabase/migrations/004_submissions.sql`
+- `supabase/migrations/005_processing.sql`
+- `supabase/migrations/008_queue.sql` (`enqueue_grading_job()` function)
+- `packages/db/tests/smoke-09.mjs` (35 steps; proves all critical constraints)
 - `packages/domain/src/submissions/index.ts`
-- `packages/domain/src/submissions/README.md`
-- `design/11-database-schema.md`
-- `design/12-rls-design.md`
+- `design/11-database-schema.md` §5–6 Submissions, answers, grade results
+- `design/07-state-machines-submission-and-payment.md`
 
 ## non_obvious_patterns
 
-- Student visibility is anchored by submission rows and release markers, not only by current enrollment state.
-- Blank answers, unreadable answers, and system failures have different downstream consequences.
+- **`grade_results_internal` has no authenticated RLS.** It is service-role-only. Even the teacher cannot read `raw_model_output` or `confidence_score` through the API.
+- **`results_released_at` is enforced by a DB trigger**, not just application discipline. Inserting or updating with a non-null `results_released_at` when the parent submission is not `results_ready` will raise an exception. Once set, it is immutable.
+- **`batch_processing_runs` UNIQUE on `assignment_delivery_id` is a full unique**, not partial. Only one run ever per delivery. Retries (e.g., after `failed_system_error`) update the existing row in-place (`retry_count++`). A second insert for the same delivery will conflict.
+- **`pending_count`** on `batch_processing_runs` is the atomic counter Block 28 decrements. When it reaches 0, the winning worker releases all results in the same transaction.
+- **Credit spend and PGMQ enqueue are one transaction** via `enqueue_grading_job()`. The function inserts the `worker_jobs` ledger row first (with idempotency key), then spends credits, then calls `pgmq.send()`. If any step fails, the entire transaction rolls back.
+- **`delivery_grading_snapshot.per_question`** must be a JSON array of `{question_number, mark_scheme_text}`. `schema_version = 1` is required. Block 28's grading worker reads this to build the `GradingContext`.
+- **`input_unreadable` consumes a teacher credit; `system_failure` does not.** This affects credit reconciliation logic in Block 27/28.
 
 ## common_modification_recipes
 

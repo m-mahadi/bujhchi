@@ -1,17 +1,40 @@
 # billing
 
 owner: Monir
-lifecycle: planned
+lifecycle: schema_complete
 blast_radius_unit: plans, credits, purchases, refunds, and teacher entitlement state
-last_verified: 2026-05-27 @ 4713393
+last_verified: 2026-05-28 @ block-09
 
 ## purpose
 
 Owns plan state, credit lots, credit spend and restore rules, purchase fulfillment, and refund-side business decisions.
 
+## schema_tables
+
+All in `supabase/migrations/006_payments.sql`:
+
+| Table | Purpose |
+|-------|---------|
+| `purchase_orders` | Immutable purchase intent. `item_snapshot` (JSONB) is frozen at creation time — fulfillment must use this snapshot, not live pricing. `status` (`pending`/`paid`/`expired`/`cancelled`/`refunded`). |
+| `payment_attempts` | One concrete payment attempt. `provider` (`sslcommerz`/`apple_iap`/`admin_manual`). `provider_response` is service-only. |
+| `teacher_plan_periods` | One paid 30-day plan period. Controls whether a teacher can spend credits. `status` (`active`/`expired`/`revoked`). |
+| `credit_lots` | One bucket of credits. `origin` (`included`/`topup`/`admin_granted`). `remaining_amount` mutated only alongside a `credit_transactions` row. |
+| `credit_transactions` | **Append-only** financial ledger. `transaction_type` (`grant`, `spend`, `restore`, `admin_adjustment`, `expiry`, `revoke`, `clawback`). UPDATE and DELETE both blocked by trigger. |
+| `payment_webhook_events` | Raw inbound provider events. `UNIQUE (provider, idempotency_key)` deduplicates webhooks before any fulfillment logic runs. |
+| `fulfillments` | Exactly-once benefit delivery. `UNIQUE (purchase_order_id)`. Exactly one of `teacher_plan_period_id`, `credit_lot_id`, or `paper_pack_id` is set per row. |
+| `payment_refunds` | **Append-only** refund ledger. `admin_user_id NOT NULL`. UPDATE and DELETE blocked by trigger. |
+
+Key constraints:
+- `credit_lots.remaining_amount >= 0 AND remaining_amount <= granted_amount`
+- `credit_lots`: `origin = 'included'` requires `teacher_plan_period_id IS NOT NULL`; `origin = 'topup'` requires `purchase_order_id IS NOT NULL`
+- `credit_transactions`: UNIQUE partial index on `(batch_processing_run_id, answer_upload_id) WHERE transaction_type = 'spend' AND answer_upload_id IS NOT NULL` — prevents double-charging a single answer
+- `purchase_orders`: `status = 'paid'` requires `paid_payment_attempt_id IS NOT NULL AND paid_at IS NOT NULL`
+
 ## public_surface
 
-- `packages/domain/src/billing/index.ts` currently exports no verified domain symbols.
+- `packages/domain/src/billing/index.ts` — no verified domain symbols yet (placeholder).
+- DB tables in `006_payments.sql` are the stable surface for Block 27 (credit spend), Block 33 (fulfillment), Block 34 (real creditChecker).
+- `enqueue_grading_job()` in `008_queue.sql` is the single transactional path for credit spend at grading time.
 
 ## allowed_dependencies
 
@@ -26,21 +49,29 @@ Owns plan state, credit lots, credit spend and restore rules, purchase fulfillme
 
 ## key_files
 
+- `supabase/migrations/006_payments.sql`
+- `supabase/migrations/008_queue.sql` (`enqueue_grading_job()` — atomic credit spend + enqueue)
+- `packages/db/tests/smoke-09.mjs` (proves plan/credit/fulfillment chain and append-only guards)
 - `packages/domain/src/billing/index.ts`
-- `packages/domain/src/billing/README.md`
-- `design/11-database-schema.md`
-- `design/12-rls-design.md`
+- `design/11-database-schema.md` §7–8 Teacher billing and payments
+- `design/07-state-machines-submission-and-payment.md`
 
 ## non_obvious_patterns
 
-- Credit spend and processing enqueue must remain transactionally aligned in later blocks.
-- Billing rules are high-risk and should stay explicit even when the implementation is still thin.
+- **Credit spend order is canonical**: included lots first; then topup lots by earliest `expires_at`; then `created_at ASC`; then `id ASC` as final tie-breaker. No spend of topup lots while teacher plan is inactive.
+- **`credit_transactions` is append-only** — both UPDATE and DELETE are blocked by a trigger. Admin refunds use a `clawback` transaction (negative `delta_amount`) rather than deleting or modifying existing rows.
+- **`payment_refunds` is also append-only** — same trigger protection. Refund state evolves via `status` field; old rows are never mutated.
+- **Webhook idempotency key must be derived AFTER signature validation**, not before. Deriving the key before validation would allow forged webhooks to pollute the `payment_webhook_events` dedup table and potentially block real callbacks.
+- **`enqueue_grading_job()` is the only correct path for credit spend at grading time.** It atomically: (1) inserts `worker_jobs` ledger row, (2) verifies plan active with `SELECT FOR UPDATE` on `teacher_plan_periods`, (3) decrements `credit_lots.remaining_amount`, (4) inserts `credit_transactions` spend row, (5) calls `pgmq.send()`. The idempotency key prevents double-spend on replay.
+- **`fulfillments.paper_pack_id` has no FK** until the `paper_packs` table is created in Block 41 (AUG-15). The check constraint still enforces non-null when `fulfillment_type = 'paper_pack'`.
+- **Admin-granted plan periods do not require `purchase_order_id`** (nullable on `teacher_plan_periods`). But they still need a matching `credit_lot` with `origin = 'admin_granted'`.
 
 ## common_modification_recipes
 
 - Read payment, credit, and refund design sections before changing billing rules.
-- Keep provider-specific behavior in integrations, not in domain exports.
+- Keep provider-specific behavior in `packages/integrations`, not in domain exports.
 - Update the consumer registry before changing any stable billing surface.
+- Any new `transaction_type` value needs to be added to the CHECK constraint on `credit_transactions`.
 
 ## what_breaks_if_wrong
 

@@ -16,17 +16,22 @@ Do not start a separate project folder. This folder is the repo root.
 apps/       product apps: web, mobile, worker
 packages/   shared code packages
 design/     product and architecture source of truth
-docs/       implementation notes, workflow notes, module docs, decisions
+docs/       module compasses, workflow notes, decisions, runbooks
+supabase/   local config + migrations
 reference/  prototypes, spikes, handoffs, past papers, old notes
 ```
 
 Most coding should happen in `apps/` and `packages/`.
 
-Most planning should start from:
+## Where to start (for humans and agents)
 
-1. `design/99999-build-order.md`
-2. `docs/implementation/01-build-order.md`
-3. `docs/START-HERE.md`
+1. **`AGENTS.md`** — current block status, tool roles, validation commands.
+2. **`docs/ai/block-status.md`** — full 44-block status table + schema reference.
+3. **`design/99999-build-order.md`** — original block-by-block plan and conventions.
+4. **`docs/ai/compass/<module>.md`** — per-module ownership, schema tables, non-obvious patterns. Read the compass for any module you're about to touch.
+5. **`docs/ai/consumer-registry.yaml`** — every stable public surface and its consumers. Check before changing any API/type.
+
+`docs/implementation/` contains older planning notes that pre-date the current block-based workflow; read for context only.
 
 ## Current Build Stance
 
@@ -54,11 +59,11 @@ The design docs point to this shape:
 ## Existing material
 
 - `design/` contains the product, architecture, schema, RLS, API, and workflow design.
-- `docs/implementation/` contains earlier implementation planning notes.
-- `reference/prototypes/phase-1-grading-prototype/` contains existing grading prototype code.
-- `reference/prototypes/teacher-dashboard/` contains earlier UI mock/prototype material.
+- `supabase/migrations/` contains the eight migrations produced by Blocks 08–09 (identity → queues).
+- `packages/grading/` is the most mature implementation module — `grade()` adapter, eval runner, 20-case eval dataset.
+- `packages/db/tests/` contains the smoke tests that gate each migration block.
+- `reference/prototypes/phase-1-grading-prototype/` contains the legacy grading prototype (do not edit).
 - `reference/past-papers/` contains sample papers used for prototype and eval work.
 - `reference/handoffs/` contains old handoff notes.
-- `reference/spikes/` contains exploratory spike projects.
 
 Generated dependencies, local tool state, build artifacts, APKs, and secrets are intentionally ignored by git.

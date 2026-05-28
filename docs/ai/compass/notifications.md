@@ -1,17 +1,35 @@
 # notifications
 
 owner: Monir
-lifecycle: planned
+lifecycle: schema_complete
 blast_radius_unit: notification fanout, recipient privacy, and support visibility
-last_verified: 2026-05-27 @ 4713393
+last_verified: 2026-05-28 @ block-09
 
 ## purpose
 
-Owns notification eligibility, redaction rules, delivery intent, and future notification job semantics.
+Owns notification eligibility, payload redaction rules, delivery intent, and push token registration. The transport adapter (Expo Push API) is in `packages/integrations` and is built in Block 38.
+
+## schema_tables
+
+All in `supabase/migrations/007_admin_and_notify.sql`:
+
+| Table | Purpose |
+|-------|---------|
+| `notifications` | In-app notification record. `metadata` is strictly key-limited by a DB check constraint — only `type`, `target_table`, `target_id`, `secondary_target_id` are allowed. No marks, names, feedback, or file paths in metadata. |
+| `push_tokens` | Expo push token registration. `UNIQUE (user_id, expo_push_token)`. `platform` CHECK (`android`, `ios`). |
+
+Key constraints:
+- `notifications.metadata` — enforced by `public.jsonb_has_only_keys()` helper function; rejects any key outside the allowlist at the DB layer
+- `notifications.user_type` CHECK (`teacher`, `student`, `admin`)
+- `push_tokens`: `platform` CHECK (`android`, `ios`)
+
+PGMQ queues (in `supabase/migrations/008_queue.sql`):
+- `notification_events` — Block 28 publishes `RunCompletedEvent` here after results release; Block 38's notification worker consumes it
 
 ## public_surface
 
-- `packages/domain/src/notifications/index.ts` currently exports no verified domain symbols.
+- `packages/domain/src/notifications/index.ts` — no verified domain symbols yet (placeholder).
+- `notifications` and `push_tokens` DB tables are the stable surface for Block 38.
 
 ## allowed_dependencies
 
@@ -26,15 +44,19 @@ Owns notification eligibility, redaction rules, delivery intent, and future noti
 
 ## key_files
 
+- `supabase/migrations/007_admin_and_notify.sql`
+- `supabase/migrations/008_queue.sql` (`notification_events` queue)
+- `packages/db/tests/smoke-09.mjs` (proves metadata allowlist check)
 - `packages/domain/src/notifications/index.ts`
-- `packages/domain/src/notifications/README.md`
-- `design/11-database-schema.md`
-- `design/12-rls-design.md`
+- `design/11-database-schema.md` — notifications section
+- `design/99999-build-order.md` Block 38
 
 ## non_obvious_patterns
 
-- Notification rows are durable product state; provider delivery adapters come later.
-- Redaction and audience rules matter as much as transport success.
+- **Notification metadata is strictly allowlisted at the DB layer.** The `jsonb_has_only_keys()` check function rejects any metadata object with a key outside `['type', 'target_table', 'target_id', 'secondary_target_id']`. This is a privacy and security invariant: marks, student names, feedback text, payment details, and file paths must never appear in notification rows.
+- **Notification payload sanitization is not optional.** The Expo push payload (Block 38) must be equally sanitized — only event type and IDs.
+- **`notifications` rows are durable product state**, not ephemeral transport records. A notification row records that the event happened and who should see it; the push delivery adapter is a separate concern.
+- **Block 28 enqueues `RunCompletedEvent` post-commit**, not inside the grading transaction. If the enqueue fails, a recovery sweep re-enqueues based on `batch_processing_runs` rows with `status = 'completed'` and no matching notification record.
 
 ## common_modification_recipes
 

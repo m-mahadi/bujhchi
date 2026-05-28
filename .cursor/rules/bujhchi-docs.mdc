@@ -1,0 +1,81 @@
+---
+description: How to use Bujhchi's agent-facing documentation system —
+  where to read before starting a block, what to update after each
+  accepted block, and the cross-doc invariants that keep the docs from
+  going stale.
+alwaysApply: true
+---
+
+# Bujhchi docs workflow
+
+Use this rule to navigate the agent-facing docs. Do not duplicate those docs here; update the source files they point to.
+
+For block execution discipline, use `.cursor/rules/bujhchi-blocks.mdc`. For DB/RLS changes, use `.cursor/rules/db-rls.mdc`.
+
+## Doc system map
+
+| File | Purpose |
+|---|---|
+| `AGENTS.md` | Current block, tool roles, validation commands |
+| `docs/ai/block-status.md` | All 44 blocks + schema reference |
+| `docs/ai/module-compass.md` | Short repo map |
+| `docs/ai/compass/<module>.md` | Per-module owner, schema, patterns, traps |
+| `docs/ai/consumer-registry.yaml` | Every stable surface and its consumers |
+| `docs/workflows/block-XX-*-mini-spec.md` | Per-block spec when one exists |
+
+## When starting a session
+
+1. Read `AGENTS.md` first. Establish the block number, mode, what is committed, and what is complete but uncommitted.
+2. Open `docs/ai/block-status.md` and find the row for the target block.
+3. Read `docs/workflows/block-XX-*-mini-spec.md` if it exists. Treat its "Allowed paths" as the scope boundary.
+4. For each module the block touches, read `docs/ai/compass/<module>.md` end-to-end. Pay special attention to `non_obvious_patterns` and `schema_tables`.
+5. Before changing any exported function, DB function, queue, or type, grep `docs/ai/consumer-registry.yaml` for the surface name and check the consumers list.
+
+## After acceptance — required updates
+
+For every accepted block, update these files in order:
+
+1. `AGENTS.md` "Current state" - bump committed and complete markers.
+2. `docs/ai/block-status.md` - flip the row's status symbol and append the key output paths column.
+3. For each module changed, update `docs/ai/compass/<module>.md` - bump `last_verified: YYYY-MM-DD @ <block-id-or-commit-sha>` and update `lifecycle` if it advanced.
+4. If the block added schema, update the affected compass file's `schema_tables` section and add a row to `docs/ai/block-status.md` "Key schema reference".
+5. If the block added a stable public surface, update `docs/ai/consumer-registry.yaml` with `status`, `description`, `defined_in`, and `consumers`.
+6. If the block added migrations, update the migration list in `packages/db/README.md`.
+
+## Cross-doc invariants (do not violate)
+
+- Shared TS types live only in `@bujhchi/types`. DB row types live only in `@bujhchi/db`. Never duplicate.
+- A compass file's `lifecycle` must match reality: if the migration is in `supabase/migrations/`, lifecycle is at least `schema_complete`. If runtime code calling it exists, lifecycle is `active`.
+- `consumer-registry.yaml` entries must reference files that exist. Planned surfaces use `status: planned` and `defined_in: <path> (Block XX)`.
+- `docs/ai/block-status.md` rows and `AGENTS.md` current state must agree on which blocks are committed vs. complete-uncommitted.
+- Never claim a table exists in a migration file without grepping the file first. `class_diagnosis_snapshot_history` does not exist in current migrations; it was deferred out of Block 08 and not picked up in Block 09. Add it before Block 30.
+
+## When to stop and ask
+
+- A compass file's `lifecycle` would have to skip a state, such as `planned` to `active` without `schema_complete`.
+- The block changes a stable surface that has critical consumers in `docs/ai/consumer-registry.yaml`.
+- The block's mini-spec contradicts the compass file's `non_obvious_patterns`.
+- A table named in `design/11-database-schema.md` is missing from all current migrations. Treat it as likely deferred and confirm the intended block.
+
+## Templates
+
+### Template: compass `schema_tables` row
+
+| `<table_name>` | <one-line purpose>. Key constraints: <UNIQUE / CHECK / FK notes>. |
+
+### Template: `consumer-registry.yaml` entry
+
+```yaml
+"<package>:<surface>":
+  status: stable | planned
+  description: "<one sentence>"
+  defined_in: <file path>
+  consumers:
+    - module: <consumer module>
+      fields_used: [<field>, <field>]
+      critical: true | false
+```
+
+### Template: `block-status.md` row update
+
+| NN | <Block name> | <mode> | <status symbol> | <new key output paths> |

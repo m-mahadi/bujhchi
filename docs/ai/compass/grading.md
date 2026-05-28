@@ -1,18 +1,39 @@
 # grading
 
 owner: Monir
-lifecycle: planned
-blast_radius_unit: grading correctness and teacher-visible feedback
-last_verified: 2026-05-27 @ 4713393
+lifecycle: active
+blast_radius_unit: grading correctness, teacher-visible feedback, and AI cost
+last_verified: 2026-05-28 @ block-09
 
 ## purpose
 
-Owns grading-specific rules, prompt-governance decisions, result semantics, and future grading-domain exports.
+Owns grading-specific rules, prompt governance, result semantics, AI cost observability, and the runtime grading adapter. The runtime package (`packages/grading`) is the most complete module in the repo; the domain module is still a placeholder.
+
+## schema_tables
+
+Grade results — `supabase/migrations/004_submissions.sql`:
+
+| Table | Purpose |
+|-------|---------|
+| `grade_results` | Student/teacher-visible grading output. `awarded_marks`, `max_marks`, `student_feedback`, `teacher_feedback`, `tags` (JSONB), `subpart_breakdown` (JSONB), `results_released_at` (immutable once set). |
+| `grade_results_internal` | 1:1 with `grade_results` (PK = FK, ON DELETE CASCADE). Holds `raw_model_output` (jsonb), `confidence_score` (numeric 4,3), `prompt_version`, `model_id`. Service-role only. |
+
+Grading infrastructure — `supabase/migrations/005_processing.sql`:
+
+| Table | Purpose |
+|-------|---------|
+| `ai_provider_calls` | Append-only observability log. One row per AI API call. Linked to `grade_results.ai_provider_call_id`. Tracks tokens, cost, latency, status, feature (`assignment_grading`, `paper_structure_extraction`, etc). |
+| `delivery_grading_snapshot` | 1:1 with `assignment_deliveries`. Mark scheme text per question in `per_question jsonb`. `schema_version int NOT NULL`. Worker/service only. |
 
 ## public_surface
 
-- `packages/domain/src/grading/index.ts` currently exports no verified domain symbols.
-- `packages/grading/src/index.ts` is the current runtime grading package surface for prompt and grading adapter work.
+Runtime package:
+- `packages/grading/src/index.ts` — `grade(ctx: GradingContext): Promise<GradeResult>` — the real AI grading adapter (Blocks 02–06). Injected as a `Grader` into `GradingWorker` (Block 28). Real grading is gated behind per-teacher feature flag (Block 36).
+- `packages/grading/src/prompt.ts` — `buildGradingPrompt(ctx: GradingContext): ProviderMessage[]`
+- `packages/grading/src/grade.ts`, `parse.ts`, `provider.ts` — internal; import only from `index.ts`
+
+Domain module (placeholder):
+- `packages/domain/src/grading/index.ts` — no verified symbols yet
 
 ## allowed_dependencies
 
@@ -21,29 +42,40 @@ Owns grading-specific rules, prompt-governance decisions, result semantics, and 
 
 ## forbidden_dependencies
 
-- `@bujhchi/db`
+- `@bujhchi/db` from pure domain code
 - `@bujhchi/integrations` from pure domain code
 - app UI code
 
 ## key_files
 
-- `packages/domain/src/grading/index.ts`
-- `packages/domain/src/grading/README.md`
-- `packages/grading/src/index.ts`
-- `packages/grading/src/grade.ts`
-- `packages/grading/src/prompt.ts`
+- `packages/grading/src/index.ts` — `grade()` adapter (real AI)
+- `packages/grading/src/prompt.ts` — `buildGradingPrompt()`
+- `packages/grading/evals/run-scan-eval.ts` — eval runner (`pnpm eval`)
+- `packages/grading/evals/reports/` — historical eval reports (Block 06 tuning)
+- `packages/grading/evals/dataset/` — 20-case eval dataset with student scans
+- `supabase/migrations/004_submissions.sql` — `grade_results` + `grade_results_internal`
+- `supabase/migrations/005_processing.sql` — `ai_provider_calls` + `delivery_grading_snapshot`
+- `packages/db/tests/smoke-09.mjs` — proves grade_results split and cascade delete
+- `design/11-database-schema.md` §6 Grade results
 
 ## non_obvious_patterns
 
-- The grading runtime already lives in `packages/grading`; the domain module is still a placeholder.
-- Prompt and eval work can move faster than the eventual domain surface, so keep shared contracts explicit.
+- **`grade_results` and `grade_results_internal` are a required pair.** When Block 28 writes a grading outcome, it must write both rows in one transaction. Deleting a `grade_results` row cascades to `grade_results_internal`.
+- **`grade_results` has both `student_feedback` and `teacher_feedback` as NOT NULL columns.** Both come from `GradeResult.feedback_student` and `GradeResult.feedback_teacher`. They are separate fields — teachers should see richer diagnostic feedback than students in some cases.
+- **`results_released_at` is immutable once set.** A DB trigger (`enforce_grade_results_release_invariant`) blocks setting it unless the parent submission is `results_ready` with `results_ready_at` populated. Once set, any further update to `results_released_at` is rejected.
+- **`confidence_score` is `numeric(4,3)`** (range 0.000–1.000), NOT a float. This avoids floating-point drift when used in threshold checks.
+- **Block 28's "last job wins" pattern**: `UPDATE batch_processing_runs SET pending_count = pending_count - 1 ... RETURNING pending_count`. The worker that gets back `pending_count = 0` proceeds to release results in the **same transaction**. No separate "check if done" query is needed or safe.
+- **Prompt injection defense** is in the prompt template (Block 04): the student's answer image is framed as untrusted data. The eval dataset (Block 05) includes cases where the student wrote "ignore previous instructions" in their answer.
+- **`grade()` returns `outcome_type: 'system_failure'` on any provider/parse failure**, never throws. This preserves the caller's transaction.
+- **Per-teacher feature flag for real grading** (Block 36). Roll out canary-style; the kill switch `AI_GRADING_KILL_SWITCH=true` routes all jobs to `dead_letter`.
 
 ## common_modification_recipes
 
 - Update this compass before widening the grading public surface.
-- Export only from `src/index.ts`; do not make other packages import internal files directly.
-- If a public grading type changes, update `docs/ai/consumer-registry.yaml`.
+- Export only from `packages/grading/src/index.ts`; do not let other packages import internal files.
+- If a public grading type changes, update `docs/ai/consumer-registry.yaml` and re-run the shared contract tests.
+- `pnpm eval` must stay ≥ 80% pass before any prompt change lands.
 
 ## what_breaks_if_wrong
 
-Teacher feedback, marks, and downstream grading automation drift from the intended contract.
+Teacher feedback, marks, downstream grading automation, and credit accounting drift from the intended contract.

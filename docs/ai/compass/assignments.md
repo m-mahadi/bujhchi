@@ -1,17 +1,39 @@
 # assignments
 
 owner: Monir
-lifecycle: planned
+lifecycle: schema_complete
 blast_radius_unit: assignment authoring, publishing, and delivery snapshots
-last_verified: 2026-05-27 @ 4713393
+last_verified: 2026-05-28 @ block-08
 
 ## purpose
 
 Owns reusable assignment content, delivery rules, frozen snapshots, deadlines, and assignment processing state transitions.
 
+## schema_tables
+
+All in `supabase/migrations/003_assignments.sql`:
+
+| Table | Purpose |
+|-------|---------|
+| `assignments` | Reusable teacher-owned content. Has `extraction_status` (`pending`→`extracting`→`extracted`→`confirmed`→`failed`) and `status` (`draft`/`ready`/`archived`) |
+| `assignment_questions` | Selected questions inside an assignment. Holds `max_marks`, `display_order`, subpart JSONB. Locked after delivery. |
+| `assignment_deliveries` | One concrete release of one assignment to one batch. Holds frozen `questions_snapshot` (student-safe), `class_diagnosis_snapshot`, deadline, status. |
+
+**Deferred:** `class_diagnosis_snapshot_history` is named in `design/11-database-schema.md` §4 but was explicitly deferred out of Block 08 (mini-spec line 17) and was not picked up in Block 09 either. It's needed only when admin regenerates a Class Diagnosis. Add it before Block 30 (Class Diagnosis generation).
+
+Key constraints:
+- `assignment_questions(assignment_id, display_order)` UNIQUE
+- `assignment_deliveries(assignment_id, batch_id)` UNIQUE — one delivery per assignment-batch pair in V1
+- `assignment_deliveries.status` CHECK (`draft`, `published`, `closed`, `held`, `processing`, `completed`, `failed`)
+
+**Snapshot split** (set at publish, Block 22):
+- `assignment_deliveries.questions_snapshot` — student-safe (question text, marks; NO mark scheme)
+- `delivery_grading_snapshot` (in `005_processing.sql`) — worker/teacher only (mark scheme text)
+
 ## public_surface
 
-- `packages/domain/src/assignments/index.ts` currently exports no verified domain symbols.
+- `packages/domain/src/assignments/index.ts` — no verified domain symbols yet (placeholder).
+- DB tables in `003_assignments.sql` are the current stable surface.
 
 ## allowed_dependencies
 
@@ -27,15 +49,20 @@ Owns reusable assignment content, delivery rules, frozen snapshots, deadlines, a
 
 ## key_files
 
+- `supabase/migrations/003_assignments.sql`
+- `supabase/migrations/005_processing.sql` (`delivery_grading_snapshot` table)
+- `packages/db/tests/smoke-08.mjs`
 - `packages/domain/src/assignments/index.ts`
-- `packages/domain/src/assignments/README.md`
-- `design/11-database-schema.md`
+- `design/11-database-schema.md` §3–4 Assignments and deliveries
 - `design/12-rls-design.md`
 
 ## non_obvious_patterns
 
-- Assignment content is separate from delivery; published snapshots must not drift with later edits.
-- Class diagnosis is a delivery snapshot, not reusable assignment metadata.
+- **Assignment content is separate from delivery.** `assignments` + `assignment_questions` are reusable. `assignment_deliveries` is the concrete, time-bound release. Editing an assignment after delivery is blocked by convention; to change delivered content, duplicate the assignment.
+- **`questions_snapshot` is frozen at publish.** It lives on `assignment_deliveries` and must NOT drift with later edits to `assignment_questions`.
+- **Mark scheme is separated into `delivery_grading_snapshot`** (in `005_processing.sql`) for column-level access control. Students must never see mark scheme text. Block 22 writes both snapshots atomically.
+- **Class Diagnosis is a stable snapshot**, not a live query. `class_diagnosis_snapshot` is generated once after grading (Block 30) and stored. Admin regeneration (`admin_regenerate_class_diagnosis()`) must write the prior snapshot to `class_diagnosis_snapshot_history` first.
+- **`held` delivery status is derived** from the latest active `batch_processing_runs.status`. The two must be kept in sync; do not update one without the other.
 
 ## common_modification_recipes
 

@@ -16,11 +16,15 @@ Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (alw
 
 ## Current state
 
-- **Committed blocks:** 01–06 (shared types, grading prototype, image-capture spike, prompt builder, eval dataset, eval runner + `grade()` adapter).
-- **Latest commit:** `f773240 Add founder tool workflow guide`.
-- **Block 07 complete (pending Docker validation):** Monorepo + Supabase local + typegen. Mini-spec at `docs/workflows/block-07-monorepo-supabase-typegen-mini-spec.md`. Mode: 🟢 Lean. `pnpm install` and `pnpm test:grading` pass; `pnpm migrate` / `pnpm db:types` require Docker + local Supabase.
-- **Next:** Block 08 (migrations part 1 — identity + classroom + assignment), 🟡 Standard.
+- **Committed blocks:** 01–07 (shared types, first grading call, image-capture spike, grading prompt v1, eval dataset, eval runner + `grade()` adapter, monorepo + Supabase local + typegen).
+- **Latest commit:** `9e661ff Rename workflow design docs to 901/902 numbering`.
+- **Block 08 complete (not yet committed):** Migrations part 1 — identity + classroom + assignment. Migrations `001_identity.sql` – `003_assignments.sql`. Smoke test `packages/db/tests/smoke-08.mjs` passes.
+- **Block 09 complete (not yet committed):** Migrations part 2 — submission + grading + payment + notify + queue. Migrations `004_submissions.sql` – `008_queue.sql`. All 35 smoke-test steps pass. See `docs/workflows/block-09-migrations-part-2-mini-spec.md`.
+- **Next:** Block 10 (RLS harness + identity/classroom policies), 🔴 Rigorous. Design: `design/12-rls-design.md`.
+- **Full block-by-block status:** `docs/ai/block-status.md` — read this before starting any new block.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
+
+Update this section after each accepted block. Don't let it go stale.
 
 Update this section after each accepted block. Don't let it go stale.
 
@@ -60,12 +64,19 @@ No tool plans, implements, reviews, and approves its own work. See `design/902-f
 
 ## Validation commands
 
+Shell: **PowerShell** on Windows. Use `$env:VAR = ...` syntax, not `export VAR=...`.
+
 - `pnpm install` — install workspace deps (pnpm, not npm).
 - `pnpm test` — run all package tests.
 - `pnpm test:grading` — run grading vitest (34 tests, must stay green).
 - `pnpm typecheck` — repo-wide typecheck.
-- `pnpm migrate` — apply Supabase migrations (needs Docker + local Supabase).
-- `pnpm db:types` — regenerate `packages/db/src/types.ts` from local schema.
+- `pnpm db:start` — start local Supabase (requires Docker Desktop running).
+- `pnpm exec supabase db reset --workdir .` — wipe and re-apply all migrations from scratch.
+- `pnpm migrate` — apply pending migrations against running local Supabase.
+- `pnpm db:types` — regenerate `packages/db/src/types.ts` from current schema.
+- `pnpm --filter @bujhchi/db typecheck` — typecheck the db package (catches broken generated types).
+- Block 08 smoke test (PowerShell): `$env:SUPABASE_SERVICE_ROLE_KEY = (pnpm exec supabase status -o json | ConvertFrom-Json).SERVICE_ROLE_KEY; node packages/db/tests/smoke-08.mjs`
+- Block 09 smoke test (PowerShell): `$env:SUPABASE_SERVICE_ROLE_KEY = (pnpm exec supabase status -o json | ConvertFrom-Json).SERVICE_ROLE_KEY; node packages/db/tests/smoke-09.mjs`
 
 ## Operating defaults
 

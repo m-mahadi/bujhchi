@@ -26,6 +26,8 @@ Thumbs.db
 .claude/
 .obsidian/
 .pi-ca-leash/
+supabase/.branches/
+supabase/.temp/
 
 # Generated/runtime data
 artifacts/

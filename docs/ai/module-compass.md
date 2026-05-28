@@ -2,6 +2,12 @@
 
 This file is the short repo map for agent-assisted work.
 
+**Start here when entering a new session:**
+- `AGENTS.md` — current block status, tool roles, validation commands
+- `docs/ai/block-status.md` — full 44-block completion table + schema reference
+- `docs/ai/consumer-registry.yaml` — all stable public surfaces and their consumers
+- `docs/ai/compass/<module>.md` — per-module ownership, schema tables, key files, non-obvious patterns
+
 ## Apps
 
 - `apps/web`: Next.js UI, admin/support UI, and `/api/v1` route handlers.
