@@ -11,8 +11,25 @@ Single-source view of all 44 build blocks.
 | 🏁 | Validated and complete; not yet committed |
 | ➡️ | Next block to build |
 | ⬜ | Not started |
+| 🔚 | Deferred to absolute end (post-beta) |
 
 ## Current position: Block 10 is next (🔴 Rigorous)
+
+## Payment strategy (load-bearing decision)
+
+**SSLCOMMERZ integration is deferred until after beta proves product-market fit.** During beta, all teacher credits are granted manually by admin via Block 35's `POST /api/v1/admin/credit-grants`. The schema already supports this path (`payment_attempts.provider = 'admin_manual'`, `credit_lots.origin = 'admin_granted'`).
+
+This shifts the block order:
+
+- **Block 32** (SSLCOMMERZ checkout init) — 🔚 deferred to absolute last block
+- **Block 33** (SSLCOMMERZ webhook + fulfillment) — 🔚 deferred to absolute last block
+- **Block 34** (credit grant + spend) — still required; `grantCredits()` works with `admin_granted` origin
+- **Block 35** (admin grant + top-up UI) — admin grant becomes the **primary path during beta**; top-up UI hidden behind "Contact us"
+- **Block 41** (paper pack purchase) — already AUG-15 scope; defer with 32/33
+
+During beta, the teacher CTA for "Buy credits" must NOT link to SSLCOMMERZ. Show a "Beta — contact us" message instead. Manual grant happens via admin dashboard or direct RPC.
+
+When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block with a full review pass and sandbox concurrency test. The append-only ledgers (`credit_transactions`, `payment_refunds`) and webhook idempotency (`payment_webhook_events.UNIQUE(provider, idempotency_key)`) catch most issues, but real money paths need real load testing.
 
 ---
 
