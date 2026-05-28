@@ -111,11 +111,22 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `001_identity.sql` | `auth_user_roles`, `teachers`, `students`, `admin_users` |
 | `002_classroom.sql` | `batches`, `enrollments` |
 | `003_assignments.sql` | `assignments`, `assignment_questions`, `assignment_deliveries` |
-| `004_submissions.sql` | `submissions`, `submission_answers`, `answer_uploads`, `answer_upload_images`, `grade_results`, `grade_results_internal` + `enforce_grade_results_release_invariant` trigger |
+| `004_submissions.sql` | `submissions`, `submission_answers`, `answer_uploads`, `answer_upload_images`, `grade_results`, `grade_results_internal` |
 | `005_processing.sql` | `batch_processing_runs`, `worker_jobs`, `ai_provider_calls`, `delivery_grading_snapshot` |
-| `006_payments.sql` | `purchase_orders`, `payment_attempts`, `teacher_plan_periods`, `credit_lots`, `credit_transactions`, `payment_webhook_events`, `fulfillments`, `payment_refunds` + `prevent_update_delete()` trigger function |
-| `007_admin_and_notify.sql` | `notifications`, `admin_audit_logs`, `push_tokens`, `idempotency_keys` + `jsonb_has_only_keys()` helper |
-| `008_queue.sql` | pgmq extension + queues (`enrollment_events`, `delivery_events`, `grading_jobs`, `notification_events`) + pg_cron extension + `enqueue_grading_job()`, `read_queue_once()`, `pop_queue_once()` functions |
+| `006_payments.sql` | `purchase_orders`, `payment_attempts`, `teacher_plan_periods`, `credit_lots`, `credit_transactions`, `payment_webhook_events`, `fulfillments`, `payment_refunds` |
+| `007_admin_and_notify.sql` | `notifications`, `admin_audit_logs`, `push_tokens`, `idempotency_keys` |
+| `008_queue.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+
+This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
+
+### Functions, triggers, and queues
+
+Not enforced by the drift checker (these aren't tables) — kept here for navigation:
+
+- **004:** `enforce_grade_results_release_invariant()` trigger — blocks setting `grade_results.results_released_at` until the parent submission is `results_ready`; immutable once set.
+- **006:** `prevent_update_delete()` trigger function — attached to `credit_transactions`, `payment_refunds`, and `admin_audit_logs` (the last via 007) as the append-only guard.
+- **007:** `jsonb_has_only_keys()` helper function — enforces the `notifications.metadata` allowlist.
+- **008:** pgmq + pg_cron extensions. Queues: `enrollment_events`, `delivery_events`, `grading_jobs`, `notification_events`. Functions: `enqueue_grading_job()`, `read_queue_once()`, `pop_queue_once()`.
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

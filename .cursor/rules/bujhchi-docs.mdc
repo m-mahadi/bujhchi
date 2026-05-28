@@ -49,6 +49,8 @@ For every accepted block, update these files in order:
 - `consumer-registry.yaml` entries must reference files that exist. Planned surfaces use `status: planned` and `defined_in: <path> (Block XX)`.
 - `docs/ai/block-status.md` rows and `AGENTS.md` current state must agree on which blocks are committed vs. complete-uncommitted.
 - Never claim a table exists in a migration file without grepping the file first. `class_diagnosis_snapshot_history` does not exist in current migrations; it was deferred out of Block 08 and not picked up in Block 09. Add it before Block 30.
+- `pnpm check:docs` enforces the `docs/ai/block-status.md` "Key schema reference" table against `supabase/migrations/*.sql`. Run it before opening a PR; CI runs it on every push.
+- Each high-risk block (payments, auth, grading, migrations, multi-service state) must produce `docs/release-readiness/block-XX.md` answering every item in `design/999. Workflow.md` §11. Block 09's filed audit is at `docs/release-readiness/block-09.md` — read it as a template.
 
 ## When to stop and ask
 

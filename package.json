@@ -22,7 +22,10 @@
     "db:status": "pnpm --filter @bujhchi/db db:status",
     "migrate": "pnpm --filter @bujhchi/db migrate",
     "db:types": "pnpm --filter @bujhchi/db typegen",
-    "test:grading": "pnpm --filter @bujhchi/grading test"
+    "test:grading": "pnpm --filter @bujhchi/grading test",
+    "smoke:08": "node packages/db/tests/smoke-08.mjs",
+    "smoke:09": "node packages/db/tests/smoke-09.mjs",
+    "check:docs": "node scripts/check-doc-drift.mjs"
   },
   "ts-node": {
     "require": [
