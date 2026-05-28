@@ -105,7 +105,7 @@ The July 2026 app may show a **Practice Papers - Coming Soon** shell, but it sho
 - Status fields are `TEXT` in the first implementation, with app-level enums and optional DB `CHECK` constraints.
 - Foreign keys should use `ON DELETE RESTRICT` by default. Bujhchi preserves history.
 - For high-read RLS paths, denormalized owner IDs are allowed when they make policies safer or faster.
-- V1 does not support one Supabase auth identity acting as both teacher and student. Enforce this with `auth_user_roles`, not only with cross-table triggers.
+- V1 does not support one Supabase auth identity acting as both teacher and student. Represent this with `auth_user_roles` and preserve it through service-owned profile creation flows; do not rely only on cross-table triggers.
 
 ---
 
@@ -113,7 +113,7 @@ The July 2026 app may show a **Practice Papers - Coming Soon** shell, but it sho
 
 ## `auth_user_roles`
 
-Race-free role guard for one Supabase auth identity.
+Role registry for one Supabase auth identity.
 
 | Column | Type | Notes |
 |---|---|---|
@@ -124,7 +124,7 @@ Race-free role guard for one Supabase auth identity.
 
 Rules:
 
-- One `auth.users.id` can have only one V1 role.
+- One `auth.users.id` can have only one V1 role. In V1 this invariant is preserved by service-owned profile creation flows, not by cross-table DB constraints alone.
 - Teacher/student/admin profile creation inserts the role row in the same transaction.
 - `admin_users` is the source of truth for `is_admin()`, but `auth_user_roles(role = 'admin')` must stay in sync with active admin membership.
 - Admin revoke removes/revokes both `admin_users` and the matching role row in one audited transaction.
@@ -226,7 +226,7 @@ Rules:
 
 - Archived batches are read-only by default.
 - Archived batches remain visible in history where needed.
-- `join_code` generation must use a cryptographically secure random source over a 32-character alphabet (digits 2-9 and uppercase consonants excluding O, I, L to avoid visual ambiguity) and a code length of 10 characters. Effective keyspace ≈ 32^10 ≈ 1.13 × 10^15. Generate, attempt insert, retry on unique-constraint conflict.
+- `join_code` generation must use a cryptographically secure random source over a 28-character unambiguous alphabet (digits 2-9 and uppercase consonants excluding O, I, and L to avoid visual ambiguity) and a code length of 10 characters. Effective keyspace ≈ 28^10 ≈ 2.96 × 10^14. Generate, attempt insert, retry on unique-constraint conflict.
 - Join-code preview/join endpoints must be backend functions with rate limits: per-IP 10 attempts/minute and 100 attempts/hour, per authenticated user 20 attempts/hour. Use sliding-window counters (not fixed calendar minute/hour buckets) to prevent boundary-burst attacks. Exceeding limits returns a generic "too many attempts" response without revealing whether the code exists. Response latency for "code exists" vs "code does not exist" must be uniform (constant-time comparison plus a small fixed processing delay) to prevent timing-based enumeration.
 - Join codes are rotatable. The teacher RPC `teacher_rotate_batch_join_code(batch_id)` generates a fresh code and updates `join_code` and `join_code_rotated_at`. Rotation requires an active teacher plan and `teachers.account_status = 'active'`. Suspended teachers cannot rotate. Already-`active` enrollments are unaffected by rotation. Rotation is the V1 affordance for a teacher who wants to stop new joiners (e.g., batch is full) without archiving.
 - Effect on pending requests: rotation does NOT auto-reject existing `enrollments` rows with `status = 'requested'` — these are legitimate prior join requests the teacher can still accept or reject. Rotation only invalidates the OLD code string for future join attempts. If the teacher wants to clear pending requests as well, they reject them explicitly via the standard accept/reject flow.

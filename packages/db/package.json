@@ -12,5 +12,8 @@
     "db:status": "node ./scripts/supabase.mjs status",
     "migrate": "node ./scripts/supabase.mjs migrate",
     "typegen": "node ./scripts/typegen.mjs"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.106.2"
   }
 }
