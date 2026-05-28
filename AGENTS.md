@@ -49,18 +49,19 @@ design/           product, architecture, schema, RLS, workflows
 reference/        old prototypes — IGNORED by AI context
 ```
 
-## Tool roles
+## Tool roles (by block mode)
 
-| Job | Tool |
-|---|---|
-| Mini-spec / contract | Claude Code (Opus) — `claude -p` |
-| Implementation | **Cursor** (you, by default) |
-| Adversarial review | OpenCode Kimi — `opencode run -m opencode-go/kimi-k2.6` |
-| Hidden tests (🔴 only) | OpenCode GLM — `opencode run -m opencode-go/glm-5.1` |
-| Bulk mechanical refactor | Codex (scarce, budgeted) |
-| Final approval | The user (Monir) |
+The block's mode (🟢/🟡/🔴 from `design/99999-build-order.md`) decides who conducts the work. Tool allocation is defined in `design/902-founder-tool-workflow.md`.
 
-No tool plans, implements, reviews, and approves its own work. See `design/902-founder-tool-workflow.md`.
+| Mode | Conductor | Plan | Implement | Review | Approve |
+|---|---|---|---|---|---|
+| 🟢 Lean | Cursor | Cursor mini-spec | Cursor | Cursor self-review | Monir |
+| 🟡 Standard | Cursor | Cursor mini-spec + error table | Cursor | Cursor self-review + 1 OpenCode Kimi pass | Monir |
+| 🔴 Rigorous | **Codex** (Cursor = fallback) | Claude Opus contract pack | Codex blind (Cursor fallback) | OpenCode Kimi contract + safety; GLM hidden tests | Monir |
+
+CLIs: Opus — `claude -p`; Kimi — `opencode run -m opencode-go/kimi-k2.6`; GLM — `opencode run -m opencode-go/glm-5.1`. Codex is reserved for 🔴 Rigorous (its conductor) and rare large mechanical refactors — keep it off 🟢/🟡 blocks.
+
+No tool plans, implements, reviews, and approves its own work. For 🟢/🟡, the human self-review (and the Kimi pass on 🟡) is the independent check; for 🔴, the full ritual enforces role separation.
 
 ## Validation commands
 

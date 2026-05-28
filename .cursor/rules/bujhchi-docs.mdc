@@ -41,6 +41,7 @@ For every accepted block, update these files in order:
 4. If the block added schema, update the affected compass file's `schema_tables` section and add a row to `docs/ai/block-status.md` "Key schema reference".
 5. If the block added a stable public surface, update `docs/ai/consumer-registry.yaml` with `status`, `description`, `defined_in`, and `consumers`.
 6. If the block added migrations, update the migration list in `packages/db/README.md`.
+7. Run the full entry-point sweep in "Drift prevention" before declaring done.
 
 ## Cross-doc invariants (do not violate)
 
@@ -49,8 +50,62 @@ For every accepted block, update these files in order:
 - `consumer-registry.yaml` entries must reference files that exist. Planned surfaces use `status: planned` and `defined_in: <path> (Block XX)`.
 - `docs/ai/block-status.md` rows and `AGENTS.md` current state must agree on which blocks are committed vs. complete-uncommitted.
 - Never claim a table exists in a migration file without grepping the file first. `class_diagnosis_snapshot_history` does not exist in current migrations; it was deferred out of Block 08 and not picked up in Block 09. Add it before Block 30.
-- `pnpm check:docs` enforces the `docs/ai/block-status.md` "Key schema reference" table against `supabase/migrations/*.sql`. Run it before opening a PR; CI runs it on every push.
-- Each high-risk block (payments, auth, grading, migrations, multi-service state) must produce `docs/release-readiness/block-XX.md` answering every item in `design/999. Workflow.md` §11. Block 09's filed audit is at `docs/release-readiness/block-09.md` — read it as a template.
+
+## Drift prevention
+
+### Two drift failure modes
+
+- **Quality drift**: docs claim something that is not true. Examples: a compass file claims a table or function exists when no migration creates it; `consumer-registry.yaml` lists `defined_in: <path>` for a missing path; `block-status.md` says a block is committed when `git log` says otherwise; `AGENTS.md` contradicts `block-status.md`.
+- **Doc drift**: schema reference vs. actual migrations divergence. This is the mechanical case of quality drift, now caught by `pnpm check:docs`.
+
+### Before claiming, verify
+
+Rule label: grep before you claim.
+
+1. Before claiming a table exists in a specific migration, run `grep -n "create table public.<name>" supabase/migrations/*.sql`.
+2. Before claiming a function exists in a specific file, run `grep -n "<function_name>" <file>`.
+3. Before claiming a public surface is `defined_in: <path>` in `consumer-registry.yaml`, confirm the file exists and contains the surface.
+4. Before claiming a block is committed in `AGENTS.md` or `block-status.md`, run `git log --oneline -10` and verify the commit landed.
+5. Before claiming a migration is the source of a constraint, trigger, or index, grep that migration.
+
+### Before opening a PR
+
+Run these locally, in order:
+
+1. `pnpm check:docs` - catches `block-status.md` vs. migrations drift.
+2. `pnpm typecheck` - catches TS regressions.
+3. `pnpm test:grading` - catches grading vitest regressions.
+4. If schema changed: `pnpm exec supabase db reset --workdir .`, then `pnpm db:types`, then `git diff --exit-code packages/db/src/types.ts` - catches forgotten type regeneration.
+5. If schema changed: `pnpm smoke:08` and `pnpm smoke:09` - catch schema invariant regressions.
+
+CI runs the same chain on every PR. Running it locally first is required because every failing CI push is visible to humans and wastes a cache cycle.
+
+### After acceptance — full entry-point sweep
+
+When a block lands, verify these entry-point files before declaring done:
+
+- `AGENTS.md` "Current state" - block list must match `git log`.
+- `README.md` "Where to start" pointer list - block names visible.
+- `docs/START-HERE.md` - no stale phase-language such as "first real coding pass".
+- `docs/ai/block-status.md` - row updated; schema reference updated if migrations were added.
+- `docs/ai/module-compass.md` - check only if a new module appeared.
+- `docs/ai/compass/<each-changed-module>.md` - `last_verified`, `lifecycle`, and `schema_tables`.
+- `docs/ai/consumer-registry.yaml` - every stable surface added.
+- `packages/<changed-package>/README.md` - easily forgotten; `packages/grading/README.md` was missing for nine blocks because no one checked.
+- `docs/runbooks/` - flag if any runbook becomes incorrect.
+- `docs/release-readiness/block-XX.md` - required for high-risk blocks per `design/999. Workflow.md` §11.
+
+### Release readiness
+
+For any high-risk block from `design/999. Workflow.md` §11, including payments, auth, grading, migrations, multi-service state, or security-sensitive features:
+
+1. Copy `docs/release-readiness/block-09.md` as the template.
+2. Save it as `docs/release-readiness/block-XX.md`.
+3. Answer every checklist item honestly. `N/A` is allowed only with a one-line reason.
+4. Carry the verdict line at the top: explicit accept/reject plus what blocks Stage advancement.
+5. Cross-reference deferred items by owning block number.
+
+A high-risk block is not accepted until the release readiness file is filed. For 🟢 Lean and 🟡 Standard blocks, items may be `N/A` with one-line reasons. For 🔴 Rigorous blocks, every item must be answered substantively.
 
 ## When to stop and ask
 

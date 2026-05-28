@@ -181,7 +181,7 @@ Every block connects to the multi-model workflow defined in `999. Workflow.md`. 
 
 ## Quick reference — all blocks
 
-Workflow mode legend — see `001-lean-workflow.md` for what each mode means:
+Workflow mode legend — see `901-lean-workflow.md` for what each mode means:
 - 🟢 **Lean** — mini-spec + self-review only
 - 🟡 **Standard** — mini-spec + error table + one adversarial Kimi pass
 - 🔴 **Rigorous** — full `999. Workflow.md` ritual

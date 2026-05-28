@@ -7,7 +7,7 @@ This document updates how Bujhchi uses AI tools day to day.
 It does **not** replace:
 
 - `design/99999-build-order.md` for deciding whether a block is `Lean`, `Standard`, or `Rigorous`
-- `design/001-lean-workflow.md` for what `Lean` means
+- `design/901-lean-workflow.md` for what `Lean` means
 - `design/999. Workflow.md` for the full high-risk ritual
 
 Instead, this document answers a narrower question:
@@ -19,7 +19,7 @@ Instead, this document answers a narrower question:
 ## Source of truth order
 
 1. `design/99999-build-order.md` decides the workflow mode for the block.
-2. `design/001-lean-workflow.md` defines the required `Lean` and `Standard` process shape.
+2. `design/901-lean-workflow.md` defines the required `Lean` and `Standard` process shape.
 3. `design/999. Workflow.md` defines the required `Rigorous` process shape.
 4. **This document** decides which tool fills each role inside those paths.
 
@@ -51,6 +51,18 @@ This matters because the workflow must fit the repo we have, not the repo we ima
 4. Let **Opus write the spec artifacts**. The founder should not have to write mini-specs by hand for normal blocks.
 5. Let **Kimi attack the work**, not decorate it.
 6. Keep `reference/` out of routine tool context unless the task is explicitly about mining old prototype behavior.
+
+---
+
+## Conductor by mode
+
+Who drives the block end to end depends on the mode:
+
+- **🟢 Lean → Cursor.** Cursor writes the mini-spec, implements, and self-reviews. No other tool.
+- **🟡 Standard → Cursor.** Cursor writes the mini-spec + error table, implements, self-reviews, and runs **one** OpenCode Kimi adversarial pass itself. No Codex, no Opus by default.
+- **🔴 Rigorous → Codex.** Codex is the conductor/harness for the full `999. Workflow.md` ritual (Opus contracts, GLM/Kimi tests + reviews, Codex blind implementation). **Cursor is the fallback** — small fix loops, navigation, or implementation only when the Codex path is blocked or the user routes the block to Cursor.
+
+This keeps Codex — the scarcest sub — off 🟢/🟡 work entirely and reserves it for the 🔴 blocks where its blind-implementation discipline and computer-use are worth the spend.
 
 ---
 
@@ -108,7 +120,7 @@ Examples from build order:
 
 ### Default chain
 
-1. **Opus writes a short mini-spec**
+1. **Cursor writes a short mini-spec**
    - 5-15 lines
    - what
    - input
@@ -123,6 +135,7 @@ Examples from build order:
 
 ### Lean rules
 
+- Cursor writes the mini-spec; no Opus.
 - No Kimi by default.
 - No Codex by default.
 - No full contract pack.
@@ -155,9 +168,9 @@ Move to `Standard` or `Rigorous`. Do not patch around it.
 
 ### Default chain
 
-1. **Opus writes the mini-spec and error table**
+1. **Cursor writes the mini-spec and error table**
 2. **Cursor implements**
-3. **Kimi does one adversarial pass**
+3. **Cursor runs one OpenCode Kimi adversarial pass**
    - "Does this match the spec?"
    - "Are the error codes correct?"
    - "What is the most obvious failure or abuse path?"
@@ -167,10 +180,10 @@ Move to `Standard` or `Rigorous`. Do not patch around it.
 
 ### Standard rules
 
-- Cursor is still the default implementer.
+- Cursor writes the spec, implements, and runs the one Kimi pass.
 - Kimi is mandatory once.
-- Codex is still not the default implementer.
-- Opus writes the spec, not the code.
+- Codex is not the Standard implementer (see the rare mechanical-refactor exception below).
+- Escalate to the full Opus/Codex ritual only by moving the block to 🔴 Rigorous.
 
 ### When Codex may be used in Standard
 
@@ -206,9 +219,11 @@ In practical tool terms:
 
 ### Rigorous tool policy
 
+- **Codex is the conductor/harness** — it runs the ritual and the other CLIs (see the Codex conductor skill).
 - Opus plans.
 - Kimi attacks.
 - Codex implements the first locked blind pass.
+- **Cursor is the fallback** implementer — small fix loops, navigation, or when the Codex path is blocked.
 - Founder approves.
 
 ### Rigorous fix-loop rule
@@ -283,9 +298,9 @@ Codex is the scarce resource.
 
 ### Hard cap
 
-- **Do not use Codex by default on green or yellow blocks.**
-- **Budget Codex for red blocks and rare mechanical exceptions.**
-- Aim for **no more than 3 Codex sessions per week**.
+- **Never use Codex on 🟢 Lean or 🟡 Standard blocks** (the rare large mechanical-refactor exception aside).
+- **Codex conducts 🔴 Rigorous blocks** and handles rare large mechanical refactors — nothing else.
+- Pace 🔴 blocks so Codex (the scarcest sub) doesn't run dry mid-week: aim for **at most 1–2 Rigorous blocks per week**, and fill the rest of the week with 🟢/🟡 work that never touches Codex.
 
 ### What counts as a justified Codex session
 
@@ -303,10 +318,10 @@ Opus should be used often enough to keep scope sharp, but not as a default coder
 
 ### Use Opus for
 
-- Lean mini-specs
-- Standard mini-specs + error tables
 - Rigorous contract packs
 - hard boundary decisions
+
+(Lean and Standard mini-specs are now written in Cursor, not Opus.)
 
 ### Do not use Opus for
 
@@ -354,22 +369,21 @@ If weekly limits are getting tight:
 ## Non-negotiable rules
 
 1. `reference/` is excluded from routine AI context.
-2. Opus writes specs; it does not own the implementation.
-3. Kimi reviews; it does not own the implementation.
-4. Codex is not the default implementer.
-5. Cursor is the daily workhorse.
-6. No tool approves its own work.
-7. Build-order mode decides ceremony level; this doc decides tool allocation.
+2. 🟢 Lean and 🟡 Standard are conducted in Cursor end to end; Codex never touches them (rare mechanical-refactor exception aside).
+3. 🔴 Rigorous is conducted through Codex (the harness); Cursor is the fallback.
+4. Opus writes 🔴 contracts; Cursor writes 🟢/🟡 specs. Neither owns final approval.
+5. Kimi reviews; it does not own the implementation.
+6. Cursor is the daily workhorse.
+7. No tool approves its own work.
+8. Build-order mode decides ceremony level; this doc decides tool allocation.
 
 ---
 
 ## Short version
 
-Use:
-
-- **Opus** to write the spec
-- **Cursor** to do most of the building
-- **Kimi** to attack yellow and red work
-- **Codex** only when blind implementation or large mechanical edits are worth spending scarce quota
+- **🟢 Lean / 🟡 Standard → Cursor** plans, implements, and self-reviews the whole block (Standard adds one Kimi pass Cursor runs itself). Codex never touches these.
+- **🔴 Rigorous → Codex** conducts the full ritual (Opus contracts, GLM/Kimi tests + reviews, Codex blind implementation); **Cursor is the fallback**.
+- **Kimi** ($5 OpenCode) is the cheap review engine for all 🟡 and 🔴 work.
+- Pace 🔴 blocks at 1–2/week and fill with 🟢/🟡 Cursor work so no sub runs dry mid-week.
 
 That is the founder-sustainable workflow for this repo.

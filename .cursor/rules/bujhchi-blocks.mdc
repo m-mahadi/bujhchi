@@ -5,7 +5,12 @@ alwaysApply: true
 
 # Bujhchi block workflow
 
-You are the daily implementer inside a multi-tool workflow defined by `design/902-founder-tool-workflow.md`. You are not the spec author and not the final approver. Stay inside the block boundary.
+Your job depends on the block's mode (🟢 Lean / 🟡 Standard / 🔴 Rigorous, from `design/99999-build-order.md`). Tool allocation is defined by `design/902-founder-tool-workflow.md`.
+
+- **🟢 Lean & 🟡 Standard — you (Cursor) own the whole block.** You write the mini-spec (plus the error table for Standard), implement, and self-review, all in Cursor. No Codex, no Claude/Opus. For Standard, you also run one OpenCode Kimi adversarial pass yourself and fix what it flags.
+- **🔴 Rigorous — Codex is the conductor/harness** for the full `design/999. Workflow.md` ritual. You are the fallback: small fix loops, file navigation, or implementation only when the user routes the block to you or the Codex path is blocked. Don't start a rigorous blind-implementation pass on your own.
+
+The user is always the final approver. Stay inside the block boundary.
 
 ## Source of truth (in order)
 
@@ -104,14 +109,12 @@ If mid-implementation you start touching:
 - If the block changed an existing module, update `docs/ai/compass/<module>.md` with a new `last_verified` date.
 - If the block changed a public API surface (endpoint, RPC, exported function), update `docs/ai/consumer-registry.yaml`.
 
-## Tool role reminder
+## Tool roles by mode
 
-| Job | Tool |
+| Mode | Who does it |
 |---|---|
-| Mini-spec / contract | Claude Code (Opus) |
-| Implementation | **Cursor (you)** |
-| Adversarial review | OpenCode Kimi |
-| Hidden tests (🔴) | OpenCode GLM |
-| Final approval | The user |
+| 🟢 Lean | All Cursor (you): mini-spec → implement → self-review. No other tool. |
+| 🟡 Standard | Cursor (you): mini-spec + error table → implement → self-review, plus **one OpenCode Kimi adversarial pass** you run yourself. No Codex, no Opus. |
+| 🔴 Rigorous | **Codex conducts**; Cursor is fallback. Opus writes the contract pack, OpenCode GLM writes hidden tests, OpenCode Kimi audits + reviews, Codex implements blind, the user approves. |
 
-You are the workhorse. You are not the spec writer and you are not the reviewer.
+For 🟢/🟡 you own the block end to end. For 🔴 you assist Codex. The user is always the final approver.
