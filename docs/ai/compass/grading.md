@@ -1,9 +1,9 @@
 # grading
 
 owner: Monir
-lifecycle: active
+lifecycle: fake_complete
 blast_radius_unit: grading correctness, teacher-visible feedback, and AI cost
-last_verified: 2026-05-28 @ block-09
+last_verified: 2026-05-31 @ block-12
 
 ## purpose
 
@@ -29,6 +29,8 @@ Grading infrastructure — `supabase/migrations/005_processing.sql`:
 
 Runtime package:
 - `packages/grading/src/index.ts` — `grade(ctx: GradingContext): Promise<GradeResult>` — the real AI grading adapter (Blocks 02–06). Injected as a `Grader` into `GradingWorker` (Block 28). Real grading is gated behind per-teacher feature flag (Block 36).
+- `packages/grading/src/fake.ts` — `fakeGrade(ctx: GradingContext): Promise<GradeResult>` — deterministic Stage 1 fake. No provider calls, no DB access, no mutation of context or buffers.
+- `packages/grading/src/fake-credit.ts` — `alwaysOkCreditChecker()` — deterministic Stage 1 credit checker fake.
 - `packages/grading/src/prompt.ts` — `buildGradingPrompt(ctx: GradingContext): ProviderMessage[]`
 - `packages/grading/src/grade.ts`, `parse.ts`, `provider.ts` — internal; import only from `index.ts`
 
@@ -49,6 +51,9 @@ Domain module (placeholder):
 ## key_files
 
 - `packages/grading/src/index.ts` — `grade()` adapter (real AI)
+- `packages/grading/src/fake.ts`
+- `packages/grading/src/fake-credit.ts`
+- `packages/grading/tests/contracts/`
 - `packages/grading/src/prompt.ts` — `buildGradingPrompt()`
 - `packages/grading/evals/run-scan-eval.ts` — eval runner (`pnpm eval`)
 - `packages/grading/evals/reports/` — historical eval reports (Block 06 tuning)
@@ -67,6 +72,8 @@ Domain module (placeholder):
 - **Block 28's "last job wins" pattern**: `UPDATE batch_processing_runs SET pending_count = pending_count - 1 ... RETURNING pending_count`. The worker that gets back `pending_count = 0` proceeds to release results in the **same transaction**. No separate "check if done" query is needed or safe.
 - **Prompt injection defense** is in the prompt template (Block 04): the student's answer image is framed as untrusted data. The eval dataset (Block 05) includes cases where the student wrote "ignore previous instructions" in their answer.
 - **`grade()` returns `outcome_type: 'system_failure'` on any provider/parse failure**, never throws. This preserves the caller's transaction.
+- **Fakes must pass the same contract harness as real adapters.** Block 12 added reusable Grader and CreditChecker contract suites. Blocks 34 and 36 must run the same suites against real implementations.
+- **`fakeGrade` is deterministic and deliberately boring.** No random/time/provider/DB reads. Valid image input gets `floor(max_marks * 0.7)`, no images gets `blank`, and invalid max marks gets `system_failure`.
 - **Per-teacher feature flag for real grading** (Block 36). Roll out canary-style; the kill switch `AI_GRADING_KILL_SWITCH=true` routes all jobs to `dead_letter`.
 
 ## common_modification_recipes

@@ -1,9 +1,9 @@
 # admin
 
 owner: Monir
-lifecycle: schema_complete
+lifecycle: signup_api_complete
 blast_radius_unit: support repair flows, audit integrity, and high-risk manual actions
-last_verified: 2026-05-28 @ block-09
+last_verified: 2026-05-31 @ block-13
 
 ## purpose
 
@@ -27,6 +27,8 @@ Key constraints:
 
 - `packages/domain/src/admin/index.ts` — no verified domain symbols yet (placeholder).
 - DB tables in `007_admin_and_notify.sql` are the stable surface for Block 35 (admin UI), Block 39 (admin dashboard).
+- Block 11 RLS lets active, non-revoked admins read audit/support rows, while keeping `idempotency_keys` service/API-only.
+- Block 13 signup APIs use `idempotency_keys` for 24-hour signup replay protection and write `admin_audit_logs.action_type = 'auth_signup_compensation_failed'` only when auth/profile compensation requires manual repair.
 
 ## allowed_dependencies
 
@@ -43,7 +45,12 @@ Key constraints:
 ## key_files
 
 - `supabase/migrations/007_admin_and_notify.sql`
+- `supabase/migrations/013_rls_payments_notify_admin.sql`
+- `apps/web/src/lib/api/idempotency.ts`
+- `apps/web/src/lib/auth/signup.ts`
 - `packages/db/tests/smoke-09.mjs` (proves audit log append-only guard; idempotency uniqueness)
+- `packages/db/tests/rls-11.mjs`
+- `apps/web/tests/auth-signup.test.ts`
 - `packages/domain/src/admin/index.ts`
 - `design/11-database-schema.md` §admin and admin_audit_logs
 - `design/12-rls-design.md`
@@ -56,7 +63,10 @@ Key constraints:
 - **First admin is created via a bootstrap script** (`scripts/bootstrap-admin.ts`), not via the API. Requires `SUPABASE_SERVICE_ROLE_KEY`. Subsequent admins are created from the admin dashboard (Block 39) by an existing admin.
 - **Admin step-up auth** (Block 35): mutations on admin endpoints require `X-Step-Up-Token` header. The admin must have re-entered their password within the last 5 minutes.
 - **Idempotency cache** (`idempotency_keys`) should be checked at the start of every state-changing POST. The flow: (1) attempt insert on `(scope, idempotency_key)` — if conflict, return cached response. (2) If insert succeeds (status = `in_flight`), process, then update to `succeeded`/`failed` with response.
+- **`idempotency_keys` has no authenticated direct access.** API handlers own reads/writes with server credentials; client/admin JWTs must not inspect or mutate the cache directly.
 - **`request_hash`** on `idempotency_keys` is a hash of the request body. If a client reuses an idempotency key with a different body, the server should reject with 422 rather than replaying the cached response from the different request.
+- Signup idempotency scopes are route-specific (`POST:/api/v1/auth/teacher/signup`, `POST:/api/v1/auth/student/signup`). Matching `in_flight` rows return `IDEMPOTENCY_IN_PROGRESS` instead of calling Supabase Auth again.
+- Signup compensation audit rows must not include passwords, refresh tokens, access tokens, or provider response bodies.
 
 ## common_modification_recipes
 

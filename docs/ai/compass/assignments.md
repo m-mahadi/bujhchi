@@ -1,9 +1,9 @@
 # assignments
 
 owner: Monir
-lifecycle: schema_complete
+lifecycle: rls_complete
 blast_radius_unit: assignment authoring, publishing, and delivery snapshots
-last_verified: 2026-05-28 @ block-08
+last_verified: 2026-05-31 @ block-11
 
 ## purpose
 
@@ -34,6 +34,7 @@ Key constraints:
 
 - `packages/domain/src/assignments/index.ts` — no verified domain symbols yet (placeholder).
 - DB tables in `003_assignments.sql` are the current stable surface.
+- Raw assignment tables are admin-support visible only through authenticated RLS. Teacher/student assignment and delivery reads must use future sanitized API/RPC surfaces, not direct table access.
 
 ## allowed_dependencies
 
@@ -51,7 +52,9 @@ Key constraints:
 
 - `supabase/migrations/003_assignments.sql`
 - `supabase/migrations/005_processing.sql` (`delivery_grading_snapshot` table)
+- `supabase/migrations/011_rls_assignments.sql`
 - `packages/db/tests/smoke-08.mjs`
+- `packages/db/tests/rls-11.mjs`
 - `packages/domain/src/assignments/index.ts`
 - `design/11-database-schema.md` §3–4 Assignments and deliveries
 - `design/12-rls-design.md`
@@ -60,6 +63,8 @@ Key constraints:
 
 - **Assignment content is separate from delivery.** `assignments` + `assignment_questions` are reusable. `assignment_deliveries` is the concrete, time-bound release. Editing an assignment after delivery is blocked by convention; to change delivered content, duplicate the assignment.
 - **`questions_snapshot` is frozen at publish.** It lives on `assignment_deliveries` and must NOT drift with later edits to `assignment_questions`.
+- **Block 11 enforces delivery immutability in the database.** Once a delivery exists, assignment content/question fields are blocked from mutation; after publish, `questions_snapshot` is immutable.
+- **Raw delivery rows are not the student/teacher API.** Block 11 intentionally grants normal users no direct `assignments`, `assignment_questions`, or `assignment_deliveries` access. Future blocks must expose sanitized views/RPCs deliberately.
 - **Mark scheme is separated into `delivery_grading_snapshot`** (in `005_processing.sql`) for column-level access control. Students must never see mark scheme text. Block 22 writes both snapshots atomically.
 - **Class Diagnosis is a stable snapshot**, not a live query. `class_diagnosis_snapshot` is generated once after grading (Block 30) and stored. Admin regeneration (`admin_regenerate_class_diagnosis()`) must write the prior snapshot to `class_diagnosis_snapshot_history` first.
 - **`held` delivery status is derived** from the latest active `batch_processing_runs.status`. The two must be kept in sync; do not update one without the other.

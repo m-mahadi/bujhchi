@@ -529,7 +529,7 @@ Column names and types must match `11-database-schema.md` exactly.
 
 **Type:** schema · **Depends on:** 08, 09
 
-**Output — `packages/db/tests/rls.ts`** (helpers):
+**Output — `packages/db/tests/rls.mjs`** (helpers):
 ```ts
 function asTeacher(id: string): SupabaseClient
 function asStudent(id: string): SupabaseClient
@@ -542,8 +542,8 @@ async function assertAllowed(q: Promise<any>): Promise<void>
 ```
 
 **Output — migrations:**
-- `008_rls_identity.sql` — policies on `auth_user_roles`, `teachers`, `students`, `admin_users`
-- `009_rls_classroom.sql` — policies on `batches`, `enrollments`
+- `009_rls_identity.sql` — policies on `auth_user_roles`, `teachers`, `students`, `admin_users`
+- `010_rls_classroom.sql` — policies on `batches`, `enrollments`
 
 **Tests (must all pass):**
 - teacher reads own teacher row, not others'
@@ -562,13 +562,13 @@ async function assertAllowed(q: Promise<any>): Promise<void>
 **Type:** schema · **Depends on:** 10
 
 **Output — migrations:**
-- `010_rls_assignments.sql` — `assignments`, `assignment_questions`, `assignment_deliveries`, `submissions`, `submission_answers`, `answer_uploads`, `answer_upload_images`, `grade_results`. **`grade_results_internal` and `delivery_grading_snapshot` have NO authenticated-role policies — service_role/worker only.**
-- `011_rls_processing.sql` — `batch_processing_runs`, `worker_jobs`, `ai_provider_calls`, `idempotency_keys` (worker/admin/service only)
-- `012_rls_payments.sql` — `teacher_plan_periods`, `credit_lots`, `credit_transactions`, `purchase_orders`, `payment_attempts`, `fulfillments`, **`payment_webhook_events`** (service_role only)
+- `011_rls_assignments.sql` — `assignments`, `assignment_questions`, `assignment_deliveries`, `submissions`, `submission_answers`, `answer_uploads`, `answer_upload_images`, `grade_results`. **`grade_results_internal` and `delivery_grading_snapshot` have NO authenticated-role policies — service_role/worker only.**
+- `012_rls_submissions_processing.sql` — `submissions`, `submission_answers`, `answer_uploads`, `answer_upload_images`, `grade_results`, `batch_processing_runs`, `worker_jobs`, `ai_provider_calls` (mixed-sensitive raw tables locked down; sanitized result surfaces are future work)
+- `013_rls_payments_notify_admin.sql` — `teacher_plan_periods`, `credit_lots`, `credit_transactions`, `purchase_orders`, `payment_attempts`, `fulfillments`, **`payment_webhook_events`**, notifications, push tokens, idempotency, and audit tables
 
 **Key tests:**
 - student cannot read another student's `answer_uploads` or `grade_results`
-- student cannot read own `grade_results` until `results_released_at` is set
+- student cannot read raw `grade_results` directly before or after release; future sanitized surfaces own released results
 - teacher cannot read submissions from another teacher's batch
 - expired teacher cannot read `grade_results` or class diagnosis snapshots
 - no client can directly insert `purchase_orders.status = 'paid'` (a trigger or check rejects it)
@@ -588,6 +588,7 @@ async function assertAllowed(q: Promise<any>): Promise<void>
 // concurrent test runs don't collide on unique constraints
 async function seedTeacher(): Promise<{ teacher; authToken }>
 async function seedStudent(): Promise<{ student; authToken }>
+async function seedTeacherPlanPeriod(teacherId: string): Promise<TeacherPlanPeriodRow>
 async function seedBatch(teacherId: string): Promise<BatchRow>
 async function seedEnrollment(batchId: string, studentId: string): Promise<EnrollmentRow>
 async function seedAssignment(teacherId: string): Promise<AssignmentRow>
@@ -601,7 +602,7 @@ export const fakeGrade: Grader = async (ctx) => {
   // deterministic: same input → same output
   // if answer_images.length === 0 → outcome_type: 'blank'
   // if ctx.question_max_marks === 0 → outcome_type: 'system_failure'
-  // else marks_awarded = floor(max_marks * 0.7), plausible feedback
+  // else marks_awarded = floor(max_marks * 0.7), plausible student + teacher feedback
 }
 ```
 

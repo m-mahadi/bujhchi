@@ -3179,6 +3179,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_signup_identity: {
+        Args: {
+          p_auth_user_id: string
+          p_email: string
+          p_full_name: string
+          p_role: string
+        }
+        Returns: {
+          email: string
+          profile_id: string
+          role: string
+        }[]
+      }
       enqueue_grading_job: {
         Args: {
           p_answer_upload_id: string
@@ -3226,6 +3239,32 @@ export type Database = {
           read_ct: number
           vt: string
         }[]
+      }
+      teacher_set_enrollment_status: {
+        Args: { p_enrollment_id: string; p_status: string }
+        Returns: {
+          batch_id: string
+          created_at: string
+          id: string
+          joined_at: string | null
+          last_activated_at: string | null
+          left_at: string | null
+          rejected_at: string | null
+          removed_at: string | null
+          removed_by_teacher_id: string | null
+          requested_at: string | null
+          responded_at: string | null
+          status: string
+          student_id: string
+          updated_at: string
+          with_access_revoked: boolean
+        }
+        SetofOptions: {
+          from: "*"
+          to: "enrollments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {

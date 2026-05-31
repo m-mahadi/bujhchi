@@ -12,21 +12,22 @@ You are working on **Bujhchi**, a teacher-led AI assessment platform for O/A-Lev
 6. `docs/ai/compass/` — per-module ownership and patterns.
 7. `docs/ai/consumer-registry.yaml` — blast-radius tracking for public surfaces.
 
-Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (always on) and file-scoped rules in `.cursor/rules/`.
+Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (always on) and file-scoped rules in `.cursor/rules/`. For Monir's Cursor run of Blocks 14-18, use `docs/workflows/cursor-handoff-blocks-14-18.md`: Claude Code Opus plans first, Cursor Composer 2.5 implements, Kimi reviews Standard blocks, and Block 13 is not rerun.
 
 ## Current state
 
-- **Committed blocks:** 01–07 (shared types, first grading call, image-capture spike, grading prompt v1, eval dataset, eval runner + `grade()` adapter, monorepo + Supabase local + typegen).
-- **Latest commit:** `9e661ff Rename workflow design docs to 901/902 numbering`.
-- **Block 08 complete (not yet committed):** Migrations part 1 — identity + classroom + assignment. Migrations `001_identity.sql` – `003_assignments.sql`. Smoke test `packages/db/tests/smoke-08.mjs` passes.
-- **Block 09 complete (not yet committed):** Migrations part 2 — submission + grading + payment + notify + queue. Migrations `004_submissions.sql` – `008_queue.sql`. All 35 smoke-test steps pass. See `docs/workflows/block-09-migrations-part-2-mini-spec.md`.
-- **Next:** Block 10 (RLS harness + identity/classroom policies), 🔴 Rigorous. Design: `design/12-rls-design.md`.
+- **Committed blocks:** 01–09 (through submission, grading, payment, notify, and queue migrations).
+- **Latest commit:** `7e2163b Docs: tighten Bujhchi workflow and drift rules`.
+- **Blocks 10-13 complete (not yet committed):** RLS harness + identity/classroom policies; assignment/submission/processing/payment/notification RLS; seed fixtures; deterministic grading and credit fakes; teacher/student signup APIs plus password reset request API. Migrations `009_rls_identity.sql` through `014_signup_identity_rpc.sql`; `packages/db/tests/rls.mjs`, `packages/db/tests/rls-11.mjs`, `packages/db/tests/seeds.ts`, and `apps/web/tests/auth-signup.test.ts` pass with real Supabase Auth JWT clients.
+- **Next:** Block 14 (Login + session web), 🟢 Lean.
 - **Full block-by-block status:** `docs/ai/block-status.md` — read this before starting any new block.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
 
 Update this section after each accepted block. Don't let it go stale.
 
-Update this section after each accepted block. Don't let it go stale.
+## Cursor handoff
+
+`docs/workflows/cursor-handoff-blocks-14-18.md` is ready for the next Cursor run. It contains copy/paste prompts for Claude Code Opus planning, Cursor Composer 2.5 implementation, and Kimi review for Blocks 14-18. Block 13 is complete; do not rerun it.
 
 ## Repo shape
 
@@ -78,6 +79,11 @@ Shell: **PowerShell** on Windows. Use `$env:VAR = ...` syntax, not `export VAR=.
 - `pnpm --filter @bujhchi/db typecheck` — typecheck the db package (catches broken generated types).
 - Block 08 smoke test (PowerShell): `$env:SUPABASE_SERVICE_ROLE_KEY = (pnpm exec supabase status -o json | ConvertFrom-Json).SERVICE_ROLE_KEY; node packages/db/tests/smoke-08.mjs`
 - Block 09 smoke test (PowerShell): `$env:SUPABASE_SERVICE_ROLE_KEY = (pnpm exec supabase status -o json | ConvertFrom-Json).SERVICE_ROLE_KEY; node packages/db/tests/smoke-09.mjs`
+- Block 10 RLS test (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; node packages/db/tests/rls.mjs`
+- Block 11 RLS test (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; node packages/db/tests/rls-11.mjs`
+- Block 12 seed smoke (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; pnpm smoke:12`
+- Block 13 signup API tests (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; $env:NEXT_PUBLIC_SUPABASE_URL = $status.API_URL; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY = $status.ANON_KEY; pnpm --filter apps-web test`
+- `pnpm db:seed` — creates one teacher with active included credits, one batch, one delivery with a grading snapshot, and three enrolled students with submissions.
 
 ## Operating defaults
 

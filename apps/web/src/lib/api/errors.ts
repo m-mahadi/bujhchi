@@ -1,0 +1,40 @@
+import type { FieldError } from "@bujhchi/contracts";
+
+export type ApiErrorCode =
+  | "VALIDATION_FAILED"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "IDEMPOTENCY_KEY_REUSED"
+  | "IDEMPOTENCY_IN_PROGRESS"
+  | "EMAIL_ALREADY_REGISTERED"
+  | "SIGNUP_DISABLED"
+  | "RATE_LIMIT_EXCEEDED"
+  | "AUTH_PROVIDER_UNAVAILABLE"
+  | "PROFILE_CREATE_FAILED"
+  | "COMPENSATION_PENDING"
+  | "PASSWORD_RESET_UNAVAILABLE"
+  | "INTERNAL_ERROR";
+
+export interface ApiErrorBody {
+  error: {
+    code: ApiErrorCode;
+    message: string;
+    details?: FieldError[];
+    request_id: string;
+  };
+}
+
+export function createErrorBody(
+  code: ApiErrorCode,
+  message: string,
+  requestId: string,
+  details?: FieldError[],
+): ApiErrorBody {
+  return {
+    error: {
+      code,
+      message,
+      ...(details && details.length > 0 ? { details } : {}),
+      request_id: requestId,
+    },
+  };
+}

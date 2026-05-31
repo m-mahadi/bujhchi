@@ -10,6 +10,12 @@ Your job depends on the block's mode (🟢 Lean / 🟡 Standard / 🔴 Rigorous,
 - **🟢 Lean & 🟡 Standard — you (Cursor) own the whole block.** You write the mini-spec (plus the error table for Standard), implement, and self-review, all in Cursor. No Codex, no Claude/Opus. For Standard, you also run one OpenCode Kimi adversarial pass yourself and fix what it flags.
 - **🔴 Rigorous — Codex is the conductor/harness** for the full `design/999. Workflow.md` ritual. You are the fallback: small fix loops, file navigation, or implementation only when the user routes the block to you or the Codex path is blocked. Don't start a rigorous blind-implementation pass on your own.
 
+## Active user-directed handoff
+
+For Blocks 14-18, Monir is intentionally running the work in Cursor with Claude Code Opus planning first and Cursor Composer 2.5 implementation. Use `docs/workflows/cursor-handoff-blocks-14-18.md` as the runbook and prompt pack for that sequence. This is a local override of the default "no Opus for Lean/Standard" rule for these blocks only.
+
+Do not rerun or rewrite Block 13 from this handoff. Block 13 is complete locally; use it as the upstream auth surface for Blocks 14 and 15.
+
 The user is always the final approver. Stay inside the block boundary.
 
 ## Source of truth (in order)

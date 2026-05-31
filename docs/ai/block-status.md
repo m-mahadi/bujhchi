@@ -13,7 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 10 is next (🔴 Rigorous)
+## Current position: Block 14 is next (🟢 Lean)
+
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. For this user-directed run, Claude Code Opus writes each plan first, Cursor Composer 2.5 implements, Kimi reviews Standard blocks, and Block 13 remains done/upstream.
 
 ## Payment strategy (load-bearing decision)
 
@@ -51,11 +53,11 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | # | Name | Mode | Status | Key output |
 |---|------|------|--------|-----------|
 | 07 | Monorepo + Supabase local + typegen | 🟢 | ✅ | `pnpm-workspace.yaml`, `supabase/config.toml`, `packages/db/scripts/`, `docs/ai/compass/` (10 module compasses), `docs/ai/consumer-registry.yaml` |
-| 08 | Migrations part 1 (identity + classroom + assignment) | 🟡 | 🏁 | `supabase/migrations/001_identity.sql` – `003_assignments.sql`, `packages/db/tests/smoke-08.mjs` |
-| 09 | Migrations part 2 (submission + grading + payment + notify + queue) | 🟡 | 🏁 | `supabase/migrations/004_submissions.sql` – `008_queue.sql`, `packages/db/tests/smoke-09.mjs` (35 steps) |
-| 10 | RLS harness + identity/classroom policies | 🔴 | ➡️ | `supabase/migrations/008_rls_identity.sql`, `009_rls_classroom.sql`, `packages/db/tests/rls.ts` |
-| 11 | RLS assignment/submission/payment policies | 🔴 | ⬜ | `supabase/migrations/010_rls_assignments.sql` – `012_rls_payments.sql` |
-| 12 | Seed fixtures + fakeGrade + fakeCreditChecker | 🟢 | ⬜ | `packages/db/seeds/`, `packages/grading/src/fake.ts`, `packages/grading/src/fake-credit.ts` |
+| 08 | Migrations part 1 (identity + classroom + assignment) | 🟡 | ✅ | `supabase/migrations/001_identity.sql` – `003_assignments.sql`, `packages/db/tests/smoke-08.mjs` |
+| 09 | Migrations part 2 (submission + grading + payment + notify + queue) | 🟡 | ✅ | `supabase/migrations/004_submissions.sql` – `008_queue.sql`, `packages/db/tests/smoke-09.mjs` (35 steps) |
+| 10 | RLS harness + identity/classroom policies | 🔴 | 🏁 | `supabase/migrations/009_rls_identity.sql`, `010_rls_classroom.sql`, `packages/db/tests/rls.mjs` |
+| 11 | RLS assignment/submission/payment policies | 🔴 | 🏁 | `supabase/migrations/011_rls_assignments.sql` – `013_rls_payments_notify_admin.sql`, `packages/db/tests/rls-11.mjs` |
+| 12 | Seed fixtures + fakeGrade + fakeCreditChecker | 🟢 | 🏁 | `packages/db/seeds/`, `packages/db/tests/seeds.ts`, `packages/grading/src/fake.ts`, `packages/grading/src/fake-credit.ts` |
 
 ---
 
@@ -63,7 +65,7 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 
 | # | Name | Mode | Status | Key output |
 |---|------|------|--------|-----------|
-| 13 | Teacher + student signup APIs | 🔴 | ⬜ | `POST /api/v1/auth/teacher/signup`, `POST /api/v1/auth/student/signup` |
+| 13 | Teacher + student signup APIs | 🔴 | 🏁 | `POST /api/v1/auth/teacher/signup`, `POST /api/v1/auth/student/signup`, `POST /api/v1/auth/password-reset` |
 | 14 | Login + session (web) | 🟢 | ⬜ | Next.js login page + teacher/student home |
 | 15 | Login + session (Expo) | 🟢 | ⬜ | Expo login screen, SecureStore session |
 | 16 | Batch create + join code | 🟡 | ⬜ | `POST /api/v1/batches`, `POST /api/v1/batches/:id/regenerate-join-code` |
@@ -133,6 +135,12 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `006_payments.sql` | `purchase_orders`, `payment_attempts`, `teacher_plan_periods`, `credit_lots`, `credit_transactions`, `payment_webhook_events`, `fulfillments`, `payment_refunds` |
 | `007_admin_and_notify.sql` | `notifications`, `admin_audit_logs`, `push_tokens`, `idempotency_keys` |
 | `008_queue.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `009_rls_identity.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `010_rls_classroom.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `011_rls_assignments.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `012_rls_submissions_processing.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `013_rls_payments_notify_admin.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `014_signup_identity_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 
 This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
 
@@ -144,6 +152,12 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **006:** `prevent_update_delete()` trigger function — attached to `credit_transactions`, `payment_refunds`, and `admin_audit_logs` (the last via 007) as the append-only guard.
 - **007:** `jsonb_has_only_keys()` helper function — enforces the `notifications.metadata` allowlist.
 - **008:** pgmq + pg_cron extensions. Queues: `enrollment_events`, `delivery_events`, `grading_jobs`, `notification_events`. Functions: `enqueue_grading_job()`, `read_queue_once()`, `pop_queue_once()`.
+- **009:** RLS identity helpers and policies. Functions: `private.current_teacher_id()`, `private.current_student_id()`, `private.current_active_auth_uid()`, `private.auth_user_has_role()`, `private.is_admin()`, `private.teacher_has_active_plan()`.
+- **010:** RLS classroom helpers, policies, and enrollment response RPC. Functions: `private.teacher_owns_batch()`, `private.student_is_or_was_in_batch()`, `private.batch_is_active()`, `teacher_set_enrollment_status()`.
+- **011:** Assignment RLS helpers and invariant triggers. Functions: `private.teacher_owns_assignment()`, `private.assignment_has_delivery()`, `private.student_can_read_delivery()`, `private.teacher_can_read_delivery()`. Triggers freeze delivered assignment content, question content, delivery ownership, and published `questions_snapshot`.
+- **012:** Submission/processing RLS helpers and invariant triggers. Functions: `private.student_can_read_grade_result()`, `private.student_can_mutate_submission_answer()`. Triggers enforce submission/answer/upload/grade owner columns and answer image storage immutability.
+- **013:** Payment/notification/admin RLS helpers and invariant triggers. Function: `private.purchase_order_belongs_to_current_user()`. Triggers enforce notification read-at-only client updates, push token owner updates, and paid-order fulfillment matching.
+- **014:** Signup identity RPC. Function: `public.create_signup_identity()` inserts `auth_user_roles` plus exactly one teacher/student profile in one service-role-only transaction for Block 13 signup APIs.
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

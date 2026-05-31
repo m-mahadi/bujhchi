@@ -1,9 +1,9 @@
 # submissions
 
 owner: Monir
-lifecycle: schema_complete
+lifecycle: rls_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-05-28 @ block-09
+last_verified: 2026-05-31 @ block-11
 
 ## purpose
 
@@ -41,6 +41,7 @@ Key constraints on submissions:
 
 - `packages/domain/src/submissions/index.ts` — no verified domain symbols yet (placeholder).
 - DB tables in `004_submissions.sql` and `005_processing.sql` are the current stable surface.
+- Block 11 RLS exposes only coarse owner-scoped raw rows: students/active-plan teachers can read `submissions` and safe `answer_uploads` columns; mixed-sensitive answer slots, raw images, raw grade results, internals, jobs, AI call rows, and upload diagnostic columns stay admin/service only.
 
 ## allowed_dependencies
 
@@ -59,7 +60,9 @@ Key constraints on submissions:
 - `supabase/migrations/004_submissions.sql`
 - `supabase/migrations/005_processing.sql`
 - `supabase/migrations/008_queue.sql` (`enqueue_grading_job()` function)
+- `supabase/migrations/012_rls_submissions_processing.sql`
 - `packages/db/tests/smoke-09.mjs` (35 steps; proves all critical constraints)
+- `packages/db/tests/rls-11.mjs`
 - `packages/domain/src/submissions/index.ts`
 - `design/11-database-schema.md` §5–6 Submissions, answers, grade results
 - `design/07-state-machines-submission-and-payment.md`
@@ -67,6 +70,10 @@ Key constraints on submissions:
 ## non_obvious_patterns
 
 - **`grade_results_internal` has no authenticated RLS.** It is service-role-only. Even the teacher cannot read `raw_model_output` or `confidence_score` through the API.
+- **Raw `grade_results` is admin-only in Block 11.** Students and teachers do not read the base table directly, even after release. Future result screens must use a sanitized read surface that excludes internal/provider evidence.
+- **Owner columns are database-enforced.** Block 11 triggers reject submissions, answers, uploads, images, and grade results whose denormalized `teacher_id`, `batch_id`, `student_id`, or `max_marks` drift from their parent rows.
+- **Answer image storage evidence is immutable.** `answer_upload_images.storage_path` and `sha256` cannot be changed after insert.
+- **`answer_uploads` is column-limited for authenticated users.** Students/teachers can see owner/current/timestamp metadata, but not `outcome_type`, `outcome_message`, or `grading_error` through the raw table.
 - **`results_released_at` is enforced by a DB trigger**, not just application discipline. Inserting or updating with a non-null `results_released_at` when the parent submission is not `results_ready` will raise an exception. Once set, it is immutable.
 - **`batch_processing_runs` UNIQUE on `assignment_delivery_id` is a full unique**, not partial. Only one run ever per delivery. Retries (e.g., after `failed_system_error`) update the existing row in-place (`retry_count++`). A second insert for the same delivery will conflict.
 - **`pending_count`** on `batch_processing_runs` is the atomic counter Block 28 decrements. When it reaches 0, the winning worker releases all results in the same transaction.

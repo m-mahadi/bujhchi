@@ -62,16 +62,29 @@ jobs:
             exit 1
           fi
 
-      - name: Export SUPABASE_SERVICE_ROLE_KEY
+      - name: Export Supabase keys
         run: |
-          key=$(supabase status -o json --workdir . | jq -r .SERVICE_ROLE_KEY)
-          echo "SUPABASE_SERVICE_ROLE_KEY=$key" >> "$GITHUB_ENV"
+          json=$(supabase status -o json --workdir .)
+          echo "SUPABASE_SERVICE_ROLE_KEY=$(echo "$json" | jq -r .SERVICE_ROLE_KEY)" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$(echo "$json" | jq -r .ANON_KEY)" >> "$GITHUB_ENV"
+
+      - name: Block 10 RLS test
+        run: pnpm rls:10
+
+      - name: Block 11 RLS test
+        run: pnpm rls:11
 
       - name: Block 08 smoke test
         run: pnpm smoke:08
 
       - name: Block 09 smoke test
         run: pnpm smoke:09
+
+      - name: Block 12 seed smoke
+        run: pnpm smoke:12
+
+      - name: Block 12 seed command
+        run: pnpm db:seed
 
       - name: Stop local Supabase
         if: always()

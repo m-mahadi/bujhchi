@@ -1,9 +1,9 @@
 # classrooms
 
 owner: Monir
-lifecycle: schema_complete
+lifecycle: rls_complete
 blast_radius_unit: batch membership, join flows, and teacher-student classroom boundaries
-last_verified: 2026-05-28 @ block-08
+last_verified: 2026-05-31 @ block-10
 
 ## purpose
 
@@ -32,7 +32,9 @@ Indexes:
 ## public_surface
 
 - `packages/domain/src/classrooms/index.ts` — no verified domain symbols yet (placeholder).
-- DB tables in `002_classroom.sql` are the current stable surface; RLS policies come in Block 10.
+- DB tables in `002_classroom.sql` plus RLS helpers/policies in `010_rls_classroom.sql` are the current stable surface.
+- `public.teacher_set_enrollment_status(enrollment_id, status)` is the current controlled accept/reject RPC for requested enrollments on active batches. It does not backfill submission slots; Block 18 owns late-join backfill.
+- `private.teacher_owns_batch(uuid)`, `private.student_is_or_was_in_batch(uuid, uuid)`, and `private.batch_is_active(uuid)` are stable RLS helpers.
 
 ## allowed_dependencies
 
@@ -49,6 +51,8 @@ Indexes:
 ## key_files
 
 - `supabase/migrations/002_classroom.sql`
+- `supabase/migrations/010_rls_classroom.sql`
+- `packages/db/tests/rls.mjs`
 - `packages/db/tests/smoke-08.mjs`
 - `packages/domain/src/classrooms/index.ts`
 - `design/11-database-schema.md` §2 Batches and enrollments
@@ -59,7 +63,8 @@ Indexes:
 - **One enrollment row per (student, batch) forever.** If a student leaves and rejoins, the existing row's status flips back to `requested` via RPC — a second row is never inserted. This is enforced by the UNIQUE constraint.
 - **Join codes are 10-char, unambiguous-alphabet, cryptographically random.** The alphabet deliberately excludes 0/O/1/I/L to prevent visual confusion. Rate limits apply at both per-IP and per-user levels.
 - **Historical classroom relationships matter** for teacher visibility (teachers always see historical submissions from their batches) and for self-practice sharing eligibility (Block 44: connected-teacher = `joined_at IS NOT NULL`).
-- **Enrollment transitions are RPC/service-controlled in V1.** No direct client UPDATE on `enrollments.status` is allowed. RLS in Block 10 will enforce this.
+- **Enrollment transitions are RPC/service-controlled in V1.** No direct client UPDATE on `enrollments.status` is allowed. Block 10 enforces this with no authenticated UPDATE policy and the `teacher_set_enrollment_status()` RPC, which rejects null/unsupported statuses and archived-batch responses.
+- Expired-plan teachers can read their own batch/enrollment metadata but cannot create/update batches or answer enrollments.
 - **`with_access_revoked`** is a student-side access flag for misconduct removals. Setting it true in the same transaction must deactivate any `result_shares` between that student and that teacher (Block 44).
 
 ## common_modification_recipes

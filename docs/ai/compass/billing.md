@@ -1,9 +1,9 @@
 # billing
 
 owner: Monir
-lifecycle: schema_complete
+lifecycle: rls_complete
 blast_radius_unit: plans, credits, purchases, refunds, and teacher entitlement state
-last_verified: 2026-05-28 @ block-09
+last_verified: 2026-05-31 @ block-11
 
 ## purpose
 
@@ -35,6 +35,7 @@ Key constraints:
 - `packages/domain/src/billing/index.ts` — no verified domain symbols yet (placeholder).
 - DB tables in `006_payments.sql` are the stable surface for Block 27 (credit spend), Block 33 (fulfillment), Block 34 (real creditChecker).
 - `enqueue_grading_job()` in `008_queue.sql` is the single transactional path for credit spend at grading time.
+- Block 11 RLS lets teachers read only their own plan periods, credit lots, and credit transactions. Purchase orders, attempts, webhooks, fulfillments, refunds, and idempotency rows are admin/service controlled raw tables.
 
 ## allowed_dependencies
 
@@ -51,7 +52,9 @@ Key constraints:
 
 - `supabase/migrations/006_payments.sql`
 - `supabase/migrations/008_queue.sql` (`enqueue_grading_job()` — atomic credit spend + enqueue)
+- `supabase/migrations/013_rls_payments_notify_admin.sql`
 - `packages/db/tests/smoke-09.mjs` (proves plan/credit/fulfillment chain and append-only guards)
+- `packages/db/tests/rls-11.mjs`
 - `packages/domain/src/billing/index.ts`
 - `design/11-database-schema.md` §7–8 Teacher billing and payments
 - `design/07-state-machines-submission-and-payment.md`
@@ -61,6 +64,7 @@ Key constraints:
 - **Credit spend order is canonical**: included lots first; then topup lots by earliest `expires_at`; then `created_at ASC`; then `id ASC` as final tie-breaker. No spend of topup lots while teacher plan is inactive.
 - **`credit_transactions` is append-only** — both UPDATE and DELETE are blocked by a trigger. Admin refunds use a `clawback` transaction (negative `delta_amount`) rather than deleting or modifying existing rows.
 - **`payment_refunds` is also append-only** — same trigger protection. Refund state evolves via `status` field; old rows are never mutated.
+- **Block 11 blocks all client writes to raw payment tables.** No authenticated client, including admin JWT clients, can directly insert a paid purchase order. Payment creation/fulfillment remains service/API-owned.
 - **Webhook idempotency key must be derived AFTER signature validation**, not before. Deriving the key before validation would allow forged webhooks to pollute the `payment_webhook_events` dedup table and potentially block real callbacks.
 - **`enqueue_grading_job()` is the only correct path for credit spend at grading time.** It atomically: (1) inserts `worker_jobs` ledger row, (2) verifies plan active with `SELECT FOR UPDATE` on `teacher_plan_periods`, (3) decrements `credit_lots.remaining_amount`, (4) inserts `credit_transactions` spend row, (5) calls `pgmq.send()`. The idempotency key prevents double-spend on replay.
 - **`fulfillments.paper_pack_id` has no FK** until the `paper_packs` table is created in Block 41 (AUG-15). The check constraint still enforces non-null when `fulfillment_type = 'paper_pack'`.

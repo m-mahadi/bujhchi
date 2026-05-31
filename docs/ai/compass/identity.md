@@ -1,9 +1,9 @@
 # identity
 
 owner: Monir
-lifecycle: schema_complete
+lifecycle: signup_api_complete
 blast_radius_unit: all auth-bound teacher, student, and admin access
-last_verified: 2026-05-28 @ block-08
+last_verified: 2026-05-31 @ block-13
 
 ## purpose
 
@@ -28,7 +28,10 @@ Key constraints:
 ## public_surface
 
 - `packages/domain/src/identity/index.ts` — no verified domain symbols yet (placeholder).
-- DB tables in `001_identity.sql` are the current stable surface for RLS (Block 10) and API (Block 13).
+- DB tables in `001_identity.sql` plus RLS helpers/policies in `009_rls_identity.sql` are the current stable surface for API Block 13.
+- `private.current_teacher_id()`, `private.current_student_id()`, `private.current_active_auth_uid()`, `private.auth_user_has_role(text)`, `private.is_admin()`, and `private.teacher_has_active_plan(uuid)` are stable database helpers for RLS/RPC predicates.
+- `public.create_signup_identity(auth_user_id, role, full_name, email)` is the service-role-only Block 13 RPC for atomic role/profile creation after Supabase Auth signup.
+- `POST /api/v1/auth/teacher/signup`, `POST /api/v1/auth/student/signup`, and `POST /api/v1/auth/password-reset` are the current public identity API surfaces.
 
 ## allowed_dependencies
 
@@ -44,6 +47,13 @@ Key constraints:
 ## key_files
 
 - `supabase/migrations/001_identity.sql`
+- `supabase/migrations/009_rls_identity.sql`
+- `supabase/migrations/014_signup_identity_rpc.sql`
+- `apps/web/src/lib/auth/signup.ts`
+- `apps/web/src/app/api/v1/auth/teacher/signup/route.ts`
+- `apps/web/src/app/api/v1/auth/student/signup/route.ts`
+- `packages/db/tests/rls.mjs`
+- `apps/web/tests/auth-signup.test.ts`
 - `packages/db/tests/smoke-08.mjs` (proves identity tables insert cleanly)
 - `packages/domain/src/identity/index.ts`
 - `design/11-database-schema.md` §1 Identity and roles
@@ -53,8 +63,13 @@ Key constraints:
 
 - V1 treats teacher and student as separate accounts, not a shared multi-role identity. One `auth.users` row cannot also appear in both `teachers.auth_user_id` and `students.auth_user_id`.
 - Suspension (`account_status = 'suspended'`) must act as a kill switch across data access and signed URL issuance — enforced by RLS policies in Block 10.
+- Identity helper functions must be `SECURITY DEFINER` with `SET search_path = ''`. Do not `FORCE ROW LEVEL SECURITY` on identity self-policy tables without re-auditing helper recursion.
+- Teacher/student/admin profile rows require a matching `auth_user_roles` row. Block 10 adds DB triggers so service-role mistakes fail closed, and admin RLS helpers also require the admin role row and `revoked_at is null` at read time.
+- Client profile updates cannot mutate system fields, including `updated_at`; service-role flows own timestamps and lifecycle fields.
 - `admin_users` rows must never be deleted because `admin_audit_logs.admin_user_id` is `ON DELETE RESTRICT`. Revoke by setting `status = 'revoked'` and removing the matching `auth_user_roles` row in one audited transaction.
 - Profile creation (teacher/student/admin) and `auth_user_roles` insert must be one transaction. If the role-row insert fails, call `supabase.auth.admin.deleteUser(authId)` as explicit compensation (Block 13).
+- Public signup uses anonymous Supabase `signUp()` so email confirmation is Supabase-owned, then calls the service-role-only `create_signup_identity()` RPC. The API never returns Auth tokens.
+- Signup compensation deletes profile rows, then role rows, then Auth users because `auth_user_roles.auth_user_id` is `ON DELETE RESTRICT`.
 
 ## common_modification_recipes
 

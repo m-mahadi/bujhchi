@@ -41,6 +41,12 @@ Live under `supabase/migrations/` at the repo root (NOT under `packages/db/supab
 | `006_payments.sql` | 09 | `purchase_orders`, `payment_attempts`, `teacher_plan_periods`, `credit_lots`, `credit_transactions`, `payment_webhook_events`, `fulfillments`, `payment_refunds` |
 | `007_admin_and_notify.sql` | 09 | `notifications`, `admin_audit_logs`, `push_tokens`, `idempotency_keys` |
 | `008_queue.sql` | 09 | pgmq + pg_cron extensions, 4 queues, `enqueue_grading_job()` |
+| `009_rls_identity.sql` | 10 | RLS helpers, identity policies, profile-role consistency triggers |
+| `010_rls_classroom.sql` | 10 | Classroom policies, enrollment response RPC |
+| `011_rls_assignments.sql` | 11 | Assignment/delivery RLS helpers, raw-table admin-only policies, delivery immutability triggers |
+| `012_rls_submissions_processing.sql` | 11 | Submission/upload/grade/processing RLS, owner-column triggers, service-only internals |
+| `013_rls_payments_notify_admin.sql` | 11 | Billing, notification, push token, idempotency, and audit RLS |
+| `014_signup_identity_rpc.sql` | 13 | Service-role-only `create_signup_identity()` RPC for atomic signup role/profile creation |
 
 The full schema reference and per-table compass live at `docs/ai/block-status.md` and `docs/ai/compass/<module>.md`.
 
@@ -48,11 +54,28 @@ The full schema reference and per-table compass live at `docs/ai/block-status.md
 
 - `tests/smoke-08.mjs` — Block 08 (identity + classroom + assignment).
 - `tests/smoke-09.mjs` — Block 09 (35 steps covering append-only guards, atomic enqueue, results-released invariant, etc).
+- `tests/rls.mjs` — Block 10 identity/classroom RLS harness with real Supabase Auth JWT clients.
+- `tests/rls-11.mjs` — Block 11 assignment/submission/payment/notification RLS harness with real Supabase Auth JWT clients.
+- `tests/seeds.ts` — Block 12 seed helper smoke test.
 
 Run with: `$env:SUPABASE_SERVICE_ROLE_KEY = (pnpm exec supabase status -o json | ConvertFrom-Json).SERVICE_ROLE_KEY; node packages/db/tests/smoke-09.mjs`
+
+Run Block 10 RLS with:
+`$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; node packages/db/tests/rls.mjs`
+
+Run Block 11 RLS with:
+`$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; node packages/db/tests/rls-11.mjs`
+
+Run Block 12 seed smoke with:
+`$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; pnpm smoke:12`
+
+Seed a local fixture chain with:
+`$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; pnpm db:seed`
 
 ## Notes
 
 - `pnpm migrate` applies pending local migrations; it is not destructive. Use `db reset` for full re-apply.
 - `pnpm db:types` includes the `auth` schema so code can reference `auth.users`.
-- RLS policies are NOT in the current migrations — those land in Block 10/11.
+- Identity and classroom RLS policies landed in Block 10. Assignment, submission, processing, payment, notification, push token, idempotency, and audit RLS policies landed in Block 11. Storage bucket policies and signed URL APIs are still future block work.
+- Block 12 seed helpers create auth/profile state separately from teacher entitlement state. Use `seedTeacherPlanPeriod(teacher.id)` when a teacher JWT needs active-plan RLS access to submissions, uploads, or included credit lots. Delivery seeds also create the matching worker-only `delivery_grading_snapshot`.
+- Block 13 adds `create_signup_identity()` for web signup APIs. It is granted only to `service_role`; anonymous/authenticated clients must go through the API route handlers.

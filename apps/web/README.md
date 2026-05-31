@@ -9,6 +9,14 @@ Owns:
 - admin/support UI;
 - server-side request validation and orchestration.
 
+Block 13 implemented:
+
+- `POST /api/v1/auth/teacher/signup`
+- `POST /api/v1/auth/student/signup`
+- `POST /api/v1/auth/password-reset`
+
+Run the API tests with `pnpm --filter apps-web test` after local Supabase is running.
+
 Must not own:
 
 - pure domain rules hidden in components;

@@ -9,6 +9,8 @@ Owns:
 - platform fields;
 - shared API types.
 
+Block 13 exports auth request parsers and response types from `src/auth.ts` for teacher signup, student signup, and password-reset request APIs.
+
 Must not own:
 
 - database row shapes for mixed-sensitive tables;

@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-05-28 @ block-09
+# Last updated: 2026-05-31 @ block-13
 # ---
 
 surfaces:
@@ -111,6 +111,16 @@ surfaces:
       - module: packages/db/tests (smoke tests)
         critical: true
 
+  "@bujhchi/db:seedHelpers":
+    status: stable
+    description: "Block 12 service-role seed helpers for teachers, students, active teacher plan periods with included credit lots, batches, enrollments, assignments, deliveries with grading snapshots, and submissions. Identity helpers create real Auth users and return JWTs for RLS-aware tests."
+    defined_in: packages/db/seeds/index.ts
+    consumers:
+      - module: packages/db/tests/seeds.ts
+        critical: true
+      - module: future integration tests
+        critical: false
+
   # ── Database functions (Block 09) ─────────────────────────────────────────
 
   "db:enqueue_grading_job":
@@ -142,6 +152,196 @@ surfaces:
     defined_in: supabase/migrations/008_queue.sql
     consumers:
       - module: packages/db/tests/smoke-09.mjs
+        critical: false
+
+  # Database RLS helpers and RPCs (Block 10)
+
+  "db:current_teacher_id":
+    status: stable
+    description: "Private Postgres RLS helper. Returns active teachers.id for auth.uid(), or NULL for suspended/non-teacher callers."
+    defined_in: supabase/migrations/009_rls_identity.sql
+    consumers:
+      - module: supabase/migrations/010_rls_classroom.sql
+        critical: true
+      - module: packages/db/tests/rls.mjs
+        critical: true
+
+  # Database RLS helpers and invariants (Block 11)
+
+  "db:teacher_owns_assignment":
+    status: stable
+    description: "Private Postgres RLS helper. True when the authenticated active teacher owns an assignment."
+    defined_in: supabase/migrations/011_rls_assignments.sql
+    consumers:
+      - module: supabase/migrations/011_rls_assignments.sql
+        critical: true
+
+  "db:assignment_has_delivery":
+    status: stable
+    description: "Private Postgres helper. True when an assignment already has at least one delivery; used by immutability rules."
+    defined_in: supabase/migrations/011_rls_assignments.sql
+    consumers:
+      - module: supabase/migrations/011_rls_assignments.sql
+        critical: true
+
+  "db:student_can_read_delivery":
+    status: stable
+    description: "Private Postgres RLS helper. True only when the current active student has a backend-created submission row for the delivery; no enrollment fallback."
+    defined_in: supabase/migrations/011_rls_assignments.sql
+    consumers:
+      - module: future sanitized delivery/result read surfaces
+        critical: true
+
+  "db:teacher_can_read_delivery":
+    status: stable
+    description: "Private Postgres RLS helper. True when the authenticated active teacher owns the delivery."
+    defined_in: supabase/migrations/011_rls_assignments.sql
+    consumers:
+      - module: future sanitized delivery/result read surfaces
+        critical: true
+
+  "db:student_can_read_grade_result":
+    status: stable
+    description: "Private Postgres RLS helper reserved for future sanitized result surfaces. Requires current active student ownership and non-null results_released_at."
+    defined_in: supabase/migrations/012_rls_submissions_processing.sql
+    consumers:
+      - module: future sanitized result read surfaces
+        critical: true
+
+  "db:student_can_mutate_submission_answer":
+    status: stable
+    description: "Private Postgres RLS helper reserved for upload/finalize flows. Requires current active student ownership and unlocked submission status."
+    defined_in: supabase/migrations/012_rls_submissions_processing.sql
+    consumers:
+      - module: future upload/finalize endpoints
+        critical: true
+
+  "db:purchase_order_belongs_to_current_user":
+    status: stable
+    description: "Private Postgres RLS helper reserved for future sanitized purchase-order reads. Checks beneficiary_auth_user_id against an active current auth user."
+    defined_in: supabase/migrations/013_rls_payments_notify_admin.sql
+    consumers:
+      - module: future sanitized payment status endpoints
+        critical: true
+
+  "db:current_student_id":
+    status: stable
+    description: "Private Postgres RLS helper. Returns active students.id for auth.uid(), or NULL for suspended/non-student callers."
+    defined_in: supabase/migrations/009_rls_identity.sql
+    consumers:
+      - module: supabase/migrations/010_rls_classroom.sql
+        critical: true
+      - module: packages/db/tests/rls.mjs
+        critical: true
+
+  "db:current_active_auth_uid":
+    status: stable
+    description: "Private Postgres RLS helper. Returns auth.uid() only for active teacher/student profiles or non-revoked active admin profiles with matching auth_user_roles rows."
+    defined_in: supabase/migrations/009_rls_identity.sql
+    consumers:
+      - module: supabase/migrations/009_rls_identity.sql (auth_user_roles policy)
+        critical: true
+
+  "db:auth_user_has_role":
+    status: stable
+    description: "Private Postgres RLS helper. Checks auth_user_roles for auth.uid() before a profile row exists."
+    defined_in: supabase/migrations/009_rls_identity.sql
+    consumers:
+      - module: supabase/migrations/009_rls_identity.sql (teacher/student insert policies)
+        critical: true
+
+  "db:is_admin":
+    status: stable
+    description: "Private Postgres RLS helper. Returns true only for non-revoked active admin_users rows with a matching admin auth_user_roles row."
+    defined_in: supabase/migrations/009_rls_identity.sql
+    consumers:
+      - module: supabase/migrations/009_rls_identity.sql
+        critical: true
+      - module: supabase/migrations/010_rls_classroom.sql
+        critical: true
+
+  "db:teacher_has_active_plan":
+    status: stable
+    description: "Private Postgres RLS helper. True only for active teacher_plan_periods with status='active' and current date window."
+    defined_in: supabase/migrations/009_rls_identity.sql
+    consumers:
+      - module: supabase/migrations/010_rls_classroom.sql
+        critical: true
+
+  "db:teacher_owns_batch":
+    status: stable
+    description: "Private Postgres RLS helper. True when the authenticated active teacher owns a batch."
+    defined_in: supabase/migrations/010_rls_classroom.sql
+    consumers:
+      - module: supabase/migrations/010_rls_classroom.sql
+        critical: true
+
+  "db:student_is_or_was_in_batch":
+    status: stable
+    description: "Private Postgres RLS helper. True for accepted student-batch relationships that still allow student-side historical batch access."
+    defined_in: supabase/migrations/010_rls_classroom.sql
+    consumers:
+      - module: supabase/migrations/010_rls_classroom.sql
+        critical: true
+
+  "db:batch_is_active":
+    status: stable
+    description: "Private Postgres RLS helper. Checks active batch status for enrollment inserts before the student can read the batch."
+    defined_in: supabase/migrations/010_rls_classroom.sql
+    consumers:
+      - module: supabase/migrations/010_rls_classroom.sql
+        critical: true
+
+  "db:teacher_set_enrollment_status":
+    status: stable
+    description: "Security-definer RPC for active-plan owning teachers to accept/reject requested enrollments on active batches. Does not perform late-join backfill."
+    defined_in: supabase/migrations/010_rls_classroom.sql
+    consumers:
+      - module: apps/web enrollment accept/reject endpoint (Block 17)
+        critical: true
+      - module: packages/db/tests/rls.mjs
+        critical: true
+
+  "db:create_signup_identity":
+    status: stable
+    description: "Service-role-only Postgres RPC for Block 13 signup APIs. Atomically inserts auth_user_roles plus exactly one teacher/student profile for an existing Supabase Auth user."
+    defined_in: supabase/migrations/014_signup_identity_rpc.sql
+    consumers:
+      - module: apps/web auth signup route handlers
+        critical: true
+      - module: apps/web/tests/auth-signup.test.ts
+        critical: true
+
+  # ── Web auth API endpoints (Block 13) ─────────────────────────────────────
+
+  "api:POST /api/v1/auth/teacher/signup":
+    status: stable
+    description: "Anonymous teacher signup endpoint. Creates unconfirmed Supabase Auth user through public signup, then atomically creates teacher role/profile via service RPC. Requires Idempotency-Key; same-key replays return the cached terminal response, so UI retries after retryable failures must use a fresh key."
+    defined_in: apps/web/src/app/api/v1/auth/teacher/signup/route.ts
+    consumers:
+      - module: apps/web login/signup UI (Block 14)
+        critical: true
+      - module: future Expo signup UI
+        critical: false
+
+  "api:POST /api/v1/auth/student/signup":
+    status: stable
+    description: "Anonymous student signup endpoint. Creates unconfirmed Supabase Auth user through public signup, then atomically creates student role/profile via service RPC. Requires Idempotency-Key; same-key replays return the cached terminal response, so UI retries after retryable failures must use a fresh key."
+    defined_in: apps/web/src/app/api/v1/auth/student/signup/route.ts
+    consumers:
+      - module: apps/mobile auth flow (Block 15)
+        critical: true
+      - module: apps/web login/signup UI (Block 14)
+        critical: false
+
+  "api:POST /api/v1/auth/password-reset":
+    status: stable
+    description: "Anonymous password reset request endpoint. Valid email syntax returns 202 without account enumeration and delegates reset email to Supabase Auth."
+    defined_in: apps/web/src/app/api/v1/auth/password-reset/route.ts
+    consumers:
+      - module: apps/web login page (Block 14)
+        critical: true
+      - module: apps/mobile auth flow (Block 15)
         critical: false
 
   # ── PGMQ queues (Block 09) ─────────────────────────────────────────────────
@@ -178,23 +378,29 @@ surfaces:
       - module: apps/worker NotificationWorker (Block 38)
         critical: true
 
-  # ── Planned surfaces (reserved; not yet built) ────────────────────────────
+  # ── Grading fakes (Block 12) ──────────────────────────────────────────────
 
   "@bujhchi/grading:fakeGrade":
-    status: planned
-    description: "Deterministic fake Grader for Stage 1 testing. Same input → same output. Injected in place of grade() until Block 36."
-    defined_in: packages/grading/src/fake.ts (Block 12)
+    status: stable
+    description: "Deterministic fake Grader for Stage 1 testing. Same input to same output. Awards floor(max_marks * 0.7), returns blank for no images, and system_failure for invalid max marks."
+    defined_in: packages/grading/src/fake.ts
     consumers:
+      - module: packages/grading/tests/contracts/grader-contract.ts
+        critical: true
       - module: apps/worker GradingWorker (Blocks 28, Stage 1)
         critical: true
 
   "@bujhchi/grading:alwaysOkCreditChecker":
-    status: planned
+    status: stable
     description: "Fake CreditChecker that always returns 'ok'. Used in Stage 1 before real credit checking (Block 34)."
-    defined_in: packages/grading/src/fake-credit.ts (Block 12)
+    defined_in: packages/grading/src/fake-credit.ts
     consumers:
+      - module: packages/grading/tests/contracts/credit-checker-contract.ts
+        critical: true
       - module: apps/worker ProcessingWorker (Block 27, Stage 1)
         critical: true
+
+  # ── Planned surfaces (reserved; not yet built) ────────────────────────────
 
   "@bujhchi/credits:grantCredits":
     status: planned

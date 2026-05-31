@@ -2,13 +2,13 @@
 
 Bujhchi is a Supabase-first modular monolith for teacher-led assignment grading, student feedback, credits, and later student self-practice.
 
-Start coding in this folder:
+Use this folder as the repo root:
 
 ```txt
 D:\bujhchi
 ```
 
-Do not start a separate project folder. This folder is the repo root.
+Do not start a separate project folder.
 
 ## Where Things Are
 
@@ -23,47 +23,56 @@ reference/  prototypes, spikes, handoffs, past papers, old notes
 
 Most coding should happen in `apps/` and `packages/`.
 
-## Where to start (for humans and agents)
+## Where To Start
 
-1. **`AGENTS.md`** — current block status, tool roles, validation commands.
-2. **`docs/ai/block-status.md`** — full 44-block status table + schema reference.
-3. **`design/99999-build-order.md`** — original block-by-block plan and conventions.
-4. **`docs/ai/compass/<module>.md`** — per-module ownership, schema tables, non-obvious patterns. Read the compass for any module you're about to touch.
-5. **`docs/ai/consumer-registry.yaml`** — every stable public surface and its consumers. Check before changing any API/type.
+1. `AGENTS.md` - current block status, tool roles, validation commands.
+2. `docs/ai/block-status.md` - full 44-block status table and schema reference.
+3. `design/99999-build-order.md` - block-by-block plan and conventions.
+4. `docs/ai/compass/<module>.md` - per-module ownership, schema tables, non-obvious patterns.
+5. `docs/ai/consumer-registry.yaml` - stable public surfaces and consumers.
+6. `docs/workflows/cursor-handoff-blocks-14-18.md` - current Cursor prompt pack for Blocks 14-18.
 
-`docs/implementation/` contains older planning notes that pre-date the current block-based workflow; read for context only.
+`docs/implementation/` contains older planning notes that pre-date the current block workflow. Read for context only.
 
 ## Current Build Stance
 
+- Blocks 01-09 are committed.
+- Blocks 10-13 are complete locally but not committed.
+- Block 14 is next.
+- The current Cursor run is Blocks 14-18: Claude Code Opus plans first, Cursor Composer 2.5 implements, and Kimi reviews Standard blocks.
+
 The design docs point to this shape:
 
-- `apps/web` - Next.js app, admin UI, and `/api/v1` route handlers.
+- `apps/web` - Next.js UI, admin/support UI, and `/api/v1` route handlers.
 - `apps/mobile` - Expo teacher/student app.
-- `apps/worker` - background worker for grading, parsing, retries, and notifications.
+- `apps/worker` - background jobs, grading dispatch, retries, and notifications.
 - `packages/types` - early shared TypeScript types used across blocks.
-- `packages/contracts` - shared Zod/API contracts and error envelopes.
+- `packages/contracts` - shared request/response schemas and API contracts.
 - `packages/domain` - pure business rules and state transitions.
 - `packages/db` - Supabase migrations, RLS tests, generated DB types, and fixtures.
 - `packages/integrations` - server-only AI, payment, push, and storage adapters.
-- `packages/shared` - boring utilities used by more than one package.
+- `packages/shared` - small utilities used by more than one package.
 - `packages/ui` - shared UI only when reuse is real.
+- `packages/grading` - real AI grading adapter, eval runner, fakes, and contract tests.
 
-## How to code step by step
-
-1. Read `design/99999-build-order.md`.
-2. For each small block, write the Interface Contract or module note first.
-3. Put product code in `apps/` and `packages/`, not in a new side folder.
-4. Keep domain rules pure and dependency-light.
-5. Put Supabase, provider SDKs, service-role access, and web/mobile transport details outside `packages/domain`.
-
-## Existing material
+## Existing Material
 
 - `design/` contains the product, architecture, schema, RLS, API, and workflow design.
-- `supabase/migrations/` contains the eight migrations produced by Blocks 08–09 (identity → queues).
-- `packages/grading/` is the most mature implementation module — `grade()` adapter, eval runner, 20-case eval dataset.
-- `packages/db/tests/` contains the smoke tests that gate each migration block.
-- `reference/prototypes/phase-1-grading-prototype/` contains the legacy grading prototype (do not edit).
+- `supabase/migrations/` contains migrations `001` through `014` locally.
+- `packages/db/tests/` contains smoke, RLS, and seed tests that gate migration and fixture blocks.
+- `reference/prototypes/phase-1-grading-prototype/` contains the legacy grading prototype. Do not edit it unless explicitly asked.
 - `reference/past-papers/` contains sample papers used for prototype and eval work.
 - `reference/handoffs/` contains old handoff notes.
+
+## Coding Rules
+
+1. Read `AGENTS.md` first.
+2. Work one block at a time unless Monir explicitly says otherwise.
+3. Use pnpm only. Do not introduce `package-lock.json`.
+4. Put product code in `apps/` and `packages/`, not in a side folder.
+5. Keep domain rules pure and dependency-light.
+6. Keep Supabase, provider SDKs, service-role access, and web/mobile transport details outside `packages/domain`.
+7. Do not edit `reference/` unless explicitly mining old prototype behavior.
+8. Do not commit unless explicitly asked.
 
 Generated dependencies, local tool state, build artifacts, APKs, and secrets are intentionally ignored by git.

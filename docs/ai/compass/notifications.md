@@ -1,9 +1,9 @@
 # notifications
 
 owner: Monir
-lifecycle: schema_complete
+lifecycle: rls_complete
 blast_radius_unit: notification fanout, recipient privacy, and support visibility
-last_verified: 2026-05-28 @ block-09
+last_verified: 2026-05-31 @ block-11
 
 ## purpose
 
@@ -30,6 +30,7 @@ PGMQ queues (in `supabase/migrations/008_queue.sql`):
 
 - `packages/domain/src/notifications/index.ts` — no verified domain symbols yet (placeholder).
 - `notifications` and `push_tokens` DB tables are the stable surface for Block 38.
+- Block 11 RLS lets active users read their own notifications, update only `read_at`, and own their push tokens. Admins can read support rows; suspended/revoked users see nothing.
 
 ## allowed_dependencies
 
@@ -46,7 +47,9 @@ PGMQ queues (in `supabase/migrations/008_queue.sql`):
 
 - `supabase/migrations/007_admin_and_notify.sql`
 - `supabase/migrations/008_queue.sql` (`notification_events` queue)
+- `supabase/migrations/013_rls_payments_notify_admin.sql`
 - `packages/db/tests/smoke-09.mjs` (proves metadata allowlist check)
+- `packages/db/tests/rls-11.mjs`
 - `packages/domain/src/notifications/index.ts`
 - `design/11-database-schema.md` — notifications section
 - `design/99999-build-order.md` Block 38
@@ -54,6 +57,8 @@ PGMQ queues (in `supabase/migrations/008_queue.sql`):
 ## non_obvious_patterns
 
 - **Notification metadata is strictly allowlisted at the DB layer.** The `jsonb_has_only_keys()` check function rejects any metadata object with a key outside `['type', 'target_table', 'target_id', 'secondary_target_id']`. This is a privacy and security invariant: marks, student names, feedback text, payment details, and file paths must never appear in notification rows.
+- **Client notification updates are read-at-only.** Block 11 trigger rejects changes to title/body/type/entity/metadata/user fields from non-service roles.
+- **Push tokens are direct owner-scoped client state.** Active users may insert/update/delete only rows where `user_id = auth.uid()`; spoofing another user id is blocked by RLS.
 - **Notification payload sanitization is not optional.** The Expo push payload (Block 38) must be equally sanitized — only event type and IDs.
 - **`notifications` rows are durable product state**, not ephemeral transport records. A notification row records that the event happened and who should see it; the push delivery adapter is a separate concern.
 - **Block 28 enqueues `RunCompletedEvent` post-commit**, not inside the grading transaction. If the enqueue fails, a recovery sweep re-enqueues based on `batch_processing_runs` rows with `status = 'completed'` and no matching notification record.
