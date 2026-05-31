@@ -37,8 +37,7 @@ Most coding should happen in `apps/` and `packages/`.
 ## Current Build Stance
 
 - Blocks 01-09 are committed.
-- Blocks 10-13 are complete locally but not committed.
-- Block 14 is next.
+- Blocks 10-16 are committed; Block 17 is next.
 - The current Cursor run is Blocks 14-18: Claude Code Opus plans first, Cursor Composer 2.5 implements, and Kimi reviews Standard blocks.
 
 The design docs point to this shape:

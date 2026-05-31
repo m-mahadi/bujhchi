@@ -2,9 +2,9 @@
 
 ## Approach
 
-Implemented spike behavior: Android uses Google ML Kit Document Scanner through `react-native-document-scanner-plugin` in an Expo development build. The mobile app includes `expo-dev-client`, and `apps/mobile/app.json` configures the wrapper plugin for native prebuilds.
+Implemented spike behavior: Android uses Google ML Kit Document Scanner through `react-native-document-scanner-plugin` in an Expo development build. iOS uses the same plugin, which wraps Apple VisionKit (`VNDocumentCameraViewController`). The mobile app includes `expo-dev-client`, and `apps/mobile/app.json` configures the wrapper plugin for native prebuilds on both platforms.
 
-The reusable boundary is `DocumentScannerPort` in `apps/mobile/src/scanner/DocumentScannerPort.ts`. `MlKitDocumentScanner` implements that port and maps `scan({ maxPages })` to the wrapper's Android `maxNumDocuments` option, which maps to ML Kit page limit behavior. The spike screen calls `scan({ maxPages: 3 })`, previews every returned page, and displays URI, dimensions, and file size.
+The reusable boundary is `DocumentScannerPort` in `apps/mobile/src/scanner/DocumentScannerPort.ts`. `MlKitDocumentScanner` implements the port on Android; `VisionKitDocumentScanner` implements it on iOS. Both delegate to the shared plugin adapter in `documentScannerPlugin.ts`. The spike screen calls `scan({ maxPages: 3 })`, previews every returned page, and displays URI, dimensions, and file size.
 
 Future product recommendation: keep the port as the app-facing API so Block 24 can add upload and validation behavior without binding screens directly to a native scanner package.
 

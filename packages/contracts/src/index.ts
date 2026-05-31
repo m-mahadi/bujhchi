@@ -22,6 +22,7 @@ export {
   parsePasswordResetRequest,
   parseSignupRequest,
 } from "./auth";
+export { JOIN_CODE_PATTERN, parseCreateBatchRequest } from "./classrooms";
 export type {
   FieldError,
   PasswordResetRequest,
@@ -33,3 +34,9 @@ export type {
   TeacherSignupRequest,
   TeacherSignupResponse,
 } from "./auth";
+export type {
+  CreateBatchParseResult,
+  CreateBatchRequest,
+  CreateBatchResponse,
+  RegenerateJoinCodeResponse,
+} from "./classrooms";

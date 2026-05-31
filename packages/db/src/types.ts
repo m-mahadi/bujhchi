@@ -3240,6 +3240,15 @@ export type Database = {
           vt: string
         }[]
       }
+      teacher_rotate_batch_join_code: {
+        Args: { p_batch_id: string }
+        Returns: {
+          batch_id: string
+          join_code: string
+          join_code_rotated_at: string
+          rejected_enrollment_count: number
+        }[]
+      }
       teacher_set_enrollment_status: {
         Args: { p_enrollment_id: string; p_status: string }
         Returns: {

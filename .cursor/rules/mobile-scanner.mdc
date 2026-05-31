@@ -10,7 +10,8 @@ alwaysApply: false
 
 - The app-facing API for document scanning is `DocumentScannerPort` in `apps/mobile/src/scanner/DocumentScannerPort.ts`.
 - Screens call the port, not the wrapper SDK directly.
-- `MlKitDocumentScanner` is the Android implementation via `react-native-document-scanner-plugin`.
+- `MlKitDocumentScanner` is the Android implementation via `react-native-document-scanner-plugin` (Google ML Kit).
+- `VisionKitDocumentScanner` is the iOS implementation via the same plugin (Apple VisionKit / `VNDocumentCameraViewController`).
 - Block 24 may extend `DocumentScannerPort` with new optional fields/methods but must not rename or remove existing exports.
 
 ## Device-required reality
@@ -22,9 +23,9 @@ Many mobile blocks (03, 15, 23, 24, 43) can only be fully validated on a physica
 
 ## Expo / build
 
-- Use `expo-dev-client` based dev builds, not Expo Go (ML Kit needs native code).
-- Native plugin config lives in `apps/mobile/app.json`.
-- iOS scanner is **not in scope** for Block 03. Don't add iOS support unless the current block explicitly asks.
+- Use `expo-dev-client` based dev builds, not Expo Go (native scanner plugin needs native code).
+- Native plugin config lives in `apps/mobile/app.json` (`platforms: android + ios`, camera permission via plugin).
+- iOS uses VisionKit through `react-native-document-scanner-plugin`; validate on a dev build with `pnpm --filter apps-mobile prebuild:ios` then `ios`.
 
 ## Image budget
 

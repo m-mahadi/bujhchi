@@ -10,18 +10,21 @@ This is the copy/paste prompt pack for running Blocks 14-18 in Cursor.
 
 Monir's explicit local harness for this sequence:
 
-1. Use Claude Code with Opus to plan first.
-2. Use Cursor Composer 2.5 to implement from the accepted plan.
-3. Use Kimi for adversarial review on every Standard block.
-4. Run the real local validation commands.
-5. Update agent docs after each accepted block.
+1. Use Claude Code with **Opus** to plan first → save mini-spec under `docs/workflows/`.
+2. Use **OpenCode Kimi** to adversarially review the **plan** before any implementation (all blocks 14–18, including Lean 14–15).
+3. Use Cursor Composer 2.5 to implement only from the accepted plan.
+4. Use **Kimi** again to review the **implementation** on Standard blocks (16–18); on Lean handoff blocks (14–15) also run Kimi on the diff when the user asked for "standard method" or full handoff ritual.
+5. Run the real local validation commands.
+6. Update agent docs after each accepted block.
 
-This handoff is a user-directed override for Blocks 14-18 only. It does not change the global budget policy outside this run: Opus plans, Composer implements, Kimi reviews, and Monir approves. No tool approves its own work.
+**Cursor agents:** this sequence is mandatory and enforced in `.cursor/rules/bujhchi-blocks.mdc` (always on). Do not implement until Opus + Kimi plan review are done.
+
+This handoff is a user-directed override for Blocks 14-18 only. It does not change the global budget policy outside this run: Opus plans, Kimi reviews plans (and implementations on Standard), Composer implements, Monir approves. No tool approves its own work.
 
 ## Current State
 
-- Blocks 10-13 are complete locally but not committed.
-- Block 14 is next in `docs/ai/block-status.md`.
+- Blocks 10-13 and Blocks 14–16 are complete locally (Block 16 Opus-planned, Kimi-reviewed 2026-06-01).
+- Block 17 is next in `docs/ai/block-status.md`.
 - Do not rerun or rewrite Block 13 in Cursor. Use its existing contract and implementation only as the upstream auth surface for Blocks 14 and 15.
 - Block 16 has a known planning trap: `design/99999-build-order.md` says 8-character join codes, while current migration `002_classroom.sql` uses 10-character unambiguous join codes. The Opus plan must resolve this explicitly before Composer edits code.
 - `reference/` remains out of normal context unless Monir explicitly says to mine it.
@@ -82,6 +85,32 @@ After acceptance:
 - run `pnpm check:docs`
 
 Do not commit unless Monir explicitly asks.
+
+## Shared Kimi plan-review prompt (all blocks 14–18)
+
+Run **after** Opus writes the mini-spec, **before** Cursor implements anything.
+
+```text
+Repo: D:\bujhchi
+Role: OpenCode Kimi — adversarial plan review only (read-only; do not edit files).
+
+Review the Block <N> Opus mini-spec at docs/workflows/block-<N>-*.md against:
+- design/99999-build-order.md (Block <N> section)
+- docs/ai/block-status.md
+- relevant docs/ai/compass/*.md
+- docs/ai/consumer-registry.yaml
+- docs/workflows/cursor-handoff-blocks-14-18.md
+
+Focus on:
+- scope drift vs build order and handoff non-goals
+- RLS / auth / service-role assumptions stated correctly
+- allowed paths complete and tight
+- missing error table (Standard blocks)
+- validation commands sufficient
+- docs/registry updates named
+
+Report only blockers or clear spec gaps. If clean, say exactly: CLEAN FOR IMPLEMENTATION.
+```
 
 ## Block 14 - Login + Session Web
 

@@ -1,0 +1,16 @@
+Repo: D:\bujhchi
+Block: 16 Standard adversarial review
+Mode: read-only. Do not edit files.
+
+Review the Block 16 implementation against docs/workflows/block-16-batch-create-join-code-mini-spec.md and its error table.
+
+Focus on:
+- join-code length/alphabet matches schema and docs
+- no collision path creates duplicate active code
+- regenerate invalidates old code as specified (new join_code must differ from old)
+- cross-teacher access blocked
+- idempotency and rate-limit behavior match the spec
+- no service-role leakage
+- docs/consumer registry reflect new endpoints
+
+Report only blockers or clear spec drift. If clean, say exactly: CLEAN FOR ACCEPTANCE.

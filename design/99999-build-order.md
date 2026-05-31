@@ -105,7 +105,7 @@ Status codes follow standard semantics: 400 invalid input, 401 unauthenticated, 
 - `UNIQUE (delivery_id)` on `batch_processing_runs` — Block 27 idempotency
 - `UNIQUE (order_id)` on `fulfillments` — Block 33 idempotency
 - `UNIQUE (provider, idempotency_key)` on `payment_webhook_events`
-- `UNIQUE (join_code) WHERE revoked_at IS NULL` on `batches` — Block 16 active-code uniqueness
+- `UNIQUE (join_code)` on `batches` — Block 16 active-code uniqueness (overwrite-in-place rotation; no revoked-code history)
 - `UNIQUE (email)` on `teachers`, `students`, `admin_users`
 
 **Required hot-path indexes:**
@@ -696,17 +696,18 @@ interface CreateBatchRequest { name: string; subject: string; description?: stri
 ```ts
 interface CreateBatchResponse {
   batch_id: string
-  join_code: string         // 8-char alphanumeric (no 0/O/1/I), collision-checked
-  join_code_expires_at: string  // 30 days from creation; teacher can extend
+  join_code: string         // 10-char unambiguous alphabet (BCDFGHJKMNPQRSTVWXYZ2-9), collision-checked
   name: string
+  subject: string
+  description: string | null
 }
 ```
 
-Plus a `POST /api/v1/batches/:id/regenerate-join-code` route — teacher can revoke an old code and issue a new one (e.g. if it leaked). The old code is invalidated immediately; outstanding pending join requests with that code are auto-rejected.
+Plus a `POST /api/v1/batches/:id/regenerate-join-code` route — teacher can rotate a leaked code. The old code is invalidated immediately (overwrite-in-place); outstanding pending `requested` enrollments on that batch are auto-rejected. Join codes do not expire in V1.
 
-Rate limiting: 5 attempts per IP per minute (set in Block 17) **and** a global limit of 100 wrong-code attempts per minute across the whole platform → if exceeded, every wrong attempt for the next 5 minutes is delayed 1s server-side. Every failed join attempt logs `join_code_attempted`, `ip`, `student_id` to `join_attempt_audit_log`.
+Rate limiting for **wrong join-code attempts** (5/min per IP, global limiter, audit log) is **Block 17**, not Block 16. Block 16 rate-limits create (30/min per IP) and regenerate (20/min per IP) only.
 
-**Done when:** teacher creates a batch; join code is 8 chars with no ambiguous glyphs; another teacher cannot read the batch (RLS test); regenerating a code invalidates the old one (test: try to join with the old code → 404); a script that fires 200 wrong codes from one IP gets blocked at 5/min; from 50 different IPs gets caught by the global limiter.
+**Done when:** teacher creates a batch; join code is 10 chars with no ambiguous glyphs; another teacher cannot read the batch (RLS test); regenerating a code invalidates the old one and returns a different code (test: old code no longer in `batches`; pending enrollments rejected); Block 16 API tests and `pnpm rls:10` pass. Wrong-code rate limiting is Block 17 done-when.
 
 ---
 
@@ -1560,7 +1561,7 @@ If you find yourself opening Block A's file to make Block B work, stop. That is 
 - **Block 09** — added pgmq queue setup + retry/dead-letter semantics. Workers now have a defined queue mechanism (was implicit before).
 - **Block 13** — clarified Supabase Auth ≠ Postgres transaction; explicit compensating action on partial signup; added email verification + password reset.
 - **Block 14** — extended to build the **teacher web home** (batches list, assignments list, recent deliveries) — was the missing navigation hub that Blocks 29/30 had nowhere to link from.
-- **Block 16** — join code hardened: 8 chars (not 6), expiry, regenerate route, global rate limit + audit log on top of per-IP.
+- **Block 16** — join code hardened: 10 chars (unambiguous alphabet), regenerate route, create/regenerate per-IP rate limits. Wrong-code global limiter + audit log deferred to Block 17. No join-code expiry in V1.
 - **Block 20** — extended to also extract **mark scheme text** per question. Block 28's grading pipeline was broken without it. Added PDF page cap (30) + cost cap.
 - **Block 21** — teacher must confirm mark scheme text alongside questions; required-field guard against rubber-stamp confirmation.
 - **Block 22** — `questions_snapshot` is now a named type `QuestionsSnapshot` with `schema_version`, includes mark scheme text per question.

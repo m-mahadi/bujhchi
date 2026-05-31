@@ -47,6 +47,7 @@ Live under `supabase/migrations/` at the repo root (NOT under `packages/db/supab
 | `012_rls_submissions_processing.sql` | 11 | Submission/upload/grade/processing RLS, owner-column triggers, service-only internals |
 | `013_rls_payments_notify_admin.sql` | 11 | Billing, notification, push token, idempotency, and audit RLS |
 | `014_signup_identity_rpc.sql` | 13 | Service-role-only `create_signup_identity()` RPC for atomic signup role/profile creation |
+| `015_batch_join_code_rpc.sql` | 16 | `pgcrypto` extension, `generate_join_code()`, `teacher_rotate_batch_join_code()` RPC |
 
 The full schema reference and per-table compass live at `docs/ai/block-status.md` and `docs/ai/compass/<module>.md`.
 
@@ -79,3 +80,4 @@ Seed a local fixture chain with:
 - Identity and classroom RLS policies landed in Block 10. Assignment, submission, processing, payment, notification, push token, idempotency, and audit RLS policies landed in Block 11. Storage bucket policies and signed URL APIs are still future block work.
 - Block 12 seed helpers create auth/profile state separately from teacher entitlement state. Use `seedTeacherPlanPeriod(teacher.id)` when a teacher JWT needs active-plan RLS access to submissions, uploads, or included credit lots. Delivery seeds also create the matching worker-only `delivery_grading_snapshot`.
 - Block 13 adds `create_signup_identity()` for web signup APIs. It is granted only to `service_role`; anonymous/authenticated clients must go through the API route handlers.
+- Block 16 adds `private.generate_join_code()` and `public.teacher_rotate_batch_join_code()` for join-code rotation. Rotate is granted to `authenticated`; generation helper is internal to the rotate RPC and app-side create path.

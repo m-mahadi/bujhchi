@@ -1,9 +1,9 @@
 # identity
 
 owner: Monir
-lifecycle: signup_api_complete
+lifecycle: login_web_and_mobile_complete
 blast_radius_unit: all auth-bound teacher, student, and admin access
-last_verified: 2026-05-31 @ block-13
+last_verified: 2026-06-01 @ block-15
 
 ## purpose
 
@@ -32,6 +32,8 @@ Key constraints:
 - `private.current_teacher_id()`, `private.current_student_id()`, `private.current_active_auth_uid()`, `private.auth_user_has_role(text)`, `private.is_admin()`, and `private.teacher_has_active_plan(uuid)` are stable database helpers for RLS/RPC predicates.
 - `public.create_signup_identity(auth_user_id, role, full_name, email)` is the service-role-only Block 13 RPC for atomic role/profile creation after Supabase Auth signup.
 - `POST /api/v1/auth/teacher/signup`, `POST /api/v1/auth/student/signup`, and `POST /api/v1/auth/password-reset` are the current public identity API surfaces.
+- Web session pages: `/login`, `/forgot-password`, `/signup/*`, `/teacher/home`, `/student/home`, `logoutAction` (Block 14). Session uses `@supabase/ssr` cookie bridge; role resolution reads `auth_user_roles` with the user JWT.
+- Mobile session (Block 15): Expo login screen, SecureStore-backed Supabase session via `@supabase/supabase-js`, `getAccessToken()` for Bearer headers on later mobile API calls; role resolution mirrors web `resolveAppRole`.
 
 ## allowed_dependencies
 
@@ -50,10 +52,19 @@ Key constraints:
 - `supabase/migrations/009_rls_identity.sql`
 - `supabase/migrations/014_signup_identity_rpc.sql`
 - `apps/web/src/lib/auth/signup.ts`
+- `apps/web/src/lib/auth/role.ts`
+- `apps/web/src/lib/supabase/server.ts`
+- `apps/web/src/app/login/page.tsx`
+- `apps/web/src/app/teacher/home/page.tsx`
 - `apps/web/src/app/api/v1/auth/teacher/signup/route.ts`
 - `apps/web/src/app/api/v1/auth/student/signup/route.ts`
 - `packages/db/tests/rls.mjs`
 - `apps/web/tests/auth-signup.test.ts`
+- `apps/web/tests/auth-login.test.ts`
+- `apps/mobile/src/lib/auth/session.ts`
+- `apps/mobile/src/lib/auth/role.ts`
+- `apps/mobile/src/lib/supabase/client.ts`
+- `apps/mobile/src/screens/LoginScreen.tsx`
 - `packages/db/tests/smoke-08.mjs` (proves identity tables insert cleanly)
 - `packages/domain/src/identity/index.ts`
 - `design/11-database-schema.md` §1 Identity and roles

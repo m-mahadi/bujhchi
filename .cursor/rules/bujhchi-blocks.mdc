@@ -5,18 +5,58 @@ alwaysApply: true
 
 # Bujhchi block workflow
 
-Your job depends on the block's mode (🟢 Lean / 🟡 Standard / 🔴 Rigorous, from `design/99999-build-order.md`). Tool allocation is defined by `design/902-founder-tool-workflow.md`.
+## ⚠️ Handoff override — read this first (Blocks 14–18)
 
-- **🟢 Lean & 🟡 Standard — you (Cursor) own the whole block.** You write the mini-spec (plus the error table for Standard), implement, and self-review, all in Cursor. No Codex, no Claude/Opus. For Standard, you also run one OpenCode Kimi adversarial pass yourself and fix what it flags.
-- **🔴 Rigorous — Codex is the conductor/harness** for the full `design/999. Workflow.md` ritual. You are the fallback: small fix loops, file navigation, or implementation only when the user routes the block to you or the Codex path is blocked. Don't start a rigorous blind-implementation pass on your own.
+**When the active block is 14–18, or the user says "standard method", "handoff", "use Opus", or "use Kimi": the section below overrides the default Lean/Standard table at the bottom of this file.**
 
-## Active user-directed handoff
+Runbook: `docs/workflows/cursor-handoff-blocks-14-18.md` (copy/paste prompts live there).
 
-For Blocks 14-18, Monir is intentionally running the work in Cursor with Claude Code Opus planning first and Cursor Composer 2.5 implementation. Use `docs/workflows/cursor-handoff-blocks-14-18.md` as the runbook and prompt pack for that sequence. This is a local override of the default "no Opus for Lean/Standard" rule for these blocks only.
+### Mandatory ritual — do not skip, do not substitute yourself
 
-Do not rerun or rewrite Block 13 from this handoff. Block 13 is complete locally; use it as the upstream auth surface for Blocks 14 and 15.
+**You must not write or edit implementation files until steps 1–2 are done and recorded in the session report.**
+
+| Step | Who | Action |
+|------|-----|--------|
+| 1 | **Claude Opus** (`claude -p --model opus`) | Produce the block mini-spec / contract. Save to `docs/workflows/block-XX-*.md`. |
+| 2 | **OpenCode Kimi** (`opencode run -m opencode-go/kimi-k2.6`) | **Adversarial review of the plan only** (read-only). Fix the plan if Kimi flags blockers; re-run Kimi if the plan changed materially. |
+| 3 | **Cursor (you)** | Implement only from the accepted plan. Stay inside allowed paths. |
+| 4 | **Review** | 🟡 Standard blocks (16–18): Kimi reviews the **implementation** diff. 🟢 Lean handoff blocks (14–15): Cursor self-review checklist **plus** Kimi plan review from step 2; run Kimi on the diff too if the user asked for "standard method". |
+| 5 | **Validate** | Run every command in the mini-spec / handoff doc. |
+| 6 | **Docs** | Update `AGENTS.md`, `docs/ai/block-status.md`, compasses, `consumer-registry.yaml` as applicable. |
+
+**Shell (PowerShell, from `D:\bujhchi`):**
+
+```powershell
+claude -p --model opus --permission-mode bypassPermissions "<Opus planning prompt from handoff>"
+opencode run -m opencode-go/kimi-k2.6 "<Kimi plan-review prompt from handoff>"
+```
+
+After implementation:
+
+```powershell
+opencode run -m opencode-go/kimi-k2.6 "<Kimi implementation-review prompt from handoff>"   # Standard blocks; also when user said standard method
+```
+
+**Reporting:** Every block completion report must list which CLI ran for steps 1, 2, and 4, with pass/fail. If you skipped a CLI step, say so explicitly — that is a process failure, not a shortcut.
+
+**Blindness:** Do not pass Kimi's chain-of-thought to Opus or vice versa. Pass artifacts (plan file, diff summary, findings only).
+
+Do not rerun or rewrite Block 13. Block 14 is complete locally unless the user asks to re-run the ritual on it.
 
 The user is always the final approver. Stay inside the block boundary.
+
+---
+
+## Default modes (when handoff override does not apply)
+
+Your job depends on the block's mode (🟢 Lean / 🟡 Standard / 🔴 Rigorous, from `design/99999-build-order.md`). Tool allocation is defined by `design/902-founder-tool-workflow.md`.
+
+- **🟢 Lean & 🟡 Standard — you (Cursor) own the whole block** unless the handoff override above is active. You write the mini-spec (plus the error table for Standard), implement, and self-review. For Standard, run one OpenCode Kimi adversarial pass on the implementation.
+- **🔴 Rigorous — Codex is the conductor/harness** for the full `design/999. Workflow.md` ritual. You are the fallback only.
+
+## Active user-directed handoff (summary)
+
+Blocks 14–18: Opus plans → Kimi reviews plan → Cursor implements → Kimi reviews implementation (Standard) → validate → docs. Details and per-block prompts: `docs/workflows/cursor-handoff-blocks-14-18.md`.
 
 ## Source of truth (in order)
 
@@ -119,8 +159,9 @@ If mid-implementation you start touching:
 
 | Mode | Who does it |
 |---|---|
-| 🟢 Lean | All Cursor (you): mini-spec → implement → self-review. No other tool. |
-| 🟡 Standard | Cursor (you): mini-spec + error table → implement → self-review, plus **one OpenCode Kimi adversarial pass** you run yourself. No Codex, no Opus. |
-| 🔴 Rigorous | **Codex conducts**; Cursor is fallback. Opus writes the contract pack, OpenCode GLM writes hidden tests, OpenCode Kimi audits + reviews, Codex implements blind, the user approves. |
+| 🟢 Lean (default) | Cursor: mini-spec → implement → self-review. |
+| 🟡 Standard (default) | Cursor: mini-spec + error table → implement → self-review + **one Kimi pass** on implementation. |
+| 🟢/🟡 **Blocks 14–18 handoff** | **Opus plan → Kimi plan review → Cursor implement → review → validate.** See top of this file. |
+| 🔴 Rigorous | **Codex conducts**; Cursor is fallback. Opus contract pack, GLM hidden tests, Kimi audits + reviews, Codex implements blind. |
 
-For 🟢/🟡 you own the block end to end. For 🔴 you assist Codex. The user is always the final approver.
+For 🟢/🟡 outside the handoff, you own the block end to end. For 🔴 you assist Codex. The user is always the final approver.

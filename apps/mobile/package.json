@@ -6,21 +6,28 @@
   "scripts": {
     "start": "expo start --dev-client",
     "android": "expo run:android",
+    "ios": "expo run:ios",
     "prebuild:android": "expo prebuild --platform android",
+    "prebuild:ios": "expo prebuild --platform ios",
     "build": "expo export --platform android",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"apps/mobile has no tests yet.\"",
+    "test": "vitest run",
     "lint": "echo \"apps/mobile has no lint setup yet.\""
   },
   "dependencies": {
+    "@bujhchi/db": "workspace:*",
+    "@supabase/supabase-js": "^2.106.2",
     "expo": "~56.0.4",
     "expo-dev-client": "~56.0.15",
     "expo-file-system": "~56.0.7",
+    "expo-secure-store": "~56.0.4",
     "react": "19.2.3",
     "react-native": "0.85.3",
-    "react-native-document-scanner-plugin": "^2.0.4"
+    "react-native-document-scanner-plugin": "^2.0.4",
+    "react-native-url-polyfill": "^3.0.0"
   },
   "devDependencies": {
-    "@types/react": "^19.2.15"
+    "@types/react": "^19.2.15",
+    "vitest": "^3.2.4"
   }
 }

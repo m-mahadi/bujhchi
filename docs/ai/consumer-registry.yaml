@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-05-31 @ block-13
+# Last updated: 2026-06-01 @ block-16
 # ---
 
 surfaces:
@@ -302,6 +302,24 @@ surfaces:
       - module: packages/db/tests/rls.mjs
         critical: true
 
+  "db:generate_join_code":
+    status: stable
+    description: "Private Postgres function. Generates a 10-char join code from the unambiguous classroom alphabet (BCDFGHJKMNPQRSTVWXYZ2-9)."
+    defined_in: supabase/migrations/015_batch_join_code_rpc.sql
+    consumers:
+      - module: db:teacher_rotate_batch_join_code
+        critical: true
+
+  "db:teacher_rotate_batch_join_code":
+    status: stable
+    description: "Security-definer RPC for active-plan owning teachers to rotate a batch join code in place, auto-reject pending requested enrollments, and return the new code plus rejected count."
+    defined_in: supabase/migrations/015_batch_join_code_rpc.sql
+    consumers:
+      - module: api:POST /api/v1/batches/:id/regenerate-join-code
+        critical: true
+      - module: apps/web/tests/batches.test.ts
+        critical: true
+
   "db:create_signup_identity":
     status: stable
     description: "Service-role-only Postgres RPC for Block 13 signup APIs. Atomically inserts auth_user_roles plus exactly one teacher/student profile for an existing Supabase Auth user."
@@ -329,8 +347,6 @@ surfaces:
     description: "Anonymous student signup endpoint. Creates unconfirmed Supabase Auth user through public signup, then atomically creates student role/profile via service RPC. Requires Idempotency-Key; same-key replays return the cached terminal response, so UI retries after retryable failures must use a fresh key."
     defined_in: apps/web/src/app/api/v1/auth/student/signup/route.ts
     consumers:
-      - module: apps/mobile auth flow (Block 15)
-        critical: true
       - module: apps/web login/signup UI (Block 14)
         critical: false
 
@@ -339,10 +355,132 @@ surfaces:
     description: "Anonymous password reset request endpoint. Valid email syntax returns 202 without account enumeration and delegates reset email to Supabase Auth."
     defined_in: apps/web/src/app/api/v1/auth/password-reset/route.ts
     consumers:
-      - module: apps/web login page (Block 14)
+      - module: apps/web forgot-password page (Block 14)
         critical: true
-      - module: apps/mobile auth flow (Block 15)
+
+  # ── Classroom API endpoints (Block 16) ────────────────────────────────────
+
+  "api:POST /api/v1/batches":
+    status: stable
+    description: "Teacher Bearer-auth batch create. Requires Idempotency-Key. Inserts via RLS-governed user JWT client; allocates collision-checked 10-char join code. Returns 201 with batch_id and join_code."
+    defined_in: apps/web/src/app/api/v1/batches/route.ts
+    consumers:
+      - module: apps/web/tests/batches.test.ts
+        critical: true
+      - module: api:POST /api/v1/enrollments/join (Block 17)
+        critical: true
+
+  "api:POST /api/v1/batches/:id/regenerate-join-code":
+    status: stable
+    description: "Teacher Bearer-auth join-code rotation for an owned active batch. Requires Idempotency-Key. Calls teacher_rotate_batch_join_code RPC; invalidates old code in place and auto-rejects pending requested enrollments."
+    defined_in: apps/web/src/app/api/v1/batches/[id]/regenerate-join-code/route.ts
+    consumers:
+      - module: apps/web/tests/batches.test.ts
+        critical: true
+
+  "contracts:parseCreateBatchRequest":
+    status: stable
+    description: "Zod parser for POST /api/v1/batches body. Validates name, subject, optional description."
+    defined_in: packages/contracts/src/classrooms.ts
+    consumers:
+      - module: api:POST /api/v1/batches
+        critical: true
+      - module: apps/web teacher home create-batch server action
+        critical: true
+
+  "contracts:JOIN_CODE_PATTERN":
+    status: stable
+    description: "Regex for valid 10-char classroom join codes: ^[BCDFGHJKMNPQRSTVWXYZ2-9]{10}$"
+    defined_in: packages/contracts/src/classrooms.ts
+    consumers:
+      - module: apps/web/src/lib/classrooms/join-code.ts
+        critical: true
+      - module: apps/web/tests/batches.test.ts
+        critical: true
+
+  # Web session pages (Block 14)
+
+  "web:/login":
+    status: stable
+    description: "Email/password sign-in page. Sets Supabase session cookies via Server Action; redirects by auth_user_roles with safeAppPath allowlist for next."
+    defined_in: apps/web/src/app/login/page.tsx
+    consumers:
+      - module: unauthenticated users
+        critical: true
+
+  "web:/signup/teacher":
+    status: stable
+    description: "Teacher signup form UI. POSTs to Block 13 teacher signup API with Idempotency-Key."
+    defined_in: apps/web/src/app/signup/teacher/page.tsx
+    consumers:
+      - module: unauthenticated prospective teachers
         critical: false
+
+  "web:/signup/student":
+    status: stable
+    description: "Student signup form UI. POSTs to Block 13 student signup API with Idempotency-Key."
+    defined_in: apps/web/src/app/signup/student/page.tsx
+    consumers:
+      - module: unauthenticated prospective students
+        critical: false
+
+  "web:/teacher/home":
+    status: stable
+    description: "Teacher navigation hub. Reads own batches via RLS; create-batch sidebar form (Block 16 server action); assignment/delivery lists await sanitized read surfaces."
+    defined_in: apps/web/src/app/teacher/home/page.tsx
+    consumers:
+      - module: authenticated teachers
+        critical: true
+
+  "web:/student/home":
+    status: stable
+    description: "Student web placeholder directing users to the mobile app for assignment work."
+    defined_in: apps/web/src/app/student/home/page.tsx
+    consumers:
+      - module: authenticated students
+        critical: false
+
+  "web:resolveAppRole":
+    status: stable
+    description: "Reads auth_user_roles for the current Supabase session user. Used for post-login redirects and route guards."
+    defined_in: apps/web/src/lib/auth/role.ts
+    consumers:
+      - module: apps/web login action and home pages
+        critical: true
+
+  "web:loadTeacherHomeData":
+    status: stable
+    description: "RLS-backed teacher home loader for batches and active enrollment counts. Caller passes authUserId to avoid duplicate getUser."
+    defined_in: apps/web/src/lib/teacher/home-data.ts
+    consumers:
+      - module: apps/web teacher home page
+        critical: true
+
+  # Mobile session (Block 15)
+
+  "mobile:LoginScreen":
+    status: stable
+    description: "Expo email/password login. Password never persisted; session stored via SecureStore adapter."
+    defined_in: apps/mobile/src/screens/LoginScreen.tsx
+    consumers:
+      - module: unauthenticated mobile users
+        critical: true
+
+  "mobile:getAccessToken":
+    status: stable
+    description: "Returns current Supabase access_token for Authorization Bearer headers on mobile API calls."
+    defined_in: apps/mobile/src/lib/auth/session.ts
+    consumers:
+      - module: future mobile API clients (Blocks 23–25)
+        critical: true
+
+  "mobile:resolveAppRole":
+    status: stable
+    description: "Mirrors web resolveAppRole — reads auth_user_roles for the current mobile session user."
+    defined_in: apps/mobile/src/lib/auth/role.ts
+    consumers:
+      - module: apps/mobile AuthProvider
+        critical: true
 
   # ── PGMQ queues (Block 09) ─────────────────────────────────────────────────
 

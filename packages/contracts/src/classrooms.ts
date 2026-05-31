@@ -1,0 +1,62 @@
+import { z } from "zod";
+
+import type { FieldError } from "./auth";
+
+export interface CreateBatchRequest {
+  name: string;
+  subject: string;
+  description?: string;
+}
+
+export interface CreateBatchResponse {
+  batch_id: string;
+  join_code: string;
+  name: string;
+  subject: string;
+  description: string | null;
+}
+
+export interface RegenerateJoinCodeResponse {
+  batch_id: string;
+  join_code: string;
+  join_code_rotated_at: string;
+  rejected_enrollment_count: number;
+}
+
+export type CreateBatchParseResult =
+  | { success: true; data: CreateBatchRequest }
+  | { success: false; details: FieldError[] };
+
+const createBatchSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    subject: z.string().trim().min(1).max(80),
+    description: z.string().trim().max(2000).optional(),
+  })
+  .strip();
+
+function toFieldErrors(error: z.ZodError): FieldError[] {
+  return error.issues.map((issue) => ({
+    field: issue.path.join(".") || "body",
+    code: issue.code,
+    message: issue.message,
+  }));
+}
+
+export function parseCreateBatchRequest(input: unknown): CreateBatchParseResult {
+  const result = createBatchSchema.safeParse(input);
+
+  if (!result.success) {
+    return {
+      success: false,
+      details: toFieldErrors(result.error),
+    };
+  }
+
+  return {
+    success: true,
+    data: result.data,
+  };
+}
+
+export const JOIN_CODE_PATTERN = /^[BCDFGHJKMNPQRSTVWXYZ2-9]{10}$/;

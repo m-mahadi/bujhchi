@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: batch membership, join flows, and teacher-student classroom boundaries
-last_verified: 2026-05-31 @ block-10
+last_verified: 2026-06-01 @ block-16
 
 ## purpose
 
@@ -15,7 +15,7 @@ All in `supabase/migrations/002_classroom.sql`:
 
 | Table | Purpose |
 |-------|---------|
-| `batches` | Teacher-owned classroom group. Holds `join_code` (10-char, unambiguous alphabet), `status` (`active`/`archived`) |
+| `batches` | Teacher-owned classroom group. Holds `join_code` (10-char, unambiguous alphabet), `join_code_rotated_at`, `status` (`active`/`archived`) |
 | `enrollments` | One row per (student, batch) pair — never duplicated; reactivated instead of re-inserted |
 
 Key constraints on `enrollments`:
@@ -32,8 +32,13 @@ Indexes:
 ## public_surface
 
 - `packages/domain/src/classrooms/index.ts` — no verified domain symbols yet (placeholder).
+- `packages/contracts/src/classrooms.ts` — `CreateBatchRequest`/`Response`, `RegenerateJoinCodeResponse`, `JOIN_CODE_PATTERN`, `parseCreateBatchRequest()`.
 - DB tables in `002_classroom.sql` plus RLS helpers/policies in `010_rls_classroom.sql` are the current stable surface.
-- `public.teacher_set_enrollment_status(enrollment_id, status)` is the current controlled accept/reject RPC for requested enrollments on active batches. It does not backfill submission slots; Block 18 owns late-join backfill.
+- `POST /api/v1/batches` — teacher Bearer auth + idempotency; creates batch with collision-checked 10-char join code (Block 16).
+- `POST /api/v1/batches/:id/regenerate-join-code` — owning teacher rotates join code in place; auto-rejects pending `requested` enrollments on that batch (Block 16).
+- `private.generate_join_code()` — 10-char generator used by rotate RPC (`015_batch_join_code_rpc.sql`).
+- `public.teacher_rotate_batch_join_code(batch_id)` — teacher-owned join-code rotation RPC (Block 16).
+- `public.teacher_set_enrollment_status(enrollment_id, status)` is the controlled accept/reject RPC for requested enrollments on active batches. It does not backfill submission slots; Block 18 owns late-join backfill.
 - `private.teacher_owns_batch(uuid)`, `private.student_is_or_was_in_batch(uuid, uuid)`, and `private.batch_is_active(uuid)` are stable RLS helpers.
 
 ## allowed_dependencies
@@ -52,6 +57,10 @@ Indexes:
 
 - `supabase/migrations/002_classroom.sql`
 - `supabase/migrations/010_rls_classroom.sql`
+- `supabase/migrations/015_batch_join_code_rpc.sql`
+- `apps/web/src/lib/classrooms/batches.ts`
+- `apps/web/src/app/api/v1/batches/`
+- `apps/web/tests/batches.test.ts`
 - `packages/db/tests/rls.mjs`
 - `packages/db/tests/smoke-08.mjs`
 - `packages/domain/src/classrooms/index.ts`
@@ -61,7 +70,8 @@ Indexes:
 ## non_obvious_patterns
 
 - **One enrollment row per (student, batch) forever.** If a student leaves and rejoins, the existing row's status flips back to `requested` via RPC — a second row is never inserted. This is enforced by the UNIQUE constraint.
-- **Join codes are 10-char, unambiguous-alphabet, cryptographically random.** The alphabet deliberately excludes 0/O/1/I/L to prevent visual confusion. Rate limits apply at both per-IP and per-user levels.
+- **Join codes are 10-char, unambiguous-alphabet, cryptographically random.** The alphabet deliberately excludes 0/O/1/I/L to prevent visual confusion. Create uses app-side generation with UNIQUE retry; regenerate uses `private.generate_join_code()` inside the rotate RPC. Codes do not expire in V1 — explicit invalidation is via regenerate (overwrite-in-place; no revoked-code history).
+- **Regenerate auto-rejects all pending requests on the batch.** Enrollments are keyed by `batch_id`, not join code, so rotation rejects every `requested` enrollment on that batch (clean-slate when a code leaks).
 - **Historical classroom relationships matter** for teacher visibility (teachers always see historical submissions from their batches) and for self-practice sharing eligibility (Block 44: connected-teacher = `joined_at IS NOT NULL`).
 - **Enrollment transitions are RPC/service-controlled in V1.** No direct client UPDATE on `enrollments.status` is allowed. Block 10 enforces this with no authenticated UPDATE policy and the `teacher_set_enrollment_status()` RPC, which rejects null/unsupported statuses and archived-batch responses.
 - Expired-plan teachers can read their own batch/enrollment metadata but cannot create/update batches or answer enrollments.

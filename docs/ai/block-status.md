@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 14 is next (🟢 Lean)
+## Current position: Block 17 is next (🟡 Standard)
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. For this user-directed run, Claude Code Opus writes each plan first, Cursor Composer 2.5 implements, Kimi reviews Standard blocks, and Block 13 remains done/upstream.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–16 are complete and committed; Block 17 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -55,9 +55,9 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 07 | Monorepo + Supabase local + typegen | 🟢 | ✅ | `pnpm-workspace.yaml`, `supabase/config.toml`, `packages/db/scripts/`, `docs/ai/compass/` (10 module compasses), `docs/ai/consumer-registry.yaml` |
 | 08 | Migrations part 1 (identity + classroom + assignment) | 🟡 | ✅ | `supabase/migrations/001_identity.sql` – `003_assignments.sql`, `packages/db/tests/smoke-08.mjs` |
 | 09 | Migrations part 2 (submission + grading + payment + notify + queue) | 🟡 | ✅ | `supabase/migrations/004_submissions.sql` – `008_queue.sql`, `packages/db/tests/smoke-09.mjs` (35 steps) |
-| 10 | RLS harness + identity/classroom policies | 🔴 | 🏁 | `supabase/migrations/009_rls_identity.sql`, `010_rls_classroom.sql`, `packages/db/tests/rls.mjs` |
-| 11 | RLS assignment/submission/payment policies | 🔴 | 🏁 | `supabase/migrations/011_rls_assignments.sql` – `013_rls_payments_notify_admin.sql`, `packages/db/tests/rls-11.mjs` |
-| 12 | Seed fixtures + fakeGrade + fakeCreditChecker | 🟢 | 🏁 | `packages/db/seeds/`, `packages/db/tests/seeds.ts`, `packages/grading/src/fake.ts`, `packages/grading/src/fake-credit.ts` |
+| 10 | RLS harness + identity/classroom policies | 🔴 | ✅ | `supabase/migrations/009_rls_identity.sql`, `010_rls_classroom.sql`, `packages/db/tests/rls.mjs` |
+| 11 | RLS assignment/submission/payment policies | 🔴 | ✅ | `supabase/migrations/011_rls_assignments.sql` – `013_rls_payments_notify_admin.sql`, `packages/db/tests/rls-11.mjs` |
+| 12 | Seed fixtures + fakeGrade + fakeCreditChecker | 🟢 | ✅ | `packages/db/seeds/`, `packages/db/tests/seeds.ts`, `packages/grading/src/fake.ts`, `packages/grading/src/fake-credit.ts` |
 
 ---
 
@@ -65,11 +65,11 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 
 | # | Name | Mode | Status | Key output |
 |---|------|------|--------|-----------|
-| 13 | Teacher + student signup APIs | 🔴 | 🏁 | `POST /api/v1/auth/teacher/signup`, `POST /api/v1/auth/student/signup`, `POST /api/v1/auth/password-reset` |
-| 14 | Login + session (web) | 🟢 | ⬜ | Next.js login page + teacher/student home |
-| 15 | Login + session (Expo) | 🟢 | ⬜ | Expo login screen, SecureStore session |
-| 16 | Batch create + join code | 🟡 | ⬜ | `POST /api/v1/batches`, `POST /api/v1/batches/:id/regenerate-join-code` |
-| 17 | Student join + teacher accept/reject + enrollment events | 🟡 | ⬜ | `POST /api/v1/enrollments/join`, accept/reject RPCs |
+| 13 | Teacher + student signup APIs | 🔴 | ✅ | `POST /api/v1/auth/teacher/signup`, `POST /api/v1/auth/student/signup`, `POST /api/v1/auth/password-reset` |
+| 14 | Login + session (web) | 🟢 | ✅ | `/login`, `/teacher/home`, `/student/home`, `@supabase/ssr` session, `apps/web/tests/auth-login.test.ts` |
+| 15 | Login + session (Expo) | 🟢 | ✅ | Expo login, SecureStore session, `getAccessToken()`, dev-only scanner gate |
+| 16 | Batch create + join code | 🟡 | ✅ | `POST /api/v1/batches`, `POST /api/v1/batches/:id/regenerate-join-code`, `015_batch_join_code_rpc.sql`, `apps/web/tests/batches.test.ts` |
+| 17 | Student join + teacher accept/reject + enrollment events | 🟡 | ➡️ | `POST /api/v1/enrollments/join`, accept/reject RPCs |
 | 18 | Enrollment backfill worker | 🟡 | ⬜ | Worker consuming `enrollment_events` PGMQ queue |
 | 19 | Assignment create + PDF upload | 🟡 | ⬜ | `POST /api/v1/assignments`, signed upload URL |
 | 20 | Question + mark scheme extraction from PDFs | 🔴 | ⬜ | `extractMaterials()` in `packages/domain/src/assignments/` |
@@ -141,6 +141,7 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `012_rls_submissions_processing.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `013_rls_payments_notify_admin.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `014_signup_identity_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `015_batch_join_code_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 
 This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
 
@@ -158,6 +159,7 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **012:** Submission/processing RLS helpers and invariant triggers. Functions: `private.student_can_read_grade_result()`, `private.student_can_mutate_submission_answer()`. Triggers enforce submission/answer/upload/grade owner columns and answer image storage immutability.
 - **013:** Payment/notification/admin RLS helpers and invariant triggers. Function: `private.purchase_order_belongs_to_current_user()`. Triggers enforce notification read-at-only client updates, push token owner updates, and paid-order fulfillment matching.
 - **014:** Signup identity RPC. Function: `public.create_signup_identity()` inserts `auth_user_roles` plus exactly one teacher/student profile in one service-role-only transaction for Block 13 signup APIs.
+- **015:** Batch join-code RPC (Block 16). Extension: `pgcrypto`. Functions: `private.generate_join_code()` (10-char unambiguous alphabet), `public.teacher_rotate_batch_join_code(batch_id)` — rotates code in place, auto-rejects pending `requested` enrollments on that batch.
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

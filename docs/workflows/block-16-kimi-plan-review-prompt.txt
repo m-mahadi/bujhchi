@@ -1,0 +1,19 @@
+Repo: D:\bujhchi
+Role: OpenCode Kimi — adversarial plan review only (read-only; do not edit files).
+
+Review the Block 16 Opus mini-spec at docs/workflows/block-16-batch-create-join-code-mini-spec.md against:
+- design/99999-build-order.md (Block 16 section)
+- docs/ai/block-status.md
+- relevant docs/ai/compass/*.md
+- docs/ai/consumer-registry.yaml
+- docs/workflows/cursor-handoff-blocks-14-18.md
+
+Focus on:
+- scope drift vs build order and handoff non-goals
+- RLS / auth / service-role assumptions stated correctly
+- allowed paths complete and tight
+- missing error table (Standard blocks)
+- validation commands sufficient
+- docs/registry updates named
+
+Report only blockers or clear spec gaps. If clean, say exactly: CLEAN FOR IMPLEMENTATION.

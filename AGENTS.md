@@ -12,22 +12,24 @@ You are working on **Bujhchi**, a teacher-led AI assessment platform for O/A-Lev
 6. `docs/ai/compass/` — per-module ownership and patterns.
 7. `docs/ai/consumer-registry.yaml` — blast-radius tracking for public surfaces.
 
-Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (always on) and file-scoped rules in `.cursor/rules/`. For Monir's Cursor run of Blocks 14-18, use `docs/workflows/cursor-handoff-blocks-14-18.md`: Claude Code Opus plans first, Cursor Composer 2.5 implements, Kimi reviews Standard blocks, and Block 13 is not rerun.
+Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (always on). **For Blocks 14–18:** mandatory Opus plan → Kimi plan review → implement → review → validate — see the handoff override at the top of that rule and `docs/workflows/cursor-handoff-blocks-14-18.md`. Do not skip the CLIs.
 
 ## Current state
 
-- **Committed blocks:** 01–09 (through submission, grading, payment, notify, and queue migrations).
-- **Latest commit:** `7e2163b Docs: tighten Bujhchi workflow and drift rules`.
-- **Blocks 10-13 complete (not yet committed):** RLS harness + identity/classroom policies; assignment/submission/processing/payment/notification RLS; seed fixtures; deterministic grading and credit fakes; teacher/student signup APIs plus password reset request API. Migrations `009_rls_identity.sql` through `014_signup_identity_rpc.sql`; `packages/db/tests/rls.mjs`, `packages/db/tests/rls-11.mjs`, `packages/db/tests/seeds.ts`, and `apps/web/tests/auth-signup.test.ts` pass with real Supabase Auth JWT clients.
-- **Next:** Block 14 (Login + session web), 🟢 Lean.
-- **Full block-by-block status:** `docs/ai/block-status.md` — read this before starting any new block.
+- **Committed blocks:** 01–16 (through web/mobile login, teacher batch create, and join-code rotation).
+- **Previous baseline before Blocks 14–16:** `f6b11e4 ui`.
+- **Blocks 10-13:** RLS harness + identity/classroom policies; assignment/submission/processing/payment/notification RLS; seed fixtures; deterministic grading and credit fakes; teacher/student signup APIs plus password reset request API. Migrations `009_rls_identity.sql` through `014_signup_identity_rpc.sql`; `packages/db/tests/rls.mjs`, `packages/db/tests/rls-11.mjs`, `packages/db/tests/seeds.ts`, and `apps/web/tests/auth-signup.test.ts` pass with real Supabase Auth JWT clients.
+- **Block 14:** Web login + Supabase cookie session (`@supabase/ssr`), role-aware redirect, teacher home (RLS batch list + empty assignment/delivery sections), student web placeholder, forgot-password UI via Block 13 API. Tests in `apps/web/tests/auth-login.test.ts`.
+- **Block 15:** Expo login + SecureStore session, student home placeholder, teacher wrong-surface screen, `getAccessToken()` export, dev-only scanner gate, iOS/Android scanner support. Physical-device checks pending.
+- **Block 16:** Teacher batch create + join-code rotate APIs (`POST /api/v1/batches`, `POST /api/v1/batches/:id/regenerate-join-code`), migration `015_batch_join_code_rpc.sql`, contracts in `packages/contracts/src/classrooms.ts`, teacher home create-batch form. Kimi implementation review clean. Tests in `apps/web/tests/batches.test.ts` (8) + full web suite (35).
+- **Next:** Block 17 (Student join + teacher accept/reject + enrollment events), 🟡 Standard.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
 
 Update this section after each accepted block. Don't let it go stale.
 
 ## Cursor handoff
 
-`docs/workflows/cursor-handoff-blocks-14-18.md` is ready for the next Cursor run. It contains copy/paste prompts for Claude Code Opus planning, Cursor Composer 2.5 implementation, and Kimi review for Blocks 14-18. Block 13 is complete; do not rerun it.
+`docs/workflows/cursor-handoff-blocks-14-18.md` covers Blocks 17-18. Blocks 14–16 are complete and committed in the current block batch; do not rerun them.
 
 ## Repo shape
 
@@ -83,6 +85,8 @@ Shell: **PowerShell** on Windows. Use `$env:VAR = ...` syntax, not `export VAR=.
 - Block 11 RLS test (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; node packages/db/tests/rls-11.mjs`
 - Block 12 seed smoke (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; pnpm smoke:12`
 - Block 13 signup API tests (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; $env:NEXT_PUBLIC_SUPABASE_URL = $status.API_URL; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY = $status.ANON_KEY; pnpm --filter apps-web test`
+- Block 14 web auth (PowerShell): same env as Block 13 signup tests; `pnpm --filter apps-web test` includes `apps/web/tests/auth-login.test.ts`. Optional browser check: `pnpm --filter apps-web dev` then open `http://localhost:3000/login`.
+- Block 16 batch APIs (PowerShell): same env as Block 13; `pnpm exec supabase db reset --workdir .`; `pnpm rls:10`; `pnpm --filter apps-web test` includes `apps/web/tests/batches.test.ts`.
 - `pnpm db:seed` — creates one teacher with active included credits, one batch, one delivery with a grading snapshot, and three enrolled students with submissions.
 
 ## Operating defaults
