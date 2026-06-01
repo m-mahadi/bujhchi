@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 22 complete (🏁 validated, not committed); Block 23 is next
+## Current position: Block 22 committed (✅); Block 23 is next
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–21 are committed; Block 22 is validated locally and awaiting commit; Block 23 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–22 are committed (latest baseline `e0ea504 block 22 done`); Block 23 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -74,7 +74,7 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 19 | Assignment create + PDF upload | 🟡 | ✅ | `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`, `018_assignment_create_material.sql`, `apps/web/tests/assignments.test.ts` |
 | 20 | Question + mark scheme extraction from PDFs | 🔴 | ✅ | `extractMaterials()` pure domain contract + tests; per-question QP-only mini PDF context documents |
 | 21 | Teacher confirms questions (web) | 🟢 | ✅ | `019_assignment_confirm_questions.sql`, review UI `/teacher/assignments/:id/review`, confirm + question-review + material-read-urls APIs |
-| 22 | Publish delivery + create submission slots | 🔴 | 🏁 | `020_assignment_deliver.sql`, `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` + slots |
+| 22 | Publish delivery + create submission slots | 🔴 | ✅ | `020_assignment_deliver.sql`, `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` + slots |
 | 23 | Student dashboard + question view (mobile) | 🟢 | ➡️ | Expo screens: delivery list + question view |
 | 24 | Answer image capture (mobile) | 🟢 | ⬜ | Expo camera screen, reuses Block 03 scanner |
 | 25 | Answer upload to storage (signed URLs) | 🟡 | ⬜ | `POST /api/v1/uploads/initiate`, `POST /api/v1/uploads/:id/finalize` |

@@ -4,7 +4,7 @@ owner: Monir
 mode: 🟢 Lean  
 depends_on: Block 20 (extractMaterials contract), Block 19 (assignment create + material upload)  
 last_planned: 2026-06-01  
-status: validated locally (not committed)
+status: committed (`475ecb0`)
 
 > Teachers review Block 20 extraction output on the web, edit questions and mark schemes side-by-side, then lock confirmed rows into `assignment_questions`. This block does **not** re-run extraction, publish deliveries, grade answers, charge credits, or expose mark schemes to students.
 

@@ -22,11 +22,12 @@ Do not read `reference/` unless Monir explicitly asks to mine prototypes or past
 
 ## Current State
 
-- Blocks 01-20 are committed.
-- Last committed baseline when this page was refreshed: `cf595e8 fix: correct block 20 question context extraction`.
-- Block 21, `Teacher confirms questions (web)`, is validated locally and awaiting Monir's commit approval.
-- Block 22, `Publish delivery + create submission slots`, is next after Block 21 is committed.
-- Committed migrations currently run through `018_assignment_create_material.sql`; the working tree includes validated Block 21 migration `019_assignment_confirm_questions.sql`.
+- Blocks 01-22 are committed.
+- Last committed baseline when this page was refreshed: `e0ea504 block 22 done`.
+- Block 21, `Teacher confirms questions (web)`, is committed in `475ecb0`.
+- Block 22, `Publish delivery + create submission slots`, is committed in `e0ea504`.
+- Block 23, `Student dashboard + question view (mobile)` (🟢 Lean), is next.
+- Committed migrations run through `020_assignment_deliver.sql`.
 
 ## Repo Shape
 

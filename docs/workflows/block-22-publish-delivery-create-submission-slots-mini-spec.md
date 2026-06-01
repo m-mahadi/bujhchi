@@ -4,7 +4,7 @@ owner: Monir
 mode: 🔴 Rigorous
 depends_on: Block 21 (teacher confirms questions), Block 18 (late-join backfill lock/idempotency patterns), Block 11 (assignment/submission RLS and invariants)
 last_planned: 2026-06-02
-status: draft contract pack
+status: committed (`e0ea504`)
 
 > Block 22 publishes an already-confirmed assignment to one batch and creates empty submission slots for active accepted enrollments in that batch. It writes the student-safe delivery snapshot and the teacher/worker-only grading snapshot atomically. It does not grade answers, spend credits, upload answer images, create student dashboard UI, re-run extraction, or expose mark schemes to students.
 

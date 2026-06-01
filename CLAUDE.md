@@ -6,10 +6,11 @@ Read `AGENTS.md` first. It is the shared agent entry point and remains the sourc
 
 ## Current Baseline
 
-- Latest committed baseline at the time this file was added: `cf595e8 fix: correct block 20 question context extraction`.
-- Blocks 01-20 are committed.
-- Block 21, "Teacher confirms questions (web)", is validated locally in the working tree and awaits Monir's commit approval.
-- Block 22, "Publish delivery + create submission slots", is next after Block 21 is committed.
+- Latest committed baseline: `e0ea504 block 22 done`.
+- Blocks 01-22 are committed.
+- Block 21, "Teacher confirms questions (web)", is committed in `475ecb0`.
+- Block 22, "Publish delivery + create submission slots", is committed in `e0ea504`.
+- Block 23, "Student dashboard + question view (mobile)" (🟢 Lean), is next.
 - Always run `git status --short` and `git log -1 --oneline` before planning or editing.
 - Never overwrite, revert, or "clean up" dirty files unless Monir explicitly asks. Treat them as active work from Cursor, Codex, or Monir.
 
