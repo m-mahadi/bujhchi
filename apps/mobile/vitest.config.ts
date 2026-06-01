@@ -7,7 +7,8 @@ const mobileRoot = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
-      "react-native": path.join(mobileRoot, "tests/mocks/react-native.ts")
+      "react-native": path.join(mobileRoot, "tests/mocks/react-native.ts"),
+      "expo-secure-store": path.join(mobileRoot, "tests/mocks/expo-secure-store.ts")
     }
   },
   test: {

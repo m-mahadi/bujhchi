@@ -2,14 +2,16 @@ import { useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { AuthProvider, useAuth } from "./src/lib/auth/AuthProvider";
-import { HomeScreen } from "./src/screens/HomeScreen";
 import { LoginScreen } from "./src/screens/LoginScreen";
+import { QuestionViewScreen } from "./src/screens/QuestionViewScreen";
 import { ScannerDevScreen } from "./src/screens/ScannerDevScreen";
+import { StudentDashboardScreen } from "./src/screens/StudentDashboardScreen";
 import { TeacherWrongSurfaceScreen } from "./src/screens/TeacherWrongSurfaceScreen";
 
 function AuthGate() {
   const { phase, role, notice, refresh, logout, clearNotice } = useAuth();
   const [showScannerDev, setShowScannerDev] = useState(false);
+  const [openDeliveryId, setOpenDeliveryId] = useState<string | null>(null);
 
   if (phase === "restoring") {
     return (
@@ -33,8 +35,18 @@ function AuthGate() {
     return <TeacherWrongSurfaceScreen onLogout={logout} />;
   }
 
+  if (openDeliveryId) {
+    return (
+      <QuestionViewScreen
+        deliveryId={openDeliveryId}
+        onBack={() => setOpenDeliveryId(null)}
+      />
+    );
+  }
+
   return (
-    <HomeScreen
+    <StudentDashboardScreen
+      onOpenDelivery={setOpenDeliveryId}
       onLogout={logout}
       onOpenScannerDev={__DEV__ ? () => setShowScannerDev(true) : undefined}
     />

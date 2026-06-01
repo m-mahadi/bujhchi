@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: active
 blast_radius_unit: assignment authoring, publishing, and delivery snapshots
-last_verified: 2026-06-02 @ block-22
+last_verified: 2026-06-02 @ block-23
 
 ## purpose
 
@@ -38,6 +38,8 @@ Key constraints:
 - `GET /api/v1/assignments/:id/material-read-urls` — teacher Bearer 120s signed read URLs for QP + MS PDFs (Block 21).
 - `POST /api/v1/assignments/:id/confirm-questions` — teacher Bearer lock confirmed questions (Block 21; Idempotency-Key required).
 - `POST /api/v1/assignments/:id/deliver` — teacher Bearer publish to an active owned batch (Block 22; Idempotency-Key required). Returns only delivery id, deadline, student-safe `questions_snapshot`, and `submissions_created`.
+- `GET /api/v1/student/deliveries` — student Bearer list of the caller's delivered assignments (Block 23). Service-role read scoped by the student's own `submissions` rows; returns student-safe `{ delivery_id, assignment_title, batch_name, deadline, submission_status, question_count, total_max_marks }`, soonest-deadline first. Never mark scheme.
+- `GET /api/v1/student/deliveries/:id` — student Bearer question view for one delivery (Block 23). 404 `DELIVERY_NOT_FOUND` unless the caller owns a submission for it. Returns student-safe `questions` from `questions_snapshot`; never mark scheme.
 - `public.teacher_confirm_assignment_questions(...)` — SECURITY DEFINER RPC; replaces `assignment_questions`, sets `status = ready`, `extraction_status = confirmed`, `total_max_marks` from selected rows; context re-derived from `draft_extraction` by question number with draft-order fallback for teacher-renumbered questions.
 - `public.teacher_deliver_assignment(...)` — SECURITY DEFINER RPC; atomically creates one published delivery, `delivery_grading_snapshot`, `not_started` submissions for publish-time active enrollments, and selected-question answer slots.
 - `public.teacher_create_assignment(...)` — SECURITY DEFINER RPC; inserts draft row with NULL storage paths.
@@ -89,6 +91,8 @@ Key constraints:
 - **Block 11 enforces delivery immutability in the database.** Once a delivery exists, assignment content/question fields are blocked from mutation; after publish, `questions_snapshot` is immutable.
 - **Block 22 closes the insert/delete replacement gap.** `020_assignment_deliver.sql` blocks `assignment_questions` inserts and deletes after any delivery exists, so Block 21's replace-all confirm flow cannot rewrite delivered content.
 - **Raw delivery rows are not the student/teacher API.** Block 11 intentionally grants normal users no direct `assignments`, `assignment_questions`, or `assignment_deliveries` access. Future blocks must expose sanitized views/RPCs deliberately.
+- **Block 23 is the student delivery read surface, via a sanitized server API — not opened RLS.** `GET /api/v1/student/deliveries[/:id]` does a service-role read gated by the caller owning a `submissions` row for the delivery (the same condition as the prepared-but-unwired `private.student_can_read_delivery` helper). It reads only `questions_snapshot` and never `delivery_grading_snapshot`/`rubric_notes`, so mark schemes cannot reach students. The mobile app consumes this API with its Bearer token; it does not query Supabase tables directly. Do not "fix" this by adding student SELECT policies to the raw tables.
+- **The student delivery read normalizes both snapshot shapes.** `normalizeQuestionsSnapshot` in `apps/web/src/lib/student/deliveries.ts` handles the Block 22 object form and the legacy top-level array (which lacks `question_text`, defaulting it to `""`), mirroring the Block 18 backfill normalization.
 - **Mark scheme is separated into `delivery_grading_snapshot`** (in `005_processing.sql`) for column-level access control. Students must never see mark scheme text. Block 22 writes both snapshots atomically and the publish API never returns `rubric_notes`, `mark_scheme_text`, storage paths, or question context paths.
 - **`extractMaterials()` is pure domain orchestration.** It has zero DB/storage/provider imports and uses injected ports for OCR loading, question/mark-scheme segmentation, QP-only context-PDF cutting, and `ai_provider_calls` audit recording.
 - **`context_document` is the authoritative per-question context.** Each question carries a mini PDF cut from ordered `context_regions` in the original question paper so diagrams, figures, tables, layout, shared stems, and embedded source-booklet passages remain visible without leaking neighbouring questions. `context_text` is only an optional OCR transcript for search/review, not the source of truth.

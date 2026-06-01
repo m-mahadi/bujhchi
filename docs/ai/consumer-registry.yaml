@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-02 @ block-22
+# Last updated: 2026-06-02 @ block-23
 # ---
 
 surfaces:
@@ -591,6 +591,38 @@ surfaces:
       - module: future teacher delivery UI
         critical: true
       - module: future mobile/student delivery read surfaces (Block 23)
+        critical: true
+
+  "api:GET /api/v1/student/deliveries":
+    status: stable
+    description: "Student Bearer-auth list of the caller's delivered assignments (Block 23). Service-role read scoped by the student's own submission rows, joined to assignment title + batch name. Returns student-safe items (delivery_id, assignment_title, batch_name, deadline, submission_status, question_count, total_max_marks); never mark scheme. Sorted soonest-deadline first."
+    defined_in: apps/web/src/app/api/v1/student/deliveries/route.ts
+    consumers:
+      - module: apps/web/tests/student-deliveries.test.ts
+        critical: true
+      - module: apps/mobile StudentDashboardScreen (Block 23)
+        critical: true
+
+  "api:GET /api/v1/student/deliveries/:id":
+    status: stable
+    description: "Student Bearer-auth question view for one delivery (Block 23). 404 DELIVERY_NOT_FOUND unless the caller owns a submission for it. Returns student-safe questions from questions_snapshot (display_order, question_number, question_text, max_marks); never mark scheme."
+    defined_in: apps/web/src/app/api/v1/student/deliveries/[id]/route.ts
+    consumers:
+      - module: apps/web/tests/student-deliveries.test.ts
+        critical: true
+      - module: apps/mobile QuestionViewScreen (Block 23)
+        critical: true
+
+  "contracts:StudentDeliveryListItem / StudentDeliveryDetailResponse":
+    status: stable
+    description: "Block 23 student-facing response shapes for the dashboard list and question view. Response-only (GET, no request body). Mark scheme is absent by construction. Consumed type-only by the mobile data layer."
+    defined_in: packages/contracts/src/student.ts
+    consumers:
+      - module: api:GET /api/v1/student/deliveries
+        critical: true
+      - module: api:GET /api/v1/student/deliveries/:id
+        critical: true
+      - module: apps/mobile/src/lib/student/deliveries.ts
         critical: true
 
   "db:teacher_deliver_assignment":

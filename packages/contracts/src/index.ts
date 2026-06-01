@@ -78,3 +78,9 @@ export type {
   JoinBatchResponse,
   RegenerateJoinCodeResponse,
 } from "./classrooms";
+export type {
+  StudentDeliveryDetailResponse,
+  StudentDeliveryListItem,
+  StudentDeliveryListResponse,
+  StudentDeliveryQuestion,
+} from "./student";

@@ -38,6 +38,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@bujhchi/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@bujhchi/db':
         specifier: workspace:*
         version: link:../../packages/db
