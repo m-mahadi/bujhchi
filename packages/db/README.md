@@ -48,6 +48,9 @@ Live under `supabase/migrations/` at the repo root (NOT under `packages/db/supab
 | `013_rls_payments_notify_admin.sql` | 11 | Billing, notification, push token, idempotency, and audit RLS |
 | `014_signup_identity_rpc.sql` | 13 | Service-role-only `create_signup_identity()` RPC for atomic signup role/profile creation |
 | `015_batch_join_code_rpc.sql` | 16 | `pgcrypto` extension, `generate_join_code()`, `teacher_rotate_batch_join_code()` RPC |
+| `016_enrollment_join_respond_rpc.sql` | 17 | `student_join_batch_by_code()`, `teacher_respond_to_enrollment()` RPCs |
+| `017_enrollment_backfill_rpc.sql` | 18 | `lock_assignment_delivery()`, `delete_queue_message()`, `backfill_enrollment_submissions()` RPCs |
+| `018_assignment_create_material.sql` | 19 | Private buckets `assignment-question-papers` / `assignment-mark-schemes`; nullable assignment storage paths; `teacher_create_assignment()`, `teacher_record_assignment_material()` RPCs |
 
 The full schema reference and per-table compass live at `docs/ai/block-status.md` and `docs/ai/compass/<module>.md`.
 
@@ -81,3 +84,5 @@ Seed a local fixture chain with:
 - Block 12 seed helpers create auth/profile state separately from teacher entitlement state. Use `seedTeacherPlanPeriod(teacher.id)` when a teacher JWT needs active-plan RLS access to submissions, uploads, or included credit lots. Delivery seeds also create the matching worker-only `delivery_grading_snapshot`.
 - Block 13 adds `create_signup_identity()` for web signup APIs. It is granted only to `service_role`; anonymous/authenticated clients must go through the API route handlers.
 - Block 16 adds `private.generate_join_code()` and `public.teacher_rotate_batch_join_code()` for join-code rotation. Rotate is granted to `authenticated`; generation helper is internal to the rotate RPC and app-side create path.
+- Block 17 adds `public.student_join_batch_by_code()` and `public.teacher_respond_to_enrollment()` for join/accept/reject with atomic `enrollment_events` enqueue on accept.
+- Block 18 adds `private.lock_assignment_delivery()`, `public.delete_queue_message()`, and `public.backfill_enrollment_submissions()` for late-join submission slot backfill consumed by `apps/worker`.

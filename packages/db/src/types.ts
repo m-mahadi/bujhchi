@@ -1688,10 +1688,10 @@ export type Database = {
           id: string
           ms_file_size_bytes: number | null
           ms_sha256: string | null
-          ms_storage_path: string
+          ms_storage_path: string | null
           qp_file_size_bytes: number | null
           qp_sha256: string | null
-          qp_storage_path: string
+          qp_storage_path: string | null
           status: string
           subject: string | null
           teacher_id: string
@@ -1707,10 +1707,10 @@ export type Database = {
           id?: string
           ms_file_size_bytes?: number | null
           ms_sha256?: string | null
-          ms_storage_path: string
+          ms_storage_path?: string | null
           qp_file_size_bytes?: number | null
           qp_sha256?: string | null
-          qp_storage_path: string
+          qp_storage_path?: string | null
           status?: string
           subject?: string | null
           teacher_id: string
@@ -1726,10 +1726,10 @@ export type Database = {
           id?: string
           ms_file_size_bytes?: number | null
           ms_sha256?: string | null
-          ms_storage_path?: string
+          ms_storage_path?: string | null
           qp_file_size_bytes?: number | null
           qp_sha256?: string | null
-          qp_storage_path?: string
+          qp_storage_path?: string | null
           status?: string
           subject?: string | null
           teacher_id?: string
@@ -3179,6 +3179,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      backfill_enrollment_submissions: {
+        Args: { p_enrollment_id: string }
+        Returns: {
+          answers_created: number
+          deliveries_considered: number
+          outcome: string
+          submissions_created: number
+          submissions_existing: number
+        }[]
+      }
       create_signup_identity: {
         Args: {
           p_auth_user_id: string
@@ -3191,6 +3201,10 @@ export type Database = {
           profile_id: string
           role: string
         }[]
+      }
+      delete_queue_message: {
+        Args: { p_msg_id: number; p_queue_name: string }
+        Returns: boolean
       }
       enqueue_grading_job: {
         Args: {
@@ -3238,6 +3252,45 @@ export type Database = {
           msg_id: number
           read_ct: number
           vt: string
+        }[]
+      }
+      student_join_batch_by_code: {
+        Args: { p_join_code: string }
+        Returns: {
+          batch_name: string
+          enrollment_id: string
+          outcome: string
+          status: string
+          teacher_name: string
+        }[]
+      }
+      teacher_create_assignment: {
+        Args: { p_description?: string; p_subject: string; p_title: string }
+        Returns: {
+          assignment_id: string
+          status: string
+          title: string
+        }[]
+      }
+      teacher_record_assignment_material: {
+        Args: {
+          p_assignment_id: string
+          p_file_kind: string
+          p_storage_path: string
+        }
+        Returns: {
+          assignment_id: string
+          file_kind: string
+          status: string
+          storage_path: string
+        }[]
+      }
+      teacher_respond_to_enrollment: {
+        Args: { p_action: string; p_enrollment_id: string }
+        Returns: {
+          enrollment_id: string
+          status: string
+          student_name: string
         }[]
       }
       teacher_rotate_batch_join_code: {

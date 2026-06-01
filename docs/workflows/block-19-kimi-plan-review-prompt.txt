@@ -1,0 +1,26 @@
+Repo: D:\bujhchi
+Role: OpenCode Kimi — adversarial plan review only (read-only; do not edit files).
+
+Review the Block 19 Opus mini-spec at docs/workflows/block-19-assignment-create-pdf-upload-mini-spec.md against:
+- design/99999-build-order.md (Block 19 section)
+- design/12-rls-design.md (assignments + storage sections)
+- docs/ai/block-status.md
+- docs/ai/compass/assignments.md
+- docs/ai/compass/storage.md
+- docs/ai/consumer-registry.yaml
+- supabase/migrations/003_assignments.sql and 011_rls_assignments.sql
+
+Focus on P0/P1 blockers:
+- NOT NULL storage path vs create-before-upload contradiction unresolved
+- missing teacher INSERT/UPDATE RLS or unsafe service-role bypass
+- public storage bucket or anon-readable objects
+- service role key in client flow
+- wrong storage path ownership / client-supplied paths trusted
+- missing PDF MIME or 20 MB validation
+- upload finalize race (path set before bytes verified)
+- error table gaps for Standard block
+- scope drift into Block 20/22
+- allowed paths too wide or missing migration/bucket setup
+- tests insufficient to prove anonymous cannot read PDF
+
+Report only blockers or clear spec gaps with section references. If clean, say exactly: CLEAN FOR IMPLEMENTATION.

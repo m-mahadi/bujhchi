@@ -1,0 +1,22 @@
+Repo: D:\bujhchi
+Role: OpenCode Kimi — adversarial implementation review only. Do not edit files.
+
+Review the current Block 19 diff against:
+- docs/workflows/block-19-assignment-create-pdf-upload-mini-spec.md
+- design/99999-build-order.md Block 19
+- docs/ai/compass/assignments.md
+- docs/ai/compass/storage.md
+- existing API conventions
+
+Focus on P0/P1:
+- auth bypass
+- teacher ownership bypass
+- public file leak
+- service role key leak
+- wrong storage path ownership
+- missing file size/type validation
+- error code mismatch
+- tests not covering core behavior
+- docs/registry drift
+
+Output findings with file/line. If no P0/P1, say: NO P0/P1 FINDINGS.

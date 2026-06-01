@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-05-31 @ block-11
+last_verified: 2026-06-01 @ block-18
 
 ## purpose
 
@@ -60,7 +60,9 @@ Key constraints on submissions:
 - `supabase/migrations/004_submissions.sql`
 - `supabase/migrations/005_processing.sql`
 - `supabase/migrations/008_queue.sql` (`enqueue_grading_job()` function)
-- `supabase/migrations/012_rls_submissions_processing.sql`
+- `supabase/migrations/017_enrollment_backfill_rpc.sql`
+- `apps/worker/src/enrollment-backfill/`
+- `apps/worker/tests/enrollment-backfill.test.ts`
 - `packages/db/tests/smoke-09.mjs` (35 steps; proves all critical constraints)
 - `packages/db/tests/rls-11.mjs`
 - `packages/domain/src/submissions/index.ts`
@@ -80,6 +82,8 @@ Key constraints on submissions:
 - **Credit spend and PGMQ enqueue are one transaction** via `enqueue_grading_job()`. The function inserts the `worker_jobs` ledger row first (with idempotency key), then spends credits, then calls `pgmq.send()`. If any step fails, the entire transaction rolls back.
 - **`delivery_grading_snapshot.per_question`** must be a JSON array of `{question_number, mark_scheme_text}`. `schema_version = 1` is required. Block 28's grading worker reads this to build the `GradingContext`.
 - **`input_unreadable` consumes a teacher credit; `system_failure` does not.** This affects credit reconciliation logic in Block 27/28.
+- **Late-join backfill creates empty slots.** Block 18 inserts `submissions.status = 'not_started'` and `submission_answers.status = 'not_started'` for accepted students on already-published deliveries. Idempotent via `UNIQUE(student_id, assignment_delivery_id)` + `UNIQUE(submission_id, assignment_question_id)` + `ON CONFLICT DO NOTHING`.
+- **`submission_answers.assignment_question_id` and `max_marks` come from `assignment_questions` during backfill.** The delivery `questions_snapshot` supplies only the `question_number` list (legacy array or Block 22 `{questions:[…]}` object).
 
 ## common_modification_recipes
 

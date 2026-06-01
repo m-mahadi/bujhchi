@@ -17,12 +17,10 @@ Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (alw
 ## Current state
 
 - **Committed blocks:** 01–16 (through web/mobile login, teacher batch create, and join-code rotation).
-- **Previous baseline before Blocks 14–16:** `f6b11e4 ui`.
-- **Blocks 10-13:** RLS harness + identity/classroom policies; assignment/submission/processing/payment/notification RLS; seed fixtures; deterministic grading and credit fakes; teacher/student signup APIs plus password reset request API. Migrations `009_rls_identity.sql` through `014_signup_identity_rpc.sql`; `packages/db/tests/rls.mjs`, `packages/db/tests/rls-11.mjs`, `packages/db/tests/seeds.ts`, and `apps/web/tests/auth-signup.test.ts` pass with real Supabase Auth JWT clients.
-- **Block 14:** Web login + Supabase cookie session (`@supabase/ssr`), role-aware redirect, teacher home (RLS batch list + empty assignment/delivery sections), student web placeholder, forgot-password UI via Block 13 API. Tests in `apps/web/tests/auth-login.test.ts`.
-- **Block 15:** Expo login + SecureStore session, student home placeholder, teacher wrong-surface screen, `getAccessToken()` export, dev-only scanner gate, iOS/Android scanner support. Physical-device checks pending.
-- **Block 16:** Teacher batch create + join-code rotate APIs (`POST /api/v1/batches`, `POST /api/v1/batches/:id/regenerate-join-code`), migration `015_batch_join_code_rpc.sql`, contracts in `packages/contracts/src/classrooms.ts`, teacher home create-batch form. Kimi implementation review clean. Tests in `apps/web/tests/batches.test.ts` (8) + full web suite (35).
-- **Next:** Block 17 (Student join + teacher accept/reject + enrollment events), 🟡 Standard.
+- **Block 17:** Student join + teacher accept/reject + enrollment events — complete locally, uncommitted. `POST /api/v1/enrollments/join`, `:id/accept`, `:id/reject`; migration `016_enrollment_join_respond_rpc.sql`; `apps/web/tests/enrollments.test.ts` (11) + full web suite (46). Opus-planned; Kimi review attempts through `opencode` timed out during final Codex audit.
+- **Block 18:** Enrollment backfill worker — complete locally, uncommitted. Migration `017_enrollment_backfill_rpc.sql`; `apps/worker` run-once backfill (`pnpm --filter apps-worker backfill:once`); `apps/worker/tests/enrollment-backfill.test.ts` (9). Opus-planned; Kimi review attempts through `opencode` timed out, but Docker-backed reset, worker tests, RLS regressions, typegen, and run-once validation are green locally.
+- **Block 19:** Assignment create + PDF upload — complete locally, uncommitted. `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`; migration `018_assignment_create_material.sql`; private buckets `assignment-question-papers` / `assignment-mark-schemes`; `apps/web/tests/assignments.test.ts` (8) + full web suite (54). Opus-planned; Kimi plan review via `opencode` timed out with no output; implementation validated locally (db reset, typegen, web tests, `rls:11`, `typecheck`, `check:docs`).
+- **Next:** Block 20 (Question extraction from PDF), 🔴 Rigorous.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
 
 Update this section after each accepted block. Don't let it go stale.
@@ -36,7 +34,7 @@ Update this section after each accepted block. Don't let it go stale.
 ```
 apps/web/         Next.js — UI + /api/v1 route handlers (scaffold)
 apps/mobile/      Expo — teacher/student app (Block 03 spike done)
-apps/worker/      background jobs (scaffold; needs runtime)
+apps/worker/      background jobs — Block 18 enrollment backfill run-once worker
 packages/types/   shared TS contracts — single source of truth for cross-package types
 packages/contracts/  request/response schemas (Zod, planned)
 packages/domain/  pure business rules (placeholder modules)
@@ -87,6 +85,9 @@ Shell: **PowerShell** on Windows. Use `$env:VAR = ...` syntax, not `export VAR=.
 - Block 13 signup API tests (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json; $env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY; $env:SUPABASE_ANON_KEY = $status.ANON_KEY; $env:NEXT_PUBLIC_SUPABASE_URL = $status.API_URL; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY = $status.ANON_KEY; pnpm --filter apps-web test`
 - Block 14 web auth (PowerShell): same env as Block 13 signup tests; `pnpm --filter apps-web test` includes `apps/web/tests/auth-login.test.ts`. Optional browser check: `pnpm --filter apps-web dev` then open `http://localhost:3000/login`.
 - Block 16 batch APIs (PowerShell): same env as Block 13; `pnpm exec supabase db reset --workdir .`; `pnpm rls:10`; `pnpm --filter apps-web test` includes `apps/web/tests/batches.test.ts`.
+- Block 18 enrollment backfill (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json`; set `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_URL`; `pnpm exec supabase db reset --workdir .`; `pnpm db:types`; `pnpm --filter apps-worker test`; optional `pnpm --filter apps-worker backfill:once`.
+- Block 19 assignment APIs (PowerShell): same env as Block 13; `pnpm exec supabase db reset --workdir .`; `pnpm db:types`; `pnpm rls:11`; `pnpm --filter apps-web test` includes `apps/web/tests/assignments.test.ts`.
+- Block 17 enrollment APIs (PowerShell): same env as Block 13; `pnpm exec supabase db reset --workdir .`; `pnpm db:types`; `pnpm rls:10`; `pnpm --filter apps-web test` includes `apps/web/tests/enrollments.test.ts`.
 - `pnpm db:seed` — creates one teacher with active included credits, one batch, one delivery with a grading snapshot, and three enrolled students with submissions.
 
 ## Operating defaults

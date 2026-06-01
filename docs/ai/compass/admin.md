@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: signup_api_complete
 blast_radius_unit: support repair flows, audit integrity, and high-risk manual actions
-last_verified: 2026-05-31 @ block-13
+last_verified: 2026-06-01 @ block-17
 
 ## purpose
 
@@ -67,6 +67,7 @@ Key constraints:
 - **`request_hash`** on `idempotency_keys` is a hash of the request body. If a client reuses an idempotency key with a different body, the server should reject with 422 rather than replaying the cached response from the different request.
 - Signup idempotency scopes are route-specific (`POST:/api/v1/auth/teacher/signup`, `POST:/api/v1/auth/student/signup`). Matching `in_flight` rows return `IDEMPOTENCY_IN_PROGRESS` instead of calling Supabase Auth again.
 - Signup compensation audit rows must not include passwords, refresh tokens, access tokens, or provider response bodies.
+- Block 17 invalid join-code attempts write `admin_audit_logs.action_type = enrollment_join_invalid_code` with `admin_user_id = NULL` and metadata `{ student_id, attempted_code_sha256 }` only — inside the `student_join_batch_by_code` SECURITY DEFINER RPC because authenticated roles have no direct INSERT on this table.
 
 ## common_modification_recipes
 

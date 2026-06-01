@@ -1,9 +1,9 @@
 # storage
 
 owner: Monir
-lifecycle: planned
+lifecycle: active
 blast_radius_unit: signed URL access, upload ownership, and file cleanup safety
-last_verified: 2026-05-28 @ block-09
+last_verified: 2026-06-01 @ block-19
 
 ## purpose
 
@@ -11,17 +11,33 @@ Owns upload intent rules, storage ownership decisions, signed URL eligibility, a
 
 ## schema_tables
 
-No dedicated storage tables yet. Storage references exist in other modules' tables:
+No dedicated storage tables. Storage references exist in other modules' tables:
 
 | Column | Table | Migration |
 |--------|-------|-----------|
 | `storage_path`, `sha256`, `mime_type`, `file_size_bytes` | `answer_upload_images` | `004_submissions.sql` |
-| `qp_storage_path`, `ms_storage_path`, `qp_sha256`, `ms_sha256` | `assignments` | `003_assignments.sql` |
+| `qp_storage_path`, `ms_storage_path`, `qp_sha256`, `ms_sha256` | `assignments` | `003_assignments.sql` (paths nullable from `018_assignment_create_material.sql`) |
 
-The storage module gets its first active block at **Block 25** (signed upload URLs for answer images) and **Block 19** (PDF upload for assignment materials). Storage bucket policies are configured in Supabase config; no separate migration needed.
+**Block 19 buckets** (private, no anon/authenticated object policies):
+
+| Bucket | Purpose | MIME | Size limit |
+|--------|---------|------|------------|
+| `assignment-question-papers` | Teacher question-paper PDFs | `application/pdf` only | 20 MiB |
+| `assignment-mark-schemes` | Teacher mark-scheme PDFs | `application/pdf` only | 20 MiB |
+
+Path convention (object key, bucket implied by kind):
+
+```text
+teachers/{teacher_id}/assignments/{assignment_id}/question-paper/{file_id}.pdf
+teachers/{teacher_id}/assignments/{assignment_id}/mark-scheme/{file_id}.pdf
+```
+
+Answer-image buckets remain Block 25. Storage bucket policies are configured in migration `018` and Supabase config; no separate storage RLS policies for assignment materials in V1.
 
 ## public_surface
 
+- `POST /api/v1/assignments/:id/upload-material` — mints signed upload URL via service role after RPC records path (Block 19).
+- Private buckets `assignment-question-papers`, `assignment-mark-schemes` (Block 19).
 - `packages/domain/src/storage/index.ts` — no verified domain symbols yet (placeholder).
 - `packages/integrations/src/storage/` — storage provider adapter (not yet implemented).
 
@@ -40,14 +56,16 @@ The storage module gets its first active block at **Block 25** (signed upload UR
 
 - `packages/domain/src/storage/index.ts`
 - `packages/integrations/src/storage/` (adapter, planned)
+- `supabase/migrations/018_assignment_create_material.sql`
+- `apps/web/src/lib/assignments/storage.ts`
 - `design/11-database-schema.md` — `answer_upload_images`, `assignments` storage columns
-- `design/12-rls-design.md` — locked decisions on signed URLs and storage policies
+- `design/12-rls-design.md` — signed URL rules, path conventions, storage policies
 
 ## non_obvious_patterns
 
 - **Signed URLs authorize access by the DB row, not the raw Storage path.** The API endpoint verifies DB ownership (via `answer_upload_images.student_id` or `answer_uploads.teacher_id`) before calling the Supabase Storage signed URL function. An unauthorized party knowing the storage path cannot get a signed URL.
 - **Pre-grading hash verification is mandatory** (Block 28, required before July 2026 launch). Before sending any file to the AI provider, the worker must: fetch bytes from Storage, compute SHA-256, compare against the stored hash. Mismatch = security event; do NOT proceed to grading.
-- **Signed URL TTL is 2 minutes** (not the Supabase default 60 min). This limits the leak window if a URL is intercepted.
+- **Signed download URL TTL is 2 minutes** for sensitive read surfaces (student answer evidence, mark schemes, admin evidence) — not the Supabase default 60 min. Block 19 assignment-material **upload** URLs use the SDK default upload-token TTL; do not shorten them to the download TTL class.
 - **Storage metadata rows are durable state**; byte access is always a separate authorization problem. Never use JSONB paths on a parent row for signed URL authorization — use the dedicated `answer_upload_images` or `self_practice_answer_images` tables.
 - **Orphan cleanup** (`cleanup_orphan_storage` worker job type exists in `worker_jobs`) is planned for a later block. The job type is registered in the `worker_jobs.job_type` CHECK constraint now.
 

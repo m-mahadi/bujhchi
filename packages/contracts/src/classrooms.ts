@@ -23,6 +23,27 @@ export interface RegenerateJoinCodeResponse {
   rejected_enrollment_count: number;
 }
 
+export interface JoinBatchRequest {
+  join_code: string;
+}
+
+export interface JoinBatchResponse {
+  enrollment_id: string;
+  batch_name: string;
+  teacher_name: string;
+  status: "requested";
+}
+
+export interface EnrollmentActionResponse {
+  enrollment_id: string;
+  status: "active" | "rejected";
+  student_name: string;
+}
+
+export type JoinBatchParseResult =
+  | { success: true; data: JoinBatchRequest }
+  | { success: false; details: FieldError[] };
+
 export type CreateBatchParseResult =
   | { success: true; data: CreateBatchRequest }
   | { success: false; details: FieldError[] };
@@ -41,6 +62,34 @@ function toFieldErrors(error: z.ZodError): FieldError[] {
     code: issue.code,
     message: issue.message,
   }));
+}
+
+const joinBatchSchema = z
+  .object({
+    join_code: z
+      .string()
+      .trim()
+      .transform((value) => value.toUpperCase())
+      .refine((value) => JOIN_CODE_PATTERN.test(value), {
+        message: "Join code must be 10 characters from the unambiguous alphabet.",
+      }),
+  })
+  .strip();
+
+export function parseJoinBatchRequest(input: unknown): JoinBatchParseResult {
+  const result = joinBatchSchema.safeParse(input);
+
+  if (!result.success) {
+    return {
+      success: false,
+      details: toFieldErrors(result.error),
+    };
+  }
+
+  return {
+    success: true,
+    data: result.data,
+  };
 }
 
 export function parseCreateBatchRequest(input: unknown): CreateBatchParseResult {

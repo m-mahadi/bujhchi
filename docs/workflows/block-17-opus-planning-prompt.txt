@@ -1,0 +1,61 @@
+Repo: D:\bujhchi
+Block: 17 - Student join + teacher accept/reject + enrollment events
+Role: Claude Code Opus planner.
+
+Task: Create a Standard mini-spec plus error table for Cursor implementation. Do not write implementation code. Write the full mini-spec to docs/workflows/block-17-student-join-enrollment-events-mini-spec.md following the structure and depth of docs/workflows/block-16-batch-create-join-code-mini-spec.md.
+
+Read first (you have repo access):
+- AGENTS.md
+- docs/ai/block-status.md
+- design/99999-build-order.md (Block 17 and API conventions)
+- docs/ai/compass/classrooms.md
+- docs/ai/compass/identity.md
+- docs/ai/compass/admin.md
+- docs/ai/consumer-registry.yaml
+- supabase/migrations/002_classroom.sql
+- supabase/migrations/008_queue.sql
+- supabase/migrations/010_rls_classroom.sql
+- packages/types/src/events.ts
+- packages/contracts/src/classrooms.ts
+- apps/web/src/lib/api/*
+- apps/web/src/lib/classrooms/batches.ts
+- apps/web/tests/batches.test.ts
+- docs/workflows/block-16-batch-create-join-code-mini-spec.md (template)
+
+Feature:
+- POST /api/v1/enrollments/join for authenticated students.
+- POST /api/v1/enrollments/:id/accept for owning teachers.
+- POST /api/v1/enrollments/:id/reject for owning teachers.
+- Join accepts body { join_code: string }.
+- Join returns { enrollment_id, batch_name, teacher_name, status: "requested" }.
+- Accept/reject returns { enrollment_id, status, student_name }.
+- Accept must publish exactly one @bujhchi/types EnrollmentActivatedEvent to pgmq queue enrollment_events:
+  { enrollment_id, student_id, batch_id, activated_at }.
+- Do not implement Block 18 backfill. Event only.
+
+Plan requirements:
+1. Mini-spec: what, input, output, done-when.
+2. Error table with status, caller fault, retryable.
+3. Allowed paths.
+4. Non-goals.
+5. Whether to reuse existing teacher_set_enrollment_status RPC or add a new Block 17 RPC instead (especially for accept+queue atomicity).
+6. Queue/idempotency strategy for accept/reject replay.
+7. Join-code wrong-attempt rate limiting (5/min per IP) and audit behavior (admin_audit_logs, no tokens/passwords).
+8. Student join idempotency/replay behavior for existing active/requested/rejected enrollments.
+9. Auth/RLS assumptions.
+10. Validation commands.
+11. Docs/registry updates after acceptance.
+
+Constraints:
+- Student join must be student Bearer auth only. Teacher/admin/anon cannot join.
+- Accept/reject must be owning active-plan teacher only.
+- Preserve one enrollment row per (student_id, batch_id). Never insert duplicates.
+- Existing rejected enrollment must not become active without explicit reapply (Block 17 join may handle rejected->requested per design doc OR reject with clear error - decide explicitly).
+- Existing active/requested replay behavior must be explicit and must not duplicate events.
+- Prefer DB RPCs for atomic status transition + queue enqueue. If modifying public.teacher_set_enrollment_status would break existing RLS RPC expectations, add a new Block 17 RPC instead.
+- Queue publish must be atomic with accept or have an explicit recovery strategy in the mini-spec.
+- Wrong join-code attempts: rate limit 5/min per IP and write the specified audit trail without storing tokens/passwords.
+- Add contracts/parsers in @bujhchi/contracts if needed. Keep JSON snake_case.
+- If the plan reveals a conflict with current RLS/RPCs, call it out explicitly in section 0.
+
+Write the complete markdown file only.

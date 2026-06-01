@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: batch membership, join flows, and teacher-student classroom boundaries
-last_verified: 2026-06-01 @ block-16
+last_verified: 2026-06-01 @ block-18
 
 ## purpose
 
@@ -32,13 +32,17 @@ Indexes:
 ## public_surface
 
 - `packages/domain/src/classrooms/index.ts` — no verified domain symbols yet (placeholder).
-- `packages/contracts/src/classrooms.ts` — `CreateBatchRequest`/`Response`, `RegenerateJoinCodeResponse`, `JOIN_CODE_PATTERN`, `parseCreateBatchRequest()`.
+- `packages/contracts/src/classrooms.ts` — `CreateBatchRequest`/`Response`, `RegenerateJoinCodeResponse`, `JoinBatchRequest`/`Response`, `EnrollmentActionResponse`, `JOIN_CODE_PATTERN`, `parseCreateBatchRequest()`, `parseJoinBatchRequest()`.
 - DB tables in `002_classroom.sql` plus RLS helpers/policies in `010_rls_classroom.sql` are the current stable surface.
 - `POST /api/v1/batches` — teacher Bearer auth + idempotency; creates batch with collision-checked 10-char join code (Block 16).
 - `POST /api/v1/batches/:id/regenerate-join-code` — owning teacher rotates join code in place; auto-rejects pending `requested` enrollments on that batch (Block 16).
+- `POST /api/v1/enrollments/join` — student Bearer auth; calls `student_join_batch_by_code` RPC; 5/min per-IP rate limit; hash-only audit on invalid codes (Block 17).
+- `POST /api/v1/enrollments/:id/accept` and `POST /api/v1/enrollments/:id/reject` — owning active-plan teacher; calls `teacher_respond_to_enrollment` RPC; accept atomically enqueues `EnrollmentActivatedEvent` (Block 17).
 - `private.generate_join_code()` — 10-char generator used by rotate RPC (`015_batch_join_code_rpc.sql`).
 - `public.teacher_rotate_batch_join_code(batch_id)` — teacher-owned join-code rotation RPC (Block 16).
-- `public.teacher_set_enrollment_status(enrollment_id, status)` is the controlled accept/reject RPC for requested enrollments on active batches. It does not backfill submission slots; Block 18 owns late-join backfill.
+- `public.student_join_batch_by_code(join_code)` — student-owned join-by-code upsert/reapply RPC (Block 17).
+- `public.teacher_respond_to_enrollment(enrollment_id, action)` — teacher-owned idempotent accept/reject with atomic queue enqueue on accept (Block 17).
+- `public.teacher_set_enrollment_status(enrollment_id, status)` remains the Block 10 RLS-tested primitive (raises on non-`requested`); the Block 17 API uses `teacher_respond_to_enrollment` instead for idempotent replay + event publish.
 - `private.teacher_owns_batch(uuid)`, `private.student_is_or_was_in_batch(uuid, uuid)`, and `private.batch_is_active(uuid)` are stable RLS helpers.
 
 ## allowed_dependencies
@@ -58,9 +62,15 @@ Indexes:
 - `supabase/migrations/002_classroom.sql`
 - `supabase/migrations/010_rls_classroom.sql`
 - `supabase/migrations/015_batch_join_code_rpc.sql`
+- `supabase/migrations/016_enrollment_join_respond_rpc.sql`
+- `supabase/migrations/017_enrollment_backfill_rpc.sql`
+- `apps/worker/src/enrollment-backfill/`
 - `apps/web/src/lib/classrooms/batches.ts`
+- `apps/web/src/lib/classrooms/enrollments.ts`
 - `apps/web/src/app/api/v1/batches/`
+- `apps/web/src/app/api/v1/enrollments/`
 - `apps/web/tests/batches.test.ts`
+- `apps/web/tests/enrollments.test.ts`
 - `packages/db/tests/rls.mjs`
 - `packages/db/tests/smoke-08.mjs`
 - `packages/domain/src/classrooms/index.ts`
@@ -73,7 +83,12 @@ Indexes:
 - **Join codes are 10-char, unambiguous-alphabet, cryptographically random.** The alphabet deliberately excludes 0/O/1/I/L to prevent visual confusion. Create uses app-side generation with UNIQUE retry; regenerate uses `private.generate_join_code()` inside the rotate RPC. Codes do not expire in V1 — explicit invalidation is via regenerate (overwrite-in-place; no revoked-code history).
 - **Regenerate auto-rejects all pending requests on the batch.** Enrollments are keyed by `batch_id`, not join code, so rotation rejects every `requested` enrollment on that batch (clean-slate when a code leaks).
 - **Historical classroom relationships matter** for teacher visibility (teachers always see historical submissions from their batches) and for self-practice sharing eligibility (Block 44: connected-teacher = `joined_at IS NOT NULL`).
-- **Enrollment transitions are RPC/service-controlled in V1.** No direct client UPDATE on `enrollments.status` is allowed. Block 10 enforces this with no authenticated UPDATE policy and the `teacher_set_enrollment_status()` RPC, which rejects null/unsupported statuses and archived-batch responses.
+- **Enrollment transitions are RPC/service-controlled in V1.** No direct client UPDATE on `enrollments.status` is allowed. Block 10's `teacher_set_enrollment_status()` is the RLS-tested primitive; Block 17's API uses `teacher_respond_to_enrollment()` for idempotent accept/reject plus atomic `EnrollmentActivatedEvent` enqueue. Block 18's `apps/worker` run-once worker consumes those events and backfills submission slots.
+- **Late-join backfill targets `published` deliveries with `deadline > now()`.** Build-order wording `status = 'open'` maps to `published` in schema. Closed/completed/draft/held/processing deliveries are skipped; post-lock re-check prevents racing a closing delivery.
+- **Backfill re-derives from `enrollment_id` only.** If the enrollment is no longer `active` at processing time, the worker acks as a no-op.
+- **Join-by-code requires a SECURITY DEFINER RPC.** Pre-enrollment students cannot read `batches` by join code under Block 10 RLS; `student_join_batch_by_code` resolves the code and returns batch/teacher names.
+- **Join status matrix:** new/`requested` replay → 200 `requested`; `rejected`/`left` reapply → 200 `requested`; `active` → 409; `removed` → 409. Accept on `requested` publishes exactly one queue event; replay on `active`/`rejected` does not re-enqueue.
+- **Wrong-code audit is hash-only.** Invalid well-formed codes write `admin_audit_logs.action_type = enrollment_join_invalid_code` with `attempted_code_sha256` — never the raw code or tokens.
 - Expired-plan teachers can read their own batch/enrollment metadata but cannot create/update batches or answer enrollments.
 - **`with_access_revoked`** is a student-side access flag for misconduct removals. Setting it true in the same transaction must deactivate any `result_shares` between that student and that teacher (Block 44).
 

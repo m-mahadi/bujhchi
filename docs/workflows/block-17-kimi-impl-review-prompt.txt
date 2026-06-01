@@ -1,0 +1,17 @@
+Repo: D:\bujhchi
+Block: 17 Standard adversarial review
+Mode: read-only. Do not edit files.
+
+Review the Block 17 implementation against docs/workflows/block-17-student-join-enrollment-events-mini-spec.md and its error table.
+
+Focus on:
+- student-only join
+- owning-teacher-only accept/reject
+- rejected enrollment cannot transition later unless spec says so
+- accept emits exactly one EnrollmentActivatedEvent
+- replay/idempotency behavior does not duplicate events
+- wrong-code rate limit/audit behavior matches spec
+- no Block 18 backfill behavior was accidentally implemented
+- docs/consumer registry reflect new endpoints/events
+
+Report only blockers or clear spec drift. If clean, say exactly: CLEAN FOR ACCEPTANCE.

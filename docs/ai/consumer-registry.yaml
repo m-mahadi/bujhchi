@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-01 @ block-16
+# Last updated: 2026-06-01 @ block-19
 # ---
 
 surfaces:
@@ -66,7 +66,8 @@ surfaces:
     description: "Event payload when enrollment becomes active. enrollment_id, student_id, batch_id, activated_at."
     defined_in: packages/types/src/events.ts
     consumers:
-      - module: pgmq:enrollment_events queue (Block 17 publishes, Block 18 consumes)
+      - module: apps/worker enrollment backfill (Block 18)
+        fields_used: [enrollment_id, student_id, batch_id, activated_at]
         critical: true
 
   "@bujhchi/types:DeliveryClosedEvent":
@@ -294,11 +295,9 @@ surfaces:
 
   "db:teacher_set_enrollment_status":
     status: stable
-    description: "Security-definer RPC for active-plan owning teachers to accept/reject requested enrollments on active batches. Does not perform late-join backfill."
+    description: "Security-definer RPC for active-plan owning teachers to accept/reject requested enrollments on active batches. Block 10 RLS-tested primitive (raises on non-requested). Block 17 API uses teacher_respond_to_enrollment instead."
     defined_in: supabase/migrations/010_rls_classroom.sql
     consumers:
-      - module: apps/web enrollment accept/reject endpoint (Block 17)
-        critical: true
       - module: packages/db/tests/rls.mjs
         critical: true
 
@@ -397,6 +396,140 @@ surfaces:
         critical: true
       - module: apps/web/tests/batches.test.ts
         critical: true
+      - module: contracts:parseJoinBatchRequest
+        critical: true
+
+  # ── Enrollment API endpoints (Block 17) ───────────────────────────────────
+
+  "api:POST /api/v1/enrollments/join":
+    status: stable
+    description: "Student Bearer-auth join-by-code. Calls student_join_batch_by_code RPC. 5/min per-IP rate limit; hash-only audit on invalid codes. Naturally idempotent (no Idempotency-Key)."
+    defined_in: apps/web/src/app/api/v1/enrollments/join/route.ts
+    consumers:
+      - module: apps/web/tests/enrollments.test.ts
+        critical: true
+
+  "api:POST /api/v1/enrollments/:id/accept":
+    status: stable
+    description: "Owning active-plan teacher accepts a requested enrollment. Calls teacher_respond_to_enrollment(accept); atomically enqueues EnrollmentActivatedEvent. Idempotent replay on already-active rows emits no second event."
+    defined_in: apps/web/src/app/api/v1/enrollments/[id]/accept/route.ts
+    consumers:
+      - module: apps/web/tests/enrollments.test.ts
+        critical: true
+      - module: pgmq:enrollment_events
+        critical: true
+
+  "api:POST /api/v1/enrollments/:id/reject":
+    status: stable
+    description: "Owning active-plan teacher rejects a requested enrollment. Calls teacher_respond_to_enrollment(reject). No queue event."
+    defined_in: apps/web/src/app/api/v1/enrollments/[id]/reject/route.ts
+    consumers:
+      - module: apps/web/tests/enrollments.test.ts
+        critical: true
+
+  "contracts:parseJoinBatchRequest":
+    status: stable
+    description: "Zod parser for POST /api/v1/enrollments/join body. Trims, upper-cases, validates join_code against JOIN_CODE_PATTERN."
+    defined_in: packages/contracts/src/classrooms.ts
+    consumers:
+      - module: api:POST /api/v1/enrollments/join
+        critical: true
+
+  "db:student_join_batch_by_code":
+    status: stable
+    description: "Security-definer RPC for student join-by-code upsert/reapply. Writes hash-only invalid-code audit rows. Returns outcome + enrollment metadata."
+    defined_in: supabase/migrations/016_enrollment_join_respond_rpc.sql
+    consumers:
+      - module: api:POST /api/v1/enrollments/join
+        critical: true
+      - module: apps/web/tests/enrollments.test.ts
+        critical: true
+
+  "db:teacher_respond_to_enrollment":
+    status: stable
+    description: "Security-definer RPC for idempotent teacher accept/reject with atomic EnrollmentActivatedEvent enqueue on genuine accept transitions."
+    defined_in: supabase/migrations/016_enrollment_join_respond_rpc.sql
+    consumers:
+      - module: api:POST /api/v1/enrollments/:id/accept
+        critical: true
+      - module: api:POST /api/v1/enrollments/:id/reject
+        critical: true
+      - module: apps/web/tests/enrollments.test.ts
+        critical: true
+
+  # ── Assignment API endpoints (Block 19) ─────────────────────────────────
+
+  "api:POST /api/v1/assignments":
+    status: stable
+    description: "Teacher Bearer-auth draft assignment create. Requires Idempotency-Key. Calls teacher_create_assignment RPC; returns sanitized assignment_id/title/status only (no storage paths)."
+    defined_in: apps/web/src/app/api/v1/assignments/route.ts
+    consumers:
+      - module: apps/web/tests/assignments.test.ts
+        critical: true
+      - module: packages/domain assignments extractMaterials (Block 20)
+        critical: true
+
+  "api:POST /api/v1/assignments/:id/upload-material":
+    status: stable
+    description: "Teacher Bearer-auth signed PDF upload intent for question_paper or mark_scheme. Requires Idempotency-Key. Records server-derived storage path via teacher_record_assignment_material RPC, then mints signed upload URL via service role."
+    defined_in: apps/web/src/app/api/v1/assignments/[id]/upload-material/route.ts
+    consumers:
+      - module: apps/web/tests/assignments.test.ts
+        critical: true
+      - module: packages/domain assignments extractMaterials (Block 20)
+        critical: true
+
+  "db:teacher_create_assignment":
+    status: stable
+    description: "SECURITY DEFINER RPC. Active-plan teacher creates draft assignment with NULL storage paths; returns sanitized projection only."
+    defined_in: supabase/migrations/018_assignment_create_material.sql
+    consumers:
+      - module: api:POST /api/v1/assignments
+        critical: true
+
+  "db:teacher_record_assignment_material":
+    status: stable
+    description: "SECURITY DEFINER RPC. Active-plan owning teacher records server-derived storage path for question_paper or mark_scheme after prefix guardrail."
+    defined_in: supabase/migrations/018_assignment_create_material.sql
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/upload-material
+        critical: true
+
+  "contracts:parseCreateAssignmentRequest":
+    status: stable
+    description: "Zod parser for POST /api/v1/assignments body. Validates title, subject, optional description."
+    defined_in: packages/contracts/src/assignments.ts
+    consumers:
+      - module: api:POST /api/v1/assignments
+        critical: true
+
+  "contracts:parseUploadMaterialRequest":
+    status: stable
+    description: "Zod parser for POST /api/v1/assignments/:id/upload-material body. Validates assignment_id UUID and file_kind enum."
+    defined_in: packages/contracts/src/assignments.ts
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/upload-material
+        critical: true
+
+  "storage:assignment-question-papers":
+    status: stable
+    description: "Private Supabase bucket for teacher question-paper PDFs. application/pdf only, 20 MiB, no anon/authenticated object policies."
+    defined_in: supabase/migrations/018_assignment_create_material.sql
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/upload-material
+        critical: true
+      - module: packages/domain assignments extractMaterials (Block 20)
+        critical: true
+
+  "storage:assignment-mark-schemes":
+    status: stable
+    description: "Private Supabase bucket for teacher mark-scheme PDFs. application/pdf only, 20 MiB, no anon/authenticated object policies."
+    defined_in: supabase/migrations/018_assignment_create_material.sql
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/upload-material
+        critical: true
+      - module: packages/domain assignments extractMaterials (Block 20)
+        critical: true
 
   # Web session pages (Block 14)
 
@@ -486,11 +619,47 @@ surfaces:
 
   "pgmq:enrollment_events":
     status: stable
-    description: "Queue for EnrollmentActivatedEvent payloads. Published by Block 17 (accept enrollment), consumed by Block 18 (enrollment backfill worker)."
+    description: "Queue for EnrollmentActivatedEvent payloads. Published by Block 17 accept enrollment (teacher_respond_to_enrollment), consumed by Block 18 enrollment backfill worker."
     defined_in: supabase/migrations/008_queue.sql
     consumers:
-      - module: apps/worker EnrollmentBackfillWorker (Block 18)
+      - module: api:POST /api/v1/enrollments/:id/accept
         critical: true
+      - module: apps/worker enrollment backfill run-once
+        critical: true
+
+  "db:backfill_enrollment_submissions":
+    status: stable
+    description: "SECURITY DEFINER RPC. Late-join backfill: for an active enrollment, insert not_started submissions + submission_answers for published future-deadline deliveries. Idempotent via UNIQUE + ON CONFLICT DO NOTHING."
+    defined_in: supabase/migrations/017_enrollment_backfill_rpc.sql
+    consumers:
+      - module: apps/worker enrollment backfill handler
+        critical: true
+      - module: apps/worker/tests/enrollment-backfill.test.ts
+        critical: true
+
+  "db:lock_assignment_delivery":
+    status: stable
+    description: "Shared transaction-scoped advisory lock per assignment_delivery id. Created in Block 18; reused by publish/close workflows."
+    defined_in: supabase/migrations/017_enrollment_backfill_rpc.sql
+    consumers:
+      - module: db:backfill_enrollment_submissions
+        critical: true
+
+  "db:delete_queue_message":
+    status: stable
+    description: "SECURITY DEFINER wrapper over pgmq.delete for worker ack-after-commit."
+    defined_in: supabase/migrations/017_enrollment_backfill_rpc.sql
+    consumers:
+      - module: apps/worker enrollment backfill run-once
+        critical: true
+
+  "worker:enrollment-backfill-run-once":
+    status: stable
+    description: "Run-once drain of enrollment_events: read_queue_once → backfill_enrollment_submissions → delete_queue_message. No daemon."
+    defined_in: apps/worker/src/enrollment-backfill/run-once.ts
+    consumers:
+      - module: ops/cron (future)
+        critical: false
 
   "pgmq:delivery_events":
     status: stable

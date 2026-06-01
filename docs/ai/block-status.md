@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 17 is next (🟡 Standard)
+## Current position: Block 19 complete locally; Block 20 is next (🔴 Rigorous)
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–16 are complete and committed; Block 17 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–16 are committed; Blocks 17–19 are complete locally (uncommitted); Block 20 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -69,10 +69,10 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 14 | Login + session (web) | 🟢 | ✅ | `/login`, `/teacher/home`, `/student/home`, `@supabase/ssr` session, `apps/web/tests/auth-login.test.ts` |
 | 15 | Login + session (Expo) | 🟢 | ✅ | Expo login, SecureStore session, `getAccessToken()`, dev-only scanner gate |
 | 16 | Batch create + join code | 🟡 | ✅ | `POST /api/v1/batches`, `POST /api/v1/batches/:id/regenerate-join-code`, `015_batch_join_code_rpc.sql`, `apps/web/tests/batches.test.ts` |
-| 17 | Student join + teacher accept/reject + enrollment events | 🟡 | ➡️ | `POST /api/v1/enrollments/join`, accept/reject RPCs |
-| 18 | Enrollment backfill worker | 🟡 | ⬜ | Worker consuming `enrollment_events` PGMQ queue |
-| 19 | Assignment create + PDF upload | 🟡 | ⬜ | `POST /api/v1/assignments`, signed upload URL |
-| 20 | Question + mark scheme extraction from PDFs | 🔴 | ⬜ | `extractMaterials()` in `packages/domain/src/assignments/` |
+| 17 | Student join + teacher accept/reject + enrollment events | 🟡 | 🏁 | `POST /api/v1/enrollments/join`, `:id/accept`, `:id/reject`, `016_enrollment_join_respond_rpc.sql`, `apps/web/tests/enrollments.test.ts` |
+| 18 | Enrollment backfill worker | 🟡 | 🏁 | `apps/worker` enrollment backfill run-once, `017_enrollment_backfill_rpc.sql`, `apps/worker/tests/enrollment-backfill.test.ts` |
+| 19 | Assignment create + PDF upload | 🟡 | 🏁 | `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`, `018_assignment_create_material.sql`, `apps/web/tests/assignments.test.ts` |
+| 20 | Question + mark scheme extraction from PDFs | 🔴 | ➡️ | `extractMaterials()` in `packages/domain/src/assignments/` |
 | 21 | Teacher confirms questions (web) | 🟢 | ⬜ | Question review screen + `POST /api/v1/assignments/:id/confirm-questions` |
 | 22 | Publish delivery + create submission slots | 🔴 | ⬜ | `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` |
 | 23 | Student dashboard + question view (mobile) | 🟢 | ⬜ | Expo screens: delivery list + question view |
@@ -142,6 +142,9 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `013_rls_payments_notify_admin.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `014_signup_identity_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `015_batch_join_code_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `016_enrollment_join_respond_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `017_enrollment_backfill_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `018_assignment_create_material.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 
 This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
 
@@ -160,6 +163,9 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **013:** Payment/notification/admin RLS helpers and invariant triggers. Function: `private.purchase_order_belongs_to_current_user()`. Triggers enforce notification read-at-only client updates, push token owner updates, and paid-order fulfillment matching.
 - **014:** Signup identity RPC. Function: `public.create_signup_identity()` inserts `auth_user_roles` plus exactly one teacher/student profile in one service-role-only transaction for Block 13 signup APIs.
 - **015:** Batch join-code RPC (Block 16). Extension: `pgcrypto`. Functions: `private.generate_join_code()` (10-char unambiguous alphabet), `public.teacher_rotate_batch_join_code(batch_id)` — rotates code in place, auto-rejects pending `requested` enrollments on that batch.
+- **016:** Enrollment join/respond RPCs (Block 17). Functions: `public.student_join_batch_by_code(text)` (join-by-code upsert/reapply + hash-only invalid-code audit), `public.teacher_respond_to_enrollment(uuid, text)` (idempotent accept/reject + atomic `enrollment_events` enqueue on accept).
+- **017:** Enrollment backfill RPCs (Block 18). Functions: `private.lock_assignment_delivery(uuid)` (shared per-delivery advisory lock), `public.delete_queue_message(text, bigint)` (queue ack wrapper), `public.backfill_enrollment_submissions(uuid)` (late-join submission slot backfill; idempotent via UNIQUE + `ON CONFLICT DO NOTHING`).
+- **018:** Assignment create + material upload (Block 19). Storage buckets: `assignment-question-papers`, `assignment-mark-schemes` (private, PDF-only, 20 MiB). Schema: `assignments.qp_storage_path` and `ms_storage_path` nullable until upload. Functions: `public.teacher_create_assignment(...)`, `public.teacher_record_assignment_material(...)`.
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

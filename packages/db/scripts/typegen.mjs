@@ -23,15 +23,33 @@ const supabasePackageJsonPath = existsSync(directPackageJsonPath)
 const supabasePackageJson = JSON.parse(
   readFileSync(supabasePackageJsonPath, "utf8"),
 );
-const supabaseCli = path.resolve(
+let supabaseCli = path.resolve(
   path.dirname(supabasePackageJsonPath),
   supabasePackageJson.bin.supabase,
 );
+let runWithNode = true;
+
+if (process.platform === "win32") {
+  const supabaseGoPackageJsonPath = require.resolve(
+    "@supabase/cli-windows-x64/package.json",
+    { paths: [repoRoot, scriptDir] },
+  );
+  const supabaseGoCli = path.resolve(
+    path.dirname(supabaseGoPackageJsonPath),
+    "bin",
+    "supabase-go.exe",
+  );
+
+  if (existsSync(supabaseGoCli)) {
+    supabaseCli = supabaseGoCli;
+    runWithNode = false;
+  }
+}
 
 const result = spawnSync(
-  process.execPath,
+  runWithNode ? process.execPath : supabaseCli,
   [
-    supabaseCli,
+    ...(runWithNode ? [supabaseCli] : []),
     "--workdir",
     repoRoot,
     "gen",

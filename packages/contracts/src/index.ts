@@ -22,7 +22,16 @@ export {
   parsePasswordResetRequest,
   parseSignupRequest,
 } from "./auth";
-export { JOIN_CODE_PATTERN, parseCreateBatchRequest } from "./classrooms";
+export {
+  ASSIGNMENT_FILE_KINDS,
+  ASSIGNMENT_MARK_SCHEME_BUCKET,
+  ASSIGNMENT_QUESTION_PAPER_BUCKET,
+  bucketForAssignmentFileKind,
+  kindDirectoryForAssignmentFileKind,
+  parseCreateAssignmentRequest,
+  parseUploadMaterialRequest,
+} from "./assignments";
+export { JOIN_CODE_PATTERN, parseCreateBatchRequest, parseJoinBatchRequest } from "./classrooms";
 export type {
   FieldError,
   PasswordResetRequest,
@@ -35,8 +44,21 @@ export type {
   TeacherSignupResponse,
 } from "./auth";
 export type {
+  AssignmentFileKind,
+  CreateAssignmentParseResult,
+  CreateAssignmentRequest,
+  CreateAssignmentResponse,
+  UploadMaterialParseResult,
+  UploadMaterialRequest,
+  UploadMaterialResponse,
+} from "./assignments";
+export type {
   CreateBatchParseResult,
   CreateBatchRequest,
   CreateBatchResponse,
+  EnrollmentActionResponse,
+  JoinBatchParseResult,
+  JoinBatchRequest,
+  JoinBatchResponse,
   RegenerateJoinCodeResponse,
 } from "./classrooms";

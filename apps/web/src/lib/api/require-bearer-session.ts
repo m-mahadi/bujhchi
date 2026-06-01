@@ -34,6 +34,61 @@ export type BearerSessionResult =
     }
   | { ok: false; reason: "unauthorized" | "forbidden" };
 
+export type BearerStudentSessionResult =
+  | {
+      ok: true;
+      supabase: Client;
+      userId: string;
+      role: "student";
+      studentId: string;
+    }
+  | { ok: false; reason: "unauthorized" | "forbidden" };
+
+export async function requireBearerStudentSession(
+  request: Request,
+): Promise<BearerStudentSessionResult> {
+  const token = extractBearerToken(request);
+  if (!token) {
+    return { ok: false, reason: "unauthorized" };
+  }
+
+  const supabase = createClient<Database>(
+    requireEnv(["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL"]),
+    requireEnv(["NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_ANON_KEY"]),
+    {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    },
+  );
+
+  const session = await resolveAppRole(supabase);
+  if (!session || session.role !== "student") {
+    return { ok: false, reason: session ? "forbidden" : "unauthorized" };
+  }
+
+  const student = await supabase
+    .from("students")
+    .select("id")
+    .eq("auth_user_id", session.userId)
+    .maybeSingle();
+
+  if (student.error) {
+    throw student.error;
+  }
+
+  if (!student.data?.id) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  return {
+    ok: true,
+    supabase,
+    userId: session.userId,
+    role: "student",
+    studentId: student.data.id,
+  };
+}
+
 export async function requireBearerTeacherSession(
   request: Request,
   allow: AppRole[] = ["teacher", "admin"],

@@ -4,10 +4,19 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "echo \"apps/worker is scaffolded; add the worker runtime before running dev.\"",
-    "build": "echo \"apps/worker has no build yet.\"",
-    "typecheck": "echo \"apps/worker has no TypeScript project yet.\"",
-    "test": "echo \"apps/worker has no tests yet.\"",
-    "lint": "echo \"apps/worker has no lint setup yet.\""
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "backfill:once": "tsx src/enrollment-backfill/run-once.ts"
+  },
+  "dependencies": {
+    "@bujhchi/db": "workspace:*",
+    "@bujhchi/types": "workspace:*",
+    "@supabase/supabase-js": "^2.106.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.19",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
   }
 }

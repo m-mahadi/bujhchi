@@ -1,0 +1,60 @@
+Repo: D:\bujhchi
+Block: 19 - Assignment create + PDF upload
+Role: Claude Code Opus planner.
+
+Task: Create a Standard mini-spec plus error table for Cursor implementation. Do not write implementation code. Write the full mini-spec to docs/workflows/block-19-assignment-create-pdf-upload-mini-spec.md following the structure and depth of docs/workflows/block-16-batch-create-join-code-mini-spec.md.
+
+Read first (you have repo access):
+- AGENTS.md
+- docs/ai/block-status.md
+- design/99999-build-order.md (Block 19 and API conventions)
+- design/12-rls-design.md (assignments table policies, storage path conventions, signed URL rules)
+- docs/ai/compass/assignments.md
+- docs/ai/compass/storage.md
+- docs/ai/consumer-registry.yaml
+- supabase/migrations/003_assignments.sql
+- supabase/migrations/011_rls_assignments.sql
+- supabase/config.toml
+- packages/contracts/src/classrooms.ts
+- apps/web/src/lib/api/*
+- apps/web/src/lib/classrooms/batches.ts
+- apps/web/tests/batches.test.ts
+- docs/workflows/block-16-batch-create-join-code-mini-spec.md (template)
+
+Feature:
+- POST /api/v1/assignments for authenticated teachers with active plan.
+- POST /api/v1/assignments/:id/upload-material for owning teachers.
+- Create accepts body { title: string; subject: string; description?: string }.
+- Create returns { assignment_id: string; title: string; status: "draft" }.
+- Upload-material accepts body { assignment_id: string; file_kind: "question_paper" | "mark_scheme" }.
+- Upload-material returns assignment_id, file_kind, storage_path, status: "uploaded", and signed upload URL fields as needed for the two-step upload flow.
+- PDF only, max 20 MB per file.
+- Teacher creates assignment and uploads both PDFs; assignments row has both storage paths after both uploads.
+- Files must be private; anonymous GET on stored object must fail (403/404).
+
+Plan requirements:
+1. Mini-spec: what, input, output, done-when.
+2. Error table with status, caller fault, retryable.
+3. Allowed paths.
+4. Non-goals (no Block 20 extraction, no publish, no student upload, no public bucket).
+5. Resolve schema trap: assignments.qp_storage_path and ms_storage_path are NOT NULL in 003_assignments.sql but create happens before upload. Decide explicitly: placeholder paths, nullable migration, or RPC-only create — with rationale.
+6. Resolve RLS trap: 011_rls_assignments.sql has admin SELECT only on assignments; no teacher INSERT/UPDATE policies yet. Decide whether Block 19 adds minimal teacher INSERT/UPDATE policies, security-definer RPCs, or service-role writes with explicit ownership checks — and how this aligns with design/12-rls-design.md without weakening hard-deny SELECT on raw assignments.
+7. Storage bucket name, path convention (design doc: teachers/{teacher_id}/assignments/{assignment_id}/...), bucket policies (private, no anon read), signed upload URL TTL, and post-upload finalize step (who verifies MIME/size/hash and writes qp_sha256/ms_sha256).
+8. Upload flow: intent endpoint returns signed upload URL vs direct multipart — pick one and document client steps for tests.
+9. Idempotency on create (required per build order for assignment creation?) and replay behavior on upload-material.
+10. Cross-teacher and student auth denial; expired-plan teacher denial.
+11. Test plan: prove anonymous cannot read PDF bytes after upload; prove wrong teacher cannot upload; prove both paths set on row.
+12. Validation commands.
+13. Docs/registry updates after acceptance.
+
+Constraints:
+- Teacher create/upload must be teacher Bearer auth only with active plan.
+- Do not expose service role key to client.
+- Do not make storage bucket public.
+- Do not implement Block 20 extraction or Block 22 publish.
+- Prefer matching existing apps/web patterns (batches.ts, idempotency, rate limits where appropriate).
+- JSON snake_case; standard error envelope.
+- If migration needed for RLS or storage bucket, keep scope minimal and name migration 018_*.
+- Block 20 will reject PDFs over 30 pages — Block 19 only enforces 20 MB and application/pdf MIME.
+
+Write the complete markdown file only.
