@@ -1634,7 +1634,9 @@ export type Database = {
           id: string
           is_selected: boolean
           max_marks: number
+          question_context: Json
           question_number: string
+          question_text: string | null
           rubric_notes: string | null
           subpart_structure: Json
           subtopic: string | null
@@ -1648,7 +1650,9 @@ export type Database = {
           id?: string
           is_selected?: boolean
           max_marks: number
+          question_context?: Json
           question_number: string
+          question_text?: string | null
           rubric_notes?: string | null
           subpart_structure?: Json
           subtopic?: string | null
@@ -1662,7 +1666,9 @@ export type Database = {
           id?: string
           is_selected?: boolean
           max_marks?: number
+          question_context?: Json
           question_number?: string
+          question_text?: string | null
           rubric_notes?: string | null
           subpart_structure?: Json
           subtopic?: string | null
@@ -3262,6 +3268,16 @@ export type Database = {
           outcome: string
           status: string
           teacher_name: string
+        }[]
+      }
+      teacher_confirm_assignment_questions: {
+        Args: { p_assignment_id: string; p_questions: Json }
+        Returns: {
+          assignment_id: string
+          confirmed_question_count: number
+          extraction_status: string
+          status: string
+          total_max_marks: number
         }[]
       }
       teacher_create_assignment: {

@@ -28,6 +28,7 @@ export {
   ASSIGNMENT_QUESTION_PAPER_BUCKET,
   bucketForAssignmentFileKind,
   kindDirectoryForAssignmentFileKind,
+  parseConfirmQuestionsRequest,
   parseCreateAssignmentRequest,
   parseUploadMaterialRequest,
 } from "./assignments";
@@ -45,9 +46,16 @@ export type {
 } from "./auth";
 export type {
   AssignmentFileKind,
+  ConfirmQuestionItem,
+  ConfirmQuestionsParseResult,
+  ConfirmQuestionsRequest,
+  ConfirmQuestionsResponse,
   CreateAssignmentParseResult,
   CreateAssignmentRequest,
   CreateAssignmentResponse,
+  MaterialReadUrlsResponse,
+  QuestionReviewItem,
+  QuestionReviewResponse,
   UploadMaterialParseResult,
   UploadMaterialRequest,
   UploadMaterialResponse,

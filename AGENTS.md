@@ -16,9 +16,10 @@ Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (alw
 
 ## Current state
 
-- **Committed blocks:** 01–20 (through question + mark scheme extraction contract). Blocks 17–19 were committed and pushed in `8ddf5b4 feat: complete blocks 17 through 19`; Block 20 is completed in the current block commit.
-- **Block 20:** Question + mark scheme extraction from PDFs — complete, with corrected per-question source context. `extractMaterials()` in `packages/domain/src/assignments/` is a pure domain orchestrator with injected OCR/segmentation ports, a QP-only context-PDF cutter port, and audit recording; it enforces the 60-page cap, model-output validation, mark-scheme alignment, clipped-region QP mini-PDF context documents, safe error taxonomy, cost aggregation, and provider-call audit semantics. Kimi spec audit, liveness review, and critical safety review passed on the original block; the context-document correction was Opus-reviewed on 2026-06-01.
-- **Next:** Block 21 (Teacher confirms questions), 🟢 Lean.
+- **Committed blocks:** 01–20 (through question + mark scheme extraction contract). Blocks 17–19 were committed and pushed in `8ddf5b4 feat: complete blocks 17 through 19`; Block 20 is completed in commit `cf595e8`.
+- **Block 20:** Question + mark scheme extraction from PDFs — complete, with corrected per-question source context. `extractMaterials()` in `packages/domain/src/assignments/` is a pure domain orchestrator with injected OCR/segmentation ports, a QP-only context-PDF cutter port, and audit recording; it enforces the 60-page cap, model-output validation, mark-scheme alignment, clipped-region QP mini-PDF context documents, safe error taxonomy, cost aggregation, and provider-call audit semantics.
+- **Block 21:** Teacher confirms questions (web) — validated locally, not committed. Migration `019_assignment_confirm_questions.sql`; APIs `GET question-review`, `GET material-read-urls`, `POST confirm-questions`; review UI at `/teacher/assignments/:id/review`. Confirm uses `teacher_confirm_assignment_questions` RPC behind the API route (no direct client writes to raw assignment tables). Assignment status on confirm is `ready` (not `ready_to_deliver`). Mark scheme persists in `rubric_notes`; student surfaces still must not expose it. The 2026-06-02 acceptance pass tightened active-plan checks on review/material-read surfaces and preserves QP context when a teacher renumbers a question.
+- **Next:** Block 22 (Publish delivery + create submission slots), 🔴 Rigorous.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
 
 Update this section after each accepted block. Don't let it go stale.

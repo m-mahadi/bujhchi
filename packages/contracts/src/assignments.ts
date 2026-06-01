@@ -94,3 +94,116 @@ export function bucketForAssignmentFileKind(fileKind: AssignmentFileKind): strin
 export function kindDirectoryForAssignmentFileKind(fileKind: AssignmentFileKind): string {
   return fileKind === "question_paper" ? "question-paper" : "mark-scheme";
 }
+
+export interface ConfirmQuestionItem {
+  question_number: string;
+  question_text: string;
+  max_marks: number;
+  mark_scheme_text: string;
+  is_selected: boolean;
+}
+
+export interface ConfirmQuestionsRequest {
+  assignment_id: string;
+  questions: ConfirmQuestionItem[];
+}
+
+export interface ConfirmQuestionsResponse {
+  assignment_id: string;
+  status: "ready";
+  extraction_status: "confirmed";
+  total_max_marks: number;
+  confirmed_question_count: number;
+}
+
+export interface QuestionReviewItem {
+  display_order: number;
+  question_number: string;
+  question_text: string;
+  max_marks: number;
+  mark_scheme_text: string;
+  is_selected: boolean;
+  context_page_numbers: number[];
+  context_regions: unknown[];
+  context_document_storage_path: string | null;
+}
+
+export interface QuestionReviewResponse {
+  assignment_id: string;
+  title: string;
+  extraction_status: string;
+  status: string;
+  questions: QuestionReviewItem[];
+}
+
+export interface MaterialReadUrlsResponse {
+  assignment_id: string;
+  question_paper: { signed_url: string; expires_in_seconds: number };
+  mark_scheme: { signed_url: string; expires_in_seconds: number };
+}
+
+export type ConfirmQuestionsParseResult =
+  | { success: true; data: ConfirmQuestionsRequest }
+  | { success: false; details: FieldError[] };
+
+const confirmQuestionItemSchema = z
+  .object({
+    question_number: z.string().trim().min(1).max(40),
+    question_text: z.string().trim().max(50_000),
+    max_marks: z.number().int().positive(),
+    mark_scheme_text: z.string().trim().max(50_000),
+    is_selected: z.boolean(),
+  })
+  .strip();
+
+const confirmQuestionsSchema = z
+  .object({
+    assignment_id: z.string().uuid(),
+    questions: z.array(confirmQuestionItemSchema).min(1).max(200),
+  })
+  .strip()
+  .superRefine((data, ctx) => {
+    const selected = data.questions.filter((q) => q.is_selected);
+    if (selected.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "At least one question must be selected.",
+        path: ["questions"],
+      });
+      return;
+    }
+
+    const numbers = new Set<string>();
+    for (const question of selected) {
+      if (!question.question_text) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Selected questions require question_text.",
+          path: ["questions"],
+        });
+      }
+      if (!question.mark_scheme_text) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Selected questions require mark_scheme_text.",
+          path: ["questions"],
+        });
+      }
+      if (numbers.has(question.question_number)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Duplicate question_number among selected questions.",
+          path: ["questions"],
+        });
+      }
+      numbers.add(question.question_number);
+    }
+  });
+
+export function parseConfirmQuestionsRequest(input: unknown): ConfirmQuestionsParseResult {
+  const result = confirmQuestionsSchema.safeParse(input);
+  if (!result.success) {
+    return { success: false, details: toFieldErrors(result.error) };
+  }
+  return { success: true, data: result.data };
+}

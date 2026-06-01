@@ -8,6 +8,9 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { POST as createAssignment } from "../src/app/api/v1/assignments/route";
 import { POST as uploadMaterial } from "../src/app/api/v1/assignments/[id]/upload-material/route";
+import { POST as confirmQuestions } from "../src/app/api/v1/assignments/[id]/confirm-questions/route";
+import { GET as questionReview } from "../src/app/api/v1/assignments/[id]/question-review/route";
+import { GET as materialReadUrls } from "../src/app/api/v1/assignments/[id]/material-read-urls/route";
 
 type Client = SupabaseClient<Database>;
 
@@ -256,6 +259,7 @@ afterEach(async () => {
   idempotencyRecords.length = 0;
 
   for (const assignmentId of createdAssignmentIds) {
+    await service.from("assignment_questions").delete().eq("assignment_id", assignmentId);
     await service.from("assignments").delete().eq("id", assignmentId);
   }
   createdAssignmentIds.clear();
@@ -677,5 +681,443 @@ describe("Block 19 assignment create + PDF upload", () => {
         contentType: "text/plain",
       });
     expect(wrongMime.error).toBeTruthy();
+  });
+});
+
+function block20StyleDraft(input: {
+  teacherId: string;
+  assignmentId: string;
+  contextPath: string;
+}) {
+  return {
+    questions: [
+      {
+        display_order: 1,
+        question_number: "1",
+        question_text: "Describe the force diagram.",
+        max_marks: 5,
+        mark_scheme_text: "Award up to 5 marks for a labelled diagram.",
+        context_page_numbers: [1, 2],
+        context_regions: [
+          { page_number: 1, kind: "context_prelude" },
+          { page_number: 2, kind: "question" },
+        ],
+        context_document: {
+          storage_path: input.contextPath,
+          source_file_kind: "question_paper",
+          page_numbers: [1, 2],
+          regions: [
+            { page_number: 1, kind: "context_prelude" },
+            { page_number: 2, kind: "question" },
+          ],
+          page_count: 2,
+          mime_type: "application/pdf",
+        },
+      },
+      {
+        display_order: 2,
+        question_number: "2",
+        question_text: "Calculate acceleration.",
+        max_marks: 3,
+        mark_scheme_text: "1 mark each step.",
+        context_page_numbers: [3],
+        context_regions: [{ page_number: 3, kind: "question" }],
+        context_document: {
+          storage_path: `${input.contextPath.replace(/q1/, "q2")}`,
+          source_file_kind: "question_paper",
+          page_numbers: [3],
+          regions: [{ page_number: 3, kind: "question" }],
+          page_count: 1,
+          mime_type: "application/pdf",
+        },
+      },
+    ],
+  };
+}
+
+async function seedExtractedAssignment(teacher: {
+  teacherId: string;
+  accessToken: string;
+}): Promise<{ assignmentId: string; contextPath: string }> {
+  const { assignmentId } = await createAssignmentForTeacher(teacher);
+  const qp = await provisionUpload(teacher, assignmentId, "question_paper");
+  const ms = await provisionUpload(teacher, assignmentId, "mark_scheme");
+
+  await anonClient()
+    .storage.from(qp.upload.bucket)
+    .uploadToSignedUrl(qp.upload.path, qp.upload.token, tinyPdf, {
+      contentType: "application/pdf",
+    });
+  await anonClient()
+    .storage.from(ms.upload.bucket)
+    .uploadToSignedUrl(ms.upload.path, ms.upload.token, tinyPdf, {
+      contentType: "application/pdf",
+    });
+
+  const contextPath = `teachers/${teacher.teacherId}/assignments/${assignmentId}/question-paper/derived/q1.pdf`;
+  const draft = block20StyleDraft({
+    teacherId: teacher.teacherId,
+    assignmentId,
+    contextPath,
+  });
+
+  const update = await service
+    .from("assignments")
+    .update({
+      qp_storage_path: qp.storage_path,
+      ms_storage_path: ms.storage_path,
+      draft_extraction: draft,
+      extraction_status: "extracted",
+    })
+    .eq("id", assignmentId);
+
+  expect(update.error).toBeNull();
+  return { assignmentId, contextPath };
+}
+
+async function confirmForTeacher(
+  teacher: { accessToken: string },
+  assignmentId: string,
+  body: {
+    assignment_id: string;
+    questions: Array<{
+      question_number: string;
+      question_text: string;
+      max_marks: number;
+      mark_scheme_text: string;
+      is_selected: boolean;
+    }>;
+  },
+  key?: string,
+): Promise<Response> {
+  const scope = `POST:/api/v1/assignments/${assignmentId}/confirm-questions`;
+  return confirmQuestions(
+    new Request(`http://localhost/api/v1/assignments/${assignmentId}/confirm-questions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${teacher.accessToken}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": key ?? idempotencyKey(scope),
+      },
+      body: JSON.stringify(body),
+    }),
+    { params: Promise.resolve({ id: assignmentId }) },
+  );
+}
+
+describe("Block 21 teacher confirms questions", () => {
+  it("teacher confirms extracted questions and DB reflects exact edited values", async () => {
+    const teacher = await createTeacher();
+    const { assignmentId, contextPath } = await seedExtractedAssignment(teacher);
+
+    const response = await confirmForTeacher(teacher, assignmentId, {
+      assignment_id: assignmentId,
+      questions: [
+        {
+          question_number: "1A",
+          question_text: "Edited diagram prompt.",
+          max_marks: 6,
+          mark_scheme_text: "Edited rubric for Q1.",
+          is_selected: true,
+        },
+        {
+          question_number: "2",
+          question_text: "Edited calculation.",
+          max_marks: 4,
+          mark_scheme_text: "Edited rubric for Q2.",
+          is_selected: false,
+        },
+      ],
+    });
+
+    expect(response.status).toBe(200);
+    const json = (await response.json()) as {
+      status: string;
+      extraction_status: string;
+      total_max_marks: number;
+      confirmed_question_count: number;
+    };
+    expect(json.status).toBe("ready");
+    expect(json.extraction_status).toBe("confirmed");
+    expect(json.total_max_marks).toBe(6);
+    expect(json.confirmed_question_count).toBe(1);
+
+    const assignment = await service
+      .from("assignments")
+      .select("status, extraction_status, total_max_marks")
+      .eq("id", assignmentId)
+      .single();
+    expect(assignment.data?.status).toBe("ready");
+    expect(assignment.data?.extraction_status).toBe("confirmed");
+    expect(assignment.data?.total_max_marks).toBe(6);
+
+    const questions = await service
+      .from("assignment_questions")
+      .select(
+        "question_number, display_order, question_text, max_marks, rubric_notes, is_selected, question_context",
+      )
+      .eq("assignment_id", assignmentId)
+      .order("display_order");
+
+    expect(questions.data).toHaveLength(2);
+    const q1 = questions.data?.find((row) => row.question_number === "1A");
+    expect(q1?.question_text).toBe("Edited diagram prompt.");
+    expect(q1?.rubric_notes).toBe("Edited rubric for Q1.");
+    expect(q1?.max_marks).toBe(6);
+    expect(q1?.is_selected).toBe(true);
+    const ctx = q1?.question_context as {
+      context_document?: { storage_path?: string };
+      context_regions?: unknown[];
+    };
+    expect(ctx?.context_document?.storage_path).toBe(contextPath);
+    expect(Array.isArray(ctx?.context_regions)).toBe(true);
+
+    const q2 = questions.data?.find((row) => row.question_number === "2");
+    expect(q2?.is_selected).toBe(false);
+    const q2Ctx = q2?.question_context as { context_document?: { storage_path?: string } };
+    expect(q2Ctx?.context_document?.storage_path).toContain("/derived/q2.pdf");
+  });
+
+  it("blank question_text or mark_scheme_text blocks confirmation and writes nothing", async () => {
+    const teacher = await createTeacher();
+    const { assignmentId } = await seedExtractedAssignment(teacher);
+
+    const response = await confirmForTeacher(teacher, assignmentId, {
+      assignment_id: assignmentId,
+      questions: [
+        {
+          question_number: "1",
+          question_text: "",
+          max_marks: 5,
+          mark_scheme_text: "Rubric present.",
+          is_selected: true,
+        },
+      ],
+    });
+
+    expect(response.status).toBe(400);
+    const rows = await service
+      .from("assignment_questions")
+      .select("id")
+      .eq("assignment_id", assignmentId);
+    expect(rows.data).toHaveLength(0);
+
+    const assignment = await service
+      .from("assignments")
+      .select("extraction_status, status")
+      .eq("id", assignmentId)
+      .single();
+    expect(assignment.data?.extraction_status).toBe("extracted");
+    expect(assignment.data?.status).toBe("draft");
+  });
+
+  it("max_marks must be positive", async () => {
+    const teacher = await createTeacher();
+    const { assignmentId } = await seedExtractedAssignment(teacher);
+
+    const response = await confirmForTeacher(teacher, assignmentId, {
+      assignment_id: assignmentId,
+      questions: [
+        {
+          question_number: "1",
+          question_text: "Prompt",
+          max_marks: 0,
+          mark_scheme_text: "Rubric",
+          is_selected: true,
+        },
+      ],
+    });
+
+    expect(response.status).toBe(400);
+  });
+
+  it("unselected questions persist but are excluded from total_max_marks", async () => {
+    const teacher = await createTeacher();
+    const { assignmentId } = await seedExtractedAssignment(teacher);
+
+    const response = await confirmForTeacher(teacher, assignmentId, {
+      assignment_id: assignmentId,
+      questions: [
+        {
+          question_number: "1",
+          question_text: "Keep",
+          max_marks: 5,
+          mark_scheme_text: "R1",
+          is_selected: true,
+        },
+        {
+          question_number: "2",
+          question_text: "Skip marks total",
+          max_marks: 9,
+          mark_scheme_text: "R2",
+          is_selected: false,
+        },
+      ],
+    });
+
+    expect(response.status).toBe(200);
+    const json = (await response.json()) as { total_max_marks: number };
+    expect(json.total_max_marks).toBe(5);
+
+    const rows = await service
+      .from("assignment_questions")
+      .select("question_number, is_selected, max_marks")
+      .eq("assignment_id", assignmentId);
+    expect(rows.data).toHaveLength(2);
+    expect(rows.data?.find((row) => row.question_number === "2")?.is_selected).toBe(false);
+  });
+
+  it("rejects unauthenticated, student, no-plan teacher, and cross-teacher access", async () => {
+    const student = await createStudent();
+    const noPlan = await createTeacher({ withPlan: false });
+    const owner = await createTeacher();
+    const other = await createTeacher();
+    const { assignmentId } = await seedExtractedAssignment(owner);
+
+    const body = {
+      assignment_id: assignmentId,
+      questions: [
+        {
+          question_number: "1",
+          question_text: "Prompt",
+          max_marks: 5,
+          mark_scheme_text: "Rubric",
+          is_selected: true,
+        },
+      ],
+    };
+
+    const unauth = await confirmQuestions(
+      new Request(`http://localhost/api/v1/assignments/${assignmentId}/confirm-questions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey(`POST:/api/v1/assignments/${assignmentId}/confirm-questions`),
+        },
+        body: JSON.stringify(body),
+      }),
+      { params: Promise.resolve({ id: assignmentId }) },
+    );
+    expect(unauth.status).toBe(401);
+
+    const studentRes = await confirmQuestions(
+      new Request(`http://localhost/api/v1/assignments/${assignmentId}/confirm-questions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${student.accessToken}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey(`POST:/api/v1/assignments/${assignmentId}/confirm-questions`),
+        },
+        body: JSON.stringify(body),
+      }),
+      { params: Promise.resolve({ id: assignmentId }) },
+    );
+    expect(studentRes.status).toBe(403);
+
+    const noPlanRes = await confirmForTeacher(noPlan, assignmentId, body);
+    expect(noPlanRes.status).toBe(403);
+
+    const noPlanReview = await questionReview(
+      new Request(`http://localhost/api/v1/assignments/${assignmentId}/question-review`, {
+        headers: { Authorization: `Bearer ${noPlan.accessToken}` },
+      }),
+      { params: Promise.resolve({ id: assignmentId }) },
+    );
+    expect(noPlanReview.status).toBe(403);
+
+    const cross = await confirmForTeacher(other, assignmentId, body);
+    expect(cross.status).toBe(404);
+
+    const reviewCross = await questionReview(
+      new Request(`http://localhost/api/v1/assignments/${assignmentId}/question-review`, {
+        headers: { Authorization: `Bearer ${other.accessToken}` },
+      }),
+      { params: Promise.resolve({ id: assignmentId }) },
+    );
+    expect(reviewCross.status).toBe(404);
+  });
+
+  it("GET question-review returns draft with context metadata for owner only", async () => {
+    const teacher = await createTeacher();
+    const { assignmentId, contextPath } = await seedExtractedAssignment(teacher);
+
+    const response = await questionReview(
+      new Request(`http://localhost/api/v1/assignments/${assignmentId}/question-review`, {
+        headers: { Authorization: `Bearer ${teacher.accessToken}` },
+      }),
+      { params: Promise.resolve({ id: assignmentId }) },
+    );
+
+    expect(response.status).toBe(200);
+    const json = (await response.json()) as {
+      questions: Array<{
+        question_number: string;
+        context_document_storage_path: string | null;
+        context_regions: unknown[];
+      }>;
+    };
+    expect(json.questions[0]?.question_number).toBe("1");
+    expect(json.questions[0]?.context_document_storage_path).toBe(contextPath);
+    expect(json.questions[0]?.context_regions).toHaveLength(2);
+  });
+
+  it("material-read-urls verifies ownership before minting signed URLs", async () => {
+    const owner = await createTeacher();
+    const other = await createTeacher();
+    const { assignmentId } = await seedExtractedAssignment(owner);
+
+    const ownerRes = await materialReadUrls(
+      new Request(`http://localhost/api/v1/assignments/${assignmentId}/material-read-urls`, {
+        headers: { Authorization: `Bearer ${owner.accessToken}` },
+      }),
+      { params: Promise.resolve({ id: assignmentId }) },
+    );
+    expect(ownerRes.status).toBe(200);
+    const ownerJson = (await ownerRes.json()) as {
+      question_paper: { signed_url: string; expires_in_seconds: number };
+      mark_scheme: { signed_url: string };
+    };
+    expect(ownerJson.question_paper.expires_in_seconds).toBe(120);
+    expect(ownerJson.question_paper.signed_url).toContain("token=");
+    expect(ownerJson.mark_scheme.signed_url).toContain("token=");
+
+    const noPlan = await createTeacher({ withPlan: false });
+    const noPlanRes = await materialReadUrls(
+      new Request(`http://localhost/api/v1/assignments/${assignmentId}/material-read-urls`, {
+        headers: { Authorization: `Bearer ${noPlan.accessToken}` },
+      }),
+      { params: Promise.resolve({ id: assignmentId }) },
+    );
+    expect(noPlanRes.status).toBe(403);
+
+    const otherRes = await materialReadUrls(
+      new Request(`http://localhost/api/v1/assignments/${assignmentId}/material-read-urls`, {
+        headers: { Authorization: `Bearer ${other.accessToken}` },
+      }),
+      { params: Promise.resolve({ id: assignmentId }) },
+    );
+    expect(otherRes.status).toBe(404);
+  });
+
+  it("teacher cannot directly insert assignment_questions via authenticated client", async () => {
+    const teacher = await createTeacher();
+    const { assignmentId } = await seedExtractedAssignment(teacher);
+
+    const client = createClient<Database>(supabaseUrl, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: `Bearer ${teacher.accessToken}` } },
+    });
+
+    const insert = await client.from("assignment_questions").insert({
+      assignment_id: assignmentId,
+      question_number: "99",
+      display_order: 99,
+      max_marks: 1,
+      question_text: "Bypass",
+      rubric_notes: "Secret rubric",
+      is_selected: true,
+    });
+
+    expect(insert.error).toBeTruthy();
   });
 });

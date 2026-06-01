@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-01 @ block-20
+# Last updated: 2026-06-02 @ block-21
 # ---
 
 surfaces:
@@ -529,6 +529,54 @@ surfaces:
       - module: api:POST /api/v1/assignments/:id/upload-material
         critical: true
       - module: packages/domain assignments extractMaterials (Block 20)
+        critical: true
+
+  # ── Assignment confirm APIs (Block 21) ─────────────────────────────────
+
+  "api:GET /api/v1/assignments/:id/question-review":
+    status: stable
+    description: "Teacher Bearer-auth sanitized draft extraction for question review. Loads draft_extraction via service role after active-plan and ownership checks (raw assignments table is hard-denied to teachers)."
+    defined_in: apps/web/src/app/api/v1/assignments/[id]/question-review/route.ts
+    consumers:
+      - module: apps/web/tests/assignments.test.ts
+        critical: true
+      - module: apps/web teacher assignment review UI
+        critical: true
+
+  "api:GET /api/v1/assignments/:id/material-read-urls":
+    status: stable
+    description: "Teacher Bearer-auth 120s signed download URLs for question-paper and mark-scheme PDFs after active-plan and ownership checks. Returns signed_url only."
+    defined_in: apps/web/src/app/api/v1/assignments/[id]/material-read-urls/route.ts
+    consumers:
+      - module: apps/web/tests/assignments.test.ts
+        critical: true
+      - module: apps/web teacher assignment review UI
+        critical: true
+
+  "api:POST /api/v1/assignments/:id/confirm-questions":
+    status: stable
+    description: "Teacher Bearer-auth lock confirmed questions. Requires Idempotency-Key. Calls teacher_confirm_assignment_questions RPC; sets assignment status ready, extraction_status confirmed, total_max_marks from selected questions."
+    defined_in: apps/web/src/app/api/v1/assignments/[id]/confirm-questions/route.ts
+    consumers:
+      - module: apps/web/tests/assignments.test.ts
+        critical: true
+      - module: apps/web teacher assignment review UI
+        critical: true
+
+  "db:teacher_confirm_assignment_questions":
+    status: stable
+    description: "SECURITY DEFINER RPC. Replaces assignment_questions from teacher payload; maps mark_scheme_text to rubric_notes; re-derives question_context from draft_extraction by question_number with draft-order fallback; blocks when delivery exists."
+    defined_in: supabase/migrations/019_assignment_confirm_questions.sql
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/confirm-questions
+        critical: true
+
+  "contracts:parseConfirmQuestionsRequest":
+    status: stable
+    description: "Zod parser for POST confirm-questions body. Validates selected-question required fields and duplicate question_number guard."
+    defined_in: packages/contracts/src/assignments.ts
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/confirm-questions
         critical: true
 
   "@bujhchi/domain:extractMaterials":

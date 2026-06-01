@@ -51,8 +51,9 @@ Live under `supabase/migrations/` at the repo root (NOT under `packages/db/supab
 | `016_enrollment_join_respond_rpc.sql` | 17 | `student_join_batch_by_code()`, `teacher_respond_to_enrollment()` RPCs |
 | `017_enrollment_backfill_rpc.sql` | 18 | `lock_assignment_delivery()`, `delete_queue_message()`, `backfill_enrollment_submissions()` RPCs |
 | `018_assignment_create_material.sql` | 19 | Private buckets `assignment-question-papers` / `assignment-mark-schemes`; nullable assignment storage paths; `teacher_create_assignment()`, `teacher_record_assignment_material()` RPCs |
+| `019_assignment_confirm_questions.sql` | 21 | `assignment_questions.question_text`, `question_context`; `teacher_confirm_assignment_questions()` RPC |
 
-Block 20 adds no migration. Question + mark scheme extraction lives in `packages/domain/src/assignments/index.ts` as a pure `extractMaterials()` contract with injected PDF/AI/audit ports.
+Block 20 adds no migration. Block 21 alters `assignment_questions` only (no new tables). Question + mark scheme extraction lives in `packages/domain/src/assignments/index.ts` as a pure `extractMaterials()` contract with injected PDF/AI/audit ports.
 
 The full schema reference and per-table compass live at `docs/ai/block-status.md` and `docs/ai/compass/<module>.md`.
 
@@ -82,7 +83,7 @@ Seed a local fixture chain with:
 
 - `pnpm migrate` applies pending local migrations; it is not destructive. Use `db reset` for full re-apply.
 - `pnpm db:types` includes the `auth` schema so code can reference `auth.users`.
-- Identity and classroom RLS policies landed in Block 10. Assignment, submission, processing, payment, notification, push token, idempotency, and audit RLS policies landed in Block 11. Storage bucket policies and signed URL APIs are still future block work.
+- Identity and classroom RLS policies landed in Block 10. Assignment, submission, processing, payment, notification, push token, idempotency, and audit RLS policies landed in Block 11. Assignment-material storage buckets and upload signed URLs landed in Block 19; teacher-only material read URLs landed in Block 21.
 - Block 12 seed helpers create auth/profile state separately from teacher entitlement state. Use `seedTeacherPlanPeriod(teacher.id)` when a teacher JWT needs active-plan RLS access to submissions, uploads, or included credit lots. Delivery seeds also create the matching worker-only `delivery_grading_snapshot`.
 - Block 13 adds `create_signup_identity()` for web signup APIs. It is granted only to `service_role`; anonymous/authenticated clients must go through the API route handlers.
 - Block 16 adds `private.generate_join_code()` and `public.teacher_rotate_batch_join_code()` for join-code rotation. Rotate is granted to `authenticated`; generation helper is internal to the rotate RPC and app-side create path.

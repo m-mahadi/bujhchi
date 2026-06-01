@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: active
 blast_radius_unit: assignment authoring, publishing, and delivery snapshots
-last_verified: 2026-06-01 @ block-20
+last_verified: 2026-06-02 @ block-21
 
 ## purpose
 
@@ -16,7 +16,7 @@ All in `supabase/migrations/003_assignments.sql`:
 | Table | Purpose |
 |-------|---------|
 | `assignments` | Reusable teacher-owned content. Has `extraction_status` (`pending`→`extracting`→`extracted`→`confirmed`→`failed`) and `status` (`draft`/`ready`/`archived`). `qp_storage_path` / `ms_storage_path` are NULL on draft create (Block 19) until upload-material records server-derived paths. |
-| `assignment_questions` | Selected questions inside an assignment. Holds `max_marks`, `display_order`, subpart JSONB. Locked after delivery. |
+| `assignment_questions` | Selected questions inside an assignment. Holds `question_text`, `max_marks`, `display_order`, `rubric_notes` (mark scheme text from Block 21 confirm), `question_context` (QP mini-PDF metadata JSONB), subpart JSONB. Locked after delivery. |
 | `assignment_deliveries` | One concrete release of one assignment to one batch. Holds frozen `questions_snapshot` (student-safe), `class_diagnosis_snapshot`, deadline, status. |
 
 **Deferred:** `class_diagnosis_snapshot_history` is named in `design/11-database-schema.md` §4 but was explicitly deferred out of Block 08 (mini-spec line 17) and was not picked up in Block 09 either. It's needed only when admin regenerates a Class Diagnosis. Add it before Block 30 (Class Diagnosis generation).
@@ -34,6 +34,10 @@ Key constraints:
 
 - `POST /api/v1/assignments` — teacher Bearer create draft assignment (Block 19). Returns sanitized `{ assignment_id, title, status }` only.
 - `POST /api/v1/assignments/:id/upload-material` — teacher Bearer provision signed PDF upload URL + record path (Block 19).
+- `GET /api/v1/assignments/:id/question-review` — teacher Bearer sanitized draft extraction for review UI (Block 21; service-role read after ownership check).
+- `GET /api/v1/assignments/:id/material-read-urls` — teacher Bearer 120s signed read URLs for QP + MS PDFs (Block 21).
+- `POST /api/v1/assignments/:id/confirm-questions` — teacher Bearer lock confirmed questions (Block 21; Idempotency-Key required).
+- `public.teacher_confirm_assignment_questions(...)` — SECURITY DEFINER RPC; replaces `assignment_questions`, sets `status = ready`, `extraction_status = confirmed`, `total_max_marks` from selected rows; context re-derived from `draft_extraction` by question number with draft-order fallback for teacher-renumbered questions.
 - `public.teacher_create_assignment(...)` — SECURITY DEFINER RPC; inserts draft row with NULL storage paths.
 - `public.teacher_record_assignment_material(...)` — SECURITY DEFINER RPC; records server-derived storage path after ownership + prefix checks.
 - `packages/domain/src/assignments/index.ts` — `extractMaterials()` pure domain orchestrator (Block 20). Takes assignment id + QP/MS storage paths plus injected OCR loader, question segmenter, mark-scheme segmenter, QP-only context-PDF cutter, and AI-call audit recorder. Returns teacher-reviewable `ExtractMaterialsResult` with per-question clipped-region `context_document` mini PDFs and non-empty `mark_scheme_text`.
@@ -58,6 +62,9 @@ Key constraints:
 - `supabase/migrations/005_processing.sql` (`delivery_grading_snapshot` table)
 - `supabase/migrations/011_rls_assignments.sql`
 - `supabase/migrations/018_assignment_create_material.sql`
+- `supabase/migrations/019_assignment_confirm_questions.sql`
+- `apps/web/src/app/teacher/assignments/[id]/review/page.tsx`
+- `docs/workflows/block-21-teacher-confirms-questions-mini-spec.md`
 - `apps/web/src/lib/assignments/assignments.ts`
 - `apps/web/tests/assignments.test.ts`
 - `packages/db/tests/smoke-08.mjs`
@@ -88,7 +95,9 @@ Key constraints:
 
 - Check delivery snapshot rules before changing assignment editing behavior.
 - Keep assignment public surfaces separate from storage and grading adapters.
-- When wiring Block 21/22, persist `extractMaterials()` output through controlled server/worker code; do not write raw assignment tables from clients.
+- **Block 21 confirm maps API `mark_scheme_text` to `assignment_questions.rubric_notes`.** Do not expose `rubric_notes` on student-safe surfaces; Block 22 writes mark scheme only to `delivery_grading_snapshot`.
+- **Block 21 re-derives `question_context` from `draft_extraction`.** It matches by `question_number`, then falls back to original draft order/display order so teacher-renumbered questions keep their QP mini-PDF context. Do not trust client-supplied storage paths for context mini-PDFs.
+- When wiring extraction persistence (future worker), write `draft_extraction` + `extraction_status = extracted` before Block 21 review; Block 21 does not call `extractMaterials()`.
 - Update the consumer registry when stable delivery or assignment exports change.
 
 ## what_breaks_if_wrong

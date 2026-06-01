@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 20 complete; Block 21 is next (🟢 Lean)
+## Current position: Block 21 complete (🏁 validated, not committed); Block 22 is next
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–20 are committed; Block 21 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–20 are committed; Block 21 is validated locally and awaiting commit; Block 22 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -73,7 +73,7 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 18 | Enrollment backfill worker | 🟡 | ✅ | `apps/worker` enrollment backfill run-once, `017_enrollment_backfill_rpc.sql`, `apps/worker/tests/enrollment-backfill.test.ts` |
 | 19 | Assignment create + PDF upload | 🟡 | ✅ | `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`, `018_assignment_create_material.sql`, `apps/web/tests/assignments.test.ts` |
 | 20 | Question + mark scheme extraction from PDFs | 🔴 | ✅ | `extractMaterials()` pure domain contract + tests; per-question QP-only mini PDF context documents |
-| 21 | Teacher confirms questions (web) | 🟢 | ➡️ | Question review screen + `POST /api/v1/assignments/:id/confirm-questions` |
+| 21 | Teacher confirms questions (web) | 🟢 | 🏁 | `019_assignment_confirm_questions.sql`, review UI `/teacher/assignments/:id/review`, confirm + question-review + material-read-urls APIs |
 | 22 | Publish delivery + create submission slots | 🔴 | ⬜ | `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` |
 | 23 | Student dashboard + question view (mobile) | 🟢 | ⬜ | Expo screens: delivery list + question view |
 | 24 | Answer image capture (mobile) | 🟢 | ⬜ | Expo camera screen, reuses Block 03 scanner |
@@ -145,6 +145,7 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `016_enrollment_join_respond_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `017_enrollment_backfill_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `018_assignment_create_material.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `019_assignment_confirm_questions.sql` | _(no tables — alters `assignment_questions`; see Functions, triggers, and queues below)_ |
 
 This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
 
@@ -166,6 +167,7 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **016:** Enrollment join/respond RPCs (Block 17). Functions: `public.student_join_batch_by_code(text)` (join-by-code upsert/reapply + hash-only invalid-code audit), `public.teacher_respond_to_enrollment(uuid, text)` (idempotent accept/reject + atomic `enrollment_events` enqueue on accept).
 - **017:** Enrollment backfill RPCs (Block 18). Functions: `private.lock_assignment_delivery(uuid)` (shared per-delivery advisory lock), `public.delete_queue_message(text, bigint)` (queue ack wrapper), `public.backfill_enrollment_submissions(uuid)` (late-join submission slot backfill; idempotent via UNIQUE + `ON CONFLICT DO NOTHING`).
 - **018:** Assignment create + material upload (Block 19). Storage buckets: `assignment-question-papers`, `assignment-mark-schemes` (private, PDF-only, 20 MiB). Schema: `assignments.qp_storage_path` and `ms_storage_path` nullable until upload. Functions: `public.teacher_create_assignment(...)`, `public.teacher_record_assignment_material(...)`.
+- **019:** Teacher confirm questions (Block 21). Columns: `assignment_questions.question_text`, `assignment_questions.question_context` (JSONB). Function: `public.teacher_confirm_assignment_questions(uuid, jsonb)` — replaces question rows, sets `assignments.status = ready`, `extraction_status = confirmed`, `total_max_marks` from selected questions; re-derives per-question context from `draft_extraction` by `question_number` with draft-order fallback; maps API `mark_scheme_text` → `rubric_notes`.
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

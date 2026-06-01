@@ -6,61 +6,102 @@ Use `D:\bujhchi` as the repo root.
 
 Read these files first:
 
-1. `AGENTS.md` - current block status, tool roles, repo shape, validation commands.
-2. `docs/ai/block-status.md` - full 44-block status table and schema reference.
-3. `docs/ai/module-compass.md` - short repo map.
-4. `docs/ai/compass/<module>.md` - per-module compass for whichever module you are about to touch.
-5. `docs/ai/consumer-registry.yaml` - stable public surfaces and their consumers.
+1. `AGENTS.md` - shared agent entry point, current block status, tool roles, repo shape, and validation commands.
+2. `CLAUDE.md` - Claude Code-specific operating rules. Claude should auto-load this file, but read it explicitly if needed.
+3. `docs/ai/block-status.md` - full 44-block status table and schema reference.
+4. `design/99999-build-order.md` - block-by-block source of truth and API/database conventions.
+5. `design/901-lean-workflow.md` - Lean and Standard process.
+6. `design/999. Workflow.md` - Rigorous process.
+7. `design/902-founder-tool-workflow.md` - tool allocation and budget policy.
+8. `docs/ai/module-compass.md` - short repo map.
+9. `docs/ai/compass/<module>.md` - per-module compass for whichever module you are about to touch.
+10. `docs/ai/consumer-registry.yaml` - stable public surfaces and their consumers.
+11. `docs/workflows/block-XX-*-mini-spec.md` - the spec for the block you are working on, if it exists.
 
-For the current Cursor run, also read:
-
-- `docs/workflows/cursor-handoff-blocks-14-18.md` - prompt pack for Blocks 14-18.
-- `design/99999-build-order.md` - block-by-block plan, API conventions, DB conventions, workflow rules.
-- `design/13-system-architecture.md` and `design/14-api-service-architecture.md` - system shape and API contracts.
-- `docs/workflows/block-XX-*-mini-spec.md` - the spec for the block you are working on, if it exists.
+Do not read `reference/` unless Monir explicitly asks to mine prototypes or past papers.
 
 ## Current State
 
-- Blocks 01-09 are committed.
-- Blocks 10-13 are complete locally but not committed.
-- Local migrations currently run `001` through `014`.
-- Block 14 is next.
-- Blocks 14-18 are prepared for Cursor: Opus plans first, Composer 2.5 implements, Kimi reviews Standard blocks.
+- Blocks 01-20 are committed.
+- Last committed baseline when this page was refreshed: `cf595e8 fix: correct block 20 question context extraction`.
+- Block 21, `Teacher confirms questions (web)`, is validated locally and awaiting Monir's commit approval.
+- Block 22, `Publish delivery + create submission slots`, is next after Block 21 is committed.
+- Committed migrations currently run through `018_assignment_create_material.sql`; the working tree includes validated Block 21 migration `019_assignment_confirm_questions.sql`.
 
 ## Repo Shape
 
 ```txt
 apps/
-  web/        Next.js - API route handlers and web UI
-  mobile/     Expo - teacher and student app
-  worker/     long-running background worker
+  web/             Next.js - UI and /api/v1 route handlers
+  mobile/          Expo - teacher and student app
+  worker/          background jobs and run-once workers
 packages/
-  types/      shared TS contracts
-  contracts/  request/response schemas and API contracts
-  domain/     pure business rules
-  db/         migrations, generated types, smoke/RLS/seed tests
-  integrations/ server-only adapters
-  shared/     small shared utilities
-  ui/         shared UI components when reuse is real
-  grading/    grading adapter, evals, fakes, contract tests
-supabase/     local config + migrations 001-014 locally
-docs/         compasses, workflows, decisions, runbooks
-design/       product, architecture, schema, RLS, workflows
-reference/    prototypes, past papers, handoffs - read-only unless requested
+  types/           shared TS contracts that are not API request/response schemas
+  contracts/       request/response schemas and API contracts
+  domain/          pure business rules and domain orchestrators
+  db/              Supabase migrations, generated types, smoke/RLS/seed tests
+  integrations/    server-only provider and processing adapters
+  shared/          small shared utilities
+  ui/              shared UI components when reuse is real
+  grading/         grading adapter, evals, fakes, contract tests
+supabase/          local Supabase config and migrations
+docs/ai/           compasses and consumer registry
+docs/workflows/    per-block mini-specs and review artifacts
+design/            product, architecture, schema, RLS, workflows
+reference/         prototypes and past papers - ignored unless requested
+artifacts/         generated validation artifacts - ignored
 ```
 
 ## Coding Rules
 
-- One block per session; do not widen into the next.
-- pnpm only; never `npm install`.
-- snake_case in SQL and JSON; kebab-case in URLs.
-- Shared TS types live only in `@bujhchi/types`.
-- DB row types live only in `@bujhchi/db`.
+- One block per session; do not widen into the next block.
+- Use `pnpm`, never `npm install`.
+- Use PowerShell from `D:\bujhchi`.
+- Use snake_case in SQL and JSON; kebab-case in URLs.
+- Use ISO 8601 UTC timestamps and integer paisa for money.
 - Apps orchestrate. Packages decide.
 - Provider SDKs and service-role clients stay out of UI and pure domain code.
+- Shared API schemas live in `packages/contracts`.
+- DB row types live in `packages/db`.
 - Do not edit `reference/` unless the user explicitly says to mine the prototype.
-- Do not commit unless the user explicitly asks.
+- Do not commit unless Monir explicitly asks.
+
+## Block Workflow
+
+- Lean blocks: Cursor normally owns mini-spec, implementation, and self-review.
+- Standard blocks: Cursor normally owns the work and runs one OpenCode Kimi adversarial pass.
+- Rigorous blocks: Codex normally conducts the full ritual; Claude Opus writes contracts; Kimi reviews; Cursor is fallback.
+- If Monir routes work to Claude because another tool is out of budget, keep role separation: Claude can help, but it must not be the only planner, implementer, reviewer, and approver.
+
+## Validation
+
+Run the commands listed in the block mini-spec. Common checks:
+
+```powershell
+pnpm typecheck
+pnpm check:docs
+git diff --check
+```
+
+For web/API work:
+
+```powershell
+pnpm --filter apps-web test
+```
+
+For schema/RLS work:
+
+```powershell
+pnpm exec supabase db reset --workdir .
+pnpm db:types
+pnpm --filter @bujhchi/db typecheck
+pnpm rls:10
+pnpm rls:11
+pnpm check:docs
+```
+
+If Docker, local Supabase, a device, paid credentials, or provider keys are unavailable, say what was skipped and why.
 
 ## Older Planning Material
 
-`docs/implementation/` contains earlier planning that pre-dates the block-based workflow. Read for historical context only. The current source of truth is `AGENTS.md`, `docs/ai/block-status.md`, and `design/99999-build-order.md`.
+`docs/implementation/` contains earlier planning that predates the block-based workflow. Read it for historical context only. The current source of truth is `AGENTS.md`, `CLAUDE.md`, `docs/ai/block-status.md`, and `design/99999-build-order.md`.

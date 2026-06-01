@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: active
 blast_radius_unit: signed URL access, upload ownership, and file cleanup safety
-last_verified: 2026-06-01 @ block-20
+last_verified: 2026-06-02 @ block-21
 
 ## purpose
 
@@ -37,6 +37,7 @@ Answer-image buckets remain Block 25. Storage bucket policies are configured in 
 ## public_surface
 
 - `POST /api/v1/assignments/:id/upload-material` — mints signed upload URL via service role after RPC records path (Block 19).
+- `GET /api/v1/assignments/:id/material-read-urls` — mints 120s signed **download** URLs for QP + MS after active-plan and teacher-ownership checks (Block 21). Teacher review UI should refresh before expiry.
 - Private buckets `assignment-question-papers`, `assignment-mark-schemes` (Block 19).
 - `packages/domain/src/assignments/index.ts` — `extractMaterials()` consumes QP/MS storage paths through injected server-side OCR/loader ports and receives per-question mini-PDF descriptors from an injected QP-only cutter (Block 20). The domain function never fetches Storage bytes directly.
 - `packages/domain/src/storage/index.ts` — no verified domain symbols yet (placeholder).
