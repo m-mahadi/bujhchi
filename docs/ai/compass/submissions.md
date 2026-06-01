@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-06-01 @ block-18
+last_verified: 2026-06-02 @ block-22
 
 ## purpose
 
@@ -40,6 +40,7 @@ Key constraints on submissions:
 ## public_surface
 
 - `packages/domain/src/submissions/index.ts` — no verified domain symbols yet (placeholder).
+- `POST /api/v1/assignments/:id/deliver` — assignment publish surface that creates initial `not_started` submission and answer slots for active enrollments (Block 22).
 - DB tables in `004_submissions.sql` and `005_processing.sql` are the current stable surface.
 - Block 11 RLS exposes only coarse owner-scoped raw rows: students/active-plan teachers can read `submissions` and safe `answer_uploads` columns; mixed-sensitive answer slots, raw images, raw grade results, internals, jobs, AI call rows, and upload diagnostic columns stay admin/service only.
 
@@ -61,8 +62,11 @@ Key constraints on submissions:
 - `supabase/migrations/005_processing.sql`
 - `supabase/migrations/008_queue.sql` (`enqueue_grading_job()` function)
 - `supabase/migrations/017_enrollment_backfill_rpc.sql`
+- `supabase/migrations/020_assignment_deliver.sql`
 - `apps/worker/src/enrollment-backfill/`
 - `apps/worker/tests/enrollment-backfill.test.ts`
+- `apps/web/src/lib/assignments/deliver.ts`
+- `apps/web/tests/assignments.test.ts`
 - `packages/db/tests/smoke-09.mjs` (35 steps; proves all critical constraints)
 - `packages/db/tests/rls-11.mjs`
 - `packages/domain/src/submissions/index.ts`
@@ -84,6 +88,9 @@ Key constraints on submissions:
 - **`input_unreadable` consumes a teacher credit; `system_failure` does not.** This affects credit reconciliation logic in Block 27/28.
 - **Late-join backfill creates empty slots.** Block 18 inserts `submissions.status = 'not_started'` and `submission_answers.status = 'not_started'` for accepted students on already-published deliveries. Idempotent via `UNIQUE(student_id, assignment_delivery_id)` + `UNIQUE(submission_id, assignment_question_id)` + `ON CONFLICT DO NOTHING`.
 - **`submission_answers.assignment_question_id` and `max_marks` come from `assignment_questions` during backfill.** The delivery `questions_snapshot` supplies only the `question_number` list (legacy array or Block 22 `{questions:[…]}` object).
+- **Publish creates the initial empty slots.** Block 22 inserts one `submissions.status = 'not_started'` row for each publish-time `enrollments.status = 'active'` row in the target batch, then inserts one `submission_answers.status = 'not_started'` row per selected assignment question.
+- **Answer slots are selected-question-only.** Block 22 excludes unselected `assignment_questions`, copies `submission_answers.max_marks` from each selected row, and validates per-submission answer counts before commit.
+- **Publish does not create a processing run.** `batch_processing_runs`, `worker_jobs`, grading jobs, credit spend, and delivery queue messages remain future Block 26-28 behavior.
 
 ## common_modification_recipes
 

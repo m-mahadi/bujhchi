@@ -116,6 +116,42 @@ export interface ConfirmQuestionsResponse {
   confirmed_question_count: number;
 }
 
+export interface DeliveredQuestionSnapshot {
+  display_order: number;
+  question_number: string;
+  question_text: string;
+  max_marks: number;
+}
+
+export interface QuestionsSnapshot {
+  schema_version: 1;
+  questions: DeliveredQuestionSnapshot[];
+  total_max_marks: number;
+}
+
+export interface DeliveryGradingQuestionSnapshot {
+  question_number: string;
+  mark_scheme_text: string;
+}
+
+export interface DeliveryGradingSnapshot {
+  schema_version: 1;
+  per_question: DeliveryGradingQuestionSnapshot[];
+}
+
+export interface DeliverAssignmentRequest {
+  assignment_id: string;
+  batch_id: string;
+  deadline: string;
+}
+
+export interface DeliverAssignmentResponse {
+  delivery_id: string;
+  deadline: string;
+  questions_snapshot: QuestionsSnapshot;
+  submissions_created: number;
+}
+
 export interface QuestionReviewItem {
   display_order: number;
   question_number: string;
@@ -144,6 +180,10 @@ export interface MaterialReadUrlsResponse {
 
 export type ConfirmQuestionsParseResult =
   | { success: true; data: ConfirmQuestionsRequest }
+  | { success: false; details: FieldError[] };
+
+export type DeliverAssignmentParseResult =
+  | { success: true; data: DeliverAssignmentRequest }
   | { success: false; details: FieldError[] };
 
 const confirmQuestionItemSchema = z
@@ -200,8 +240,30 @@ const confirmQuestionsSchema = z
     }
   });
 
+const deliverAssignmentSchema = z
+  .object({
+    assignment_id: z.string().uuid(),
+    batch_id: z.string().uuid(),
+    deadline: z
+      .string()
+      .trim()
+      .refine((value) => {
+        const parsed = Date.parse(value);
+        return Number.isFinite(parsed);
+      }, "deadline must be an ISO 8601 UTC timestamp."),
+  })
+  .strip();
+
 export function parseConfirmQuestionsRequest(input: unknown): ConfirmQuestionsParseResult {
   const result = confirmQuestionsSchema.safeParse(input);
+  if (!result.success) {
+    return { success: false, details: toFieldErrors(result.error) };
+  }
+  return { success: true, data: result.data };
+}
+
+export function parseDeliverAssignmentRequest(input: unknown): DeliverAssignmentParseResult {
+  const result = deliverAssignmentSchema.safeParse(input);
   if (!result.success) {
     return { success: false, details: toFieldErrors(result.error) };
   }

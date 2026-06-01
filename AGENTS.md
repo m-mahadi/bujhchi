@@ -16,10 +16,11 @@ Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (alw
 
 ## Current state
 
-- **Committed blocks:** 01–20 (through question + mark scheme extraction contract). Blocks 17–19 were committed and pushed in `8ddf5b4 feat: complete blocks 17 through 19`; Block 20 is completed in commit `cf595e8`.
+- **Committed blocks:** 01–21 (through teacher question confirmation). Blocks 17–19 were committed and pushed in `8ddf5b4 feat: complete blocks 17 through 19`; Block 20 is completed in commit `cf595e8`; Block 21 is completed in commit `475ecb0`.
 - **Block 20:** Question + mark scheme extraction from PDFs — complete, with corrected per-question source context. `extractMaterials()` in `packages/domain/src/assignments/` is a pure domain orchestrator with injected OCR/segmentation ports, a QP-only context-PDF cutter port, and audit recording; it enforces the 60-page cap, model-output validation, mark-scheme alignment, clipped-region QP mini-PDF context documents, safe error taxonomy, cost aggregation, and provider-call audit semantics.
-- **Block 21:** Teacher confirms questions (web) — validated locally, not committed. Migration `019_assignment_confirm_questions.sql`; APIs `GET question-review`, `GET material-read-urls`, `POST confirm-questions`; review UI at `/teacher/assignments/:id/review`. Confirm uses `teacher_confirm_assignment_questions` RPC behind the API route (no direct client writes to raw assignment tables). Assignment status on confirm is `ready` (not `ready_to_deliver`). Mark scheme persists in `rubric_notes`; student surfaces still must not expose it. The 2026-06-02 acceptance pass tightened active-plan checks on review/material-read surfaces and preserves QP context when a teacher renumbers a question.
-- **Next:** Block 22 (Publish delivery + create submission slots), 🔴 Rigorous.
+- **Block 21:** Teacher confirms questions (web) — complete. Migration `019_assignment_confirm_questions.sql`; APIs `GET question-review`, `GET material-read-urls`, `POST confirm-questions`; review UI at `/teacher/assignments/:id/review`. Confirm uses `teacher_confirm_assignment_questions` RPC behind the API route (no direct client writes to raw assignment tables). Assignment status on confirm is `ready` (not `ready_to_deliver`). Mark scheme persists in `rubric_notes`; student surfaces still must not expose it.
+- **Block 22:** Publish delivery + create submission slots — validated locally, not committed. Migration `020_assignment_deliver.sql`; API `POST /api/v1/assignments/:id/deliver`; RPC `teacher_deliver_assignment`; writes student-safe `questions_snapshot`, worker/teacher-only `delivery_grading_snapshot`, `not_started` submissions, and selected-question answer slots atomically. No processing run, queue event, grading, storage, or student read UI is created in this block.
+- **Next:** Block 23 (Student dashboard + question view, mobile), 🟢 Lean.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
 
 Update this section after each accepted block. Don't let it go stale.
@@ -87,6 +88,7 @@ Shell: **PowerShell** on Windows. Use `$env:VAR = ...` syntax, not `export VAR=.
 - Block 18 enrollment backfill (PowerShell): `$status = pnpm exec supabase status -o json | ConvertFrom-Json`; set `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_URL`; `pnpm exec supabase db reset --workdir .`; `pnpm db:types`; `pnpm --filter apps-worker test`; optional `pnpm --filter apps-worker backfill:once`.
 - Block 19 assignment APIs (PowerShell): same env as Block 13; `pnpm exec supabase db reset --workdir .`; `pnpm db:types`; `pnpm rls:11`; `pnpm --filter apps-web test` includes `apps/web/tests/assignments.test.ts`.
 - Block 17 enrollment APIs (PowerShell): same env as Block 13; `pnpm exec supabase db reset --workdir .`; `pnpm db:types`; `pnpm rls:10`; `pnpm --filter apps-web test` includes `apps/web/tests/enrollments.test.ts`.
+- Block 22 publish delivery (PowerShell): same env as Block 13; `pnpm exec supabase db reset --workdir .`; `pnpm db:types`; `pnpm --filter @bujhchi/db typecheck`; `pnpm rls:11`; `pnpm --filter apps-web test`; `pnpm --filter apps-worker test`; `pnpm typecheck`; `pnpm test`; `pnpm check:docs`; `git diff --check`.
 - `pnpm db:seed` — creates one teacher with active included credits, one batch, one delivery with a grading snapshot, and three enrolled students with submissions.
 
 ## Operating defaults

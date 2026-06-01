@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 21 complete (🏁 validated, not committed); Block 22 is next
+## Current position: Block 22 complete (🏁 validated, not committed); Block 23 is next
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–20 are committed; Block 21 is validated locally and awaiting commit; Block 22 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–21 are committed; Block 22 is validated locally and awaiting commit; Block 23 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -73,9 +73,9 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 18 | Enrollment backfill worker | 🟡 | ✅ | `apps/worker` enrollment backfill run-once, `017_enrollment_backfill_rpc.sql`, `apps/worker/tests/enrollment-backfill.test.ts` |
 | 19 | Assignment create + PDF upload | 🟡 | ✅ | `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`, `018_assignment_create_material.sql`, `apps/web/tests/assignments.test.ts` |
 | 20 | Question + mark scheme extraction from PDFs | 🔴 | ✅ | `extractMaterials()` pure domain contract + tests; per-question QP-only mini PDF context documents |
-| 21 | Teacher confirms questions (web) | 🟢 | 🏁 | `019_assignment_confirm_questions.sql`, review UI `/teacher/assignments/:id/review`, confirm + question-review + material-read-urls APIs |
-| 22 | Publish delivery + create submission slots | 🔴 | ⬜ | `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` |
-| 23 | Student dashboard + question view (mobile) | 🟢 | ⬜ | Expo screens: delivery list + question view |
+| 21 | Teacher confirms questions (web) | 🟢 | ✅ | `019_assignment_confirm_questions.sql`, review UI `/teacher/assignments/:id/review`, confirm + question-review + material-read-urls APIs |
+| 22 | Publish delivery + create submission slots | 🔴 | 🏁 | `020_assignment_deliver.sql`, `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` + slots |
+| 23 | Student dashboard + question view (mobile) | 🟢 | ➡️ | Expo screens: delivery list + question view |
 | 24 | Answer image capture (mobile) | 🟢 | ⬜ | Expo camera screen, reuses Block 03 scanner |
 | 25 | Answer upload to storage (signed URLs) | 🟡 | ⬜ | `POST /api/v1/uploads/initiate`, `POST /api/v1/uploads/:id/finalize` |
 | 26 | Submit + reopen + deadline auto-submit worker | 🟡 | ⬜ | `POST /api/v1/submissions/:id/submit`, pg_cron auto-submit, `delivery_events` queue |
@@ -168,6 +168,7 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **017:** Enrollment backfill RPCs (Block 18). Functions: `private.lock_assignment_delivery(uuid)` (shared per-delivery advisory lock), `public.delete_queue_message(text, bigint)` (queue ack wrapper), `public.backfill_enrollment_submissions(uuid)` (late-join submission slot backfill; idempotent via UNIQUE + `ON CONFLICT DO NOTHING`).
 - **018:** Assignment create + material upload (Block 19). Storage buckets: `assignment-question-papers`, `assignment-mark-schemes` (private, PDF-only, 20 MiB). Schema: `assignments.qp_storage_path` and `ms_storage_path` nullable until upload. Functions: `public.teacher_create_assignment(...)`, `public.teacher_record_assignment_material(...)`.
 - **019:** Teacher confirm questions (Block 21). Columns: `assignment_questions.question_text`, `assignment_questions.question_context` (JSONB). Function: `public.teacher_confirm_assignment_questions(uuid, jsonb)` — replaces question rows, sets `assignments.status = ready`, `extraction_status = confirmed`, `total_max_marks` from selected questions; re-derives per-question context from `draft_extraction` by `question_number` with draft-order fallback; maps API `mark_scheme_text` → `rubric_notes`.
+- **020:** Assignment publish delivery (Block 22). Function: `public.teacher_deliver_assignment(uuid, uuid, timestamptz)` — active-plan owning teacher publishes a ready+confirmed assignment to an active owned batch, writes student-safe object-form `questions_snapshot`, writes worker/teacher-only `delivery_grading_snapshot`, and creates `not_started` submissions + selected-question answer slots atomically. Trigger: `private.prevent_assignment_question_insert_delete_after_delivery()` blocks post-delivery `assignment_questions` insert/delete replacement.
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

@@ -3288,6 +3288,19 @@ export type Database = {
           title: string
         }[]
       }
+      teacher_deliver_assignment: {
+        Args: {
+          p_assignment_id: string
+          p_batch_id: string
+          p_deadline: string
+        }
+        Returns: {
+          deadline: string
+          delivery_id: string
+          questions_snapshot: Json
+          submissions_created: number
+        }[]
+      }
       teacher_record_assignment_material: {
         Args: {
           p_assignment_id: string

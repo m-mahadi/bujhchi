@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-02 @ block-21
+# Last updated: 2026-06-02 @ block-22
 # ---
 
 surfaces:
@@ -579,6 +579,65 @@ surfaces:
       - module: api:POST /api/v1/assignments/:id/confirm-questions
         critical: true
 
+  # ── Assignment delivery publish APIs (Block 22) ─────────────────────────
+
+  "api:POST /api/v1/assignments/:id/deliver":
+    status: stable
+    description: "Teacher Bearer-auth publish of a ready+confirmed assignment to an active owned batch. Requires Idempotency-Key. Calls teacher_deliver_assignment RPC; returns only delivery_id, deadline, student-safe QuestionsSnapshot, and submissions_created."
+    defined_in: apps/web/src/app/api/v1/assignments/[id]/deliver/route.ts
+    consumers:
+      - module: apps/web/tests/assignments.test.ts
+        critical: true
+      - module: future teacher delivery UI
+        critical: true
+      - module: future mobile/student delivery read surfaces (Block 23)
+        critical: true
+
+  "db:teacher_deliver_assignment":
+    status: stable
+    description: "SECURITY DEFINER RPC. Active-plan owning teacher atomically creates one published assignment delivery, worker/teacher-only delivery_grading_snapshot, not_started submissions for publish-time active enrollments, and selected-question answer slots. Uses a Block 22 assignment/batch advisory lock before the delivery id exists."
+    defined_in: supabase/migrations/020_assignment_deliver.sql
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/deliver
+        critical: true
+      - module: apps/web/tests/assignments.test.ts
+        critical: true
+
+  "contracts:parseDeliverAssignmentRequest":
+    status: stable
+    description: "Zod parser for POST deliver body. Validates assignment_id UUID, batch_id UUID, and finite deadline string before path/body matching and DB clock validation."
+    defined_in: packages/contracts/src/assignments.ts
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/deliver
+        critical: true
+
+  "contracts:QuestionsSnapshot":
+    status: stable
+    description: "Student-safe Block 22 delivery snapshot: schema_version=1, selected questions only, display_order/question_number/question_text/max_marks, and total_max_marks. Must not include mark schemes, context documents, storage paths, or row ids."
+    defined_in: packages/contracts/src/assignments.ts
+    consumers:
+      - module: api:POST /api/v1/assignments/:id/deliver
+        fields_used: [schema_version, questions, total_max_marks]
+        critical: true
+      - module: db:teacher_deliver_assignment
+        fields_used: [schema_version, questions, total_max_marks]
+        critical: true
+      - module: db:backfill_enrollment_submissions
+        fields_used: [questions.question_number]
+        critical: true
+
+  "contracts:DeliveryGradingSnapshot":
+    status: stable
+    description: "Worker/teacher-only Block 22 grading snapshot contract: schema_version=1 and per_question question_number/mark_scheme_text. Stored in delivery_grading_snapshot, never returned from POST /deliver."
+    defined_in: packages/contracts/src/assignments.ts
+    consumers:
+      - module: db:teacher_deliver_assignment
+        fields_used: [schema_version, per_question]
+        critical: true
+      - module: apps/worker GradingWorker (Block 28)
+        fields_used: [per_question.question_number, per_question.mark_scheme_text]
+        critical: true
+
   "@bujhchi/domain:extractMaterials":
     status: stable
     description: "Pure domain orchestrator for Block 20 question + mark-scheme extraction. OCR/segmentation assists text extraction, but every question must carry a QP-only context_document mini PDF plus context_page_numbers and ordered context_regions for clipping; validates/aligns output, aggregates cost, records extraction audit calls."
@@ -728,7 +787,7 @@ surfaces:
 
   "db:lock_assignment_delivery":
     status: stable
-    description: "Shared transaction-scoped advisory lock per assignment_delivery id. Created in Block 18; reused by publish/close workflows."
+    description: "Shared transaction-scoped advisory lock per assignment_delivery id after a delivery row exists. Created in Block 18 for late-join backfill and reserved for future close/participation workflows; Block 22 publish uses a separate assignment/batch advisory lock before insert."
     defined_in: supabase/migrations/017_enrollment_backfill_rpc.sql
     consumers:
       - module: db:backfill_enrollment_submissions

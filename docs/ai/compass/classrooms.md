@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: batch membership, join flows, and teacher-student classroom boundaries
-last_verified: 2026-06-01 @ block-18
+last_verified: 2026-06-02 @ block-22
 
 ## purpose
 
@@ -38,6 +38,7 @@ Indexes:
 - `POST /api/v1/batches/:id/regenerate-join-code` — owning teacher rotates join code in place; auto-rejects pending `requested` enrollments on that batch (Block 16).
 - `POST /api/v1/enrollments/join` — student Bearer auth; calls `student_join_batch_by_code` RPC; 5/min per-IP rate limit; hash-only audit on invalid codes (Block 17).
 - `POST /api/v1/enrollments/:id/accept` and `POST /api/v1/enrollments/:id/reject` — owning active-plan teacher; calls `teacher_respond_to_enrollment` RPC; accept atomically enqueues `EnrollmentActivatedEvent` (Block 17).
+- `POST /api/v1/assignments/:id/deliver` — consumes active enrollments in an active owned batch to create initial submission slots (Block 22).
 - `private.generate_join_code()` — 10-char generator used by rotate RPC (`015_batch_join_code_rpc.sql`).
 - `public.teacher_rotate_batch_join_code(batch_id)` — teacher-owned join-code rotation RPC (Block 16).
 - `public.student_join_batch_by_code(join_code)` — student-owned join-by-code upsert/reapply RPC (Block 17).
@@ -64,6 +65,7 @@ Indexes:
 - `supabase/migrations/015_batch_join_code_rpc.sql`
 - `supabase/migrations/016_enrollment_join_respond_rpc.sql`
 - `supabase/migrations/017_enrollment_backfill_rpc.sql`
+- `supabase/migrations/020_assignment_deliver.sql`
 - `apps/worker/src/enrollment-backfill/`
 - `apps/web/src/lib/classrooms/batches.ts`
 - `apps/web/src/lib/classrooms/enrollments.ts`
@@ -85,6 +87,8 @@ Indexes:
 - **Historical classroom relationships matter** for teacher visibility (teachers always see historical submissions from their batches) and for self-practice sharing eligibility (Block 44: connected-teacher = `joined_at IS NOT NULL`).
 - **Enrollment transitions are RPC/service-controlled in V1.** No direct client UPDATE on `enrollments.status` is allowed. Block 10's `teacher_set_enrollment_status()` is the RLS-tested primitive; Block 17's API uses `teacher_respond_to_enrollment()` for idempotent accept/reject plus atomic `EnrollmentActivatedEvent` enqueue. Block 18's `apps/worker` run-once worker consumes those events and backfills submission slots.
 - **Late-join backfill targets `published` deliveries with `deadline > now()`.** Build-order wording `status = 'open'` maps to `published` in schema. Closed/completed/draft/held/processing deliveries are skipped; post-lock re-check prevents racing a closing delivery.
+- **Publish consumes only active enrollments.** Block 22 locks the active owned batch and publish-time `enrollments.status = 'active'` rows, creates slots for that set, and leaves `requested`, `rejected`, `left`, and `removed` students without slots.
+- **Zero active enrollments is valid.** Publishing an active owned batch with no active students creates the delivery and snapshots with `submissions_created = 0`; future accepted students rely on Block 18 backfill while the delivery remains `published` and before the deadline.
 - **Backfill re-derives from `enrollment_id` only.** If the enrollment is no longer `active` at processing time, the worker acks as a no-op.
 - **Join-by-code requires a SECURITY DEFINER RPC.** Pre-enrollment students cannot read `batches` by join code under Block 10 RLS; `student_join_batch_by_code` resolves the code and returns batch/teacher names.
 - **Join status matrix:** new/`requested` replay → 200 `requested`; `rejected`/`left` reapply → 200 `requested`; `active` → 409; `removed` → 409. Accept on `requested` publishes exactly one queue event; replay on `active`/`rejected` does not re-enqueue.

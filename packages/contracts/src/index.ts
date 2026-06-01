@@ -30,6 +30,7 @@ export {
   kindDirectoryForAssignmentFileKind,
   parseConfirmQuestionsRequest,
   parseCreateAssignmentRequest,
+  parseDeliverAssignmentRequest,
   parseUploadMaterialRequest,
 } from "./assignments";
 export { JOIN_CODE_PATTERN, parseCreateBatchRequest, parseJoinBatchRequest } from "./classrooms";
@@ -53,7 +54,14 @@ export type {
   CreateAssignmentParseResult,
   CreateAssignmentRequest,
   CreateAssignmentResponse,
+  DeliveredQuestionSnapshot,
+  DeliverAssignmentParseResult,
+  DeliverAssignmentRequest,
+  DeliverAssignmentResponse,
+  DeliveryGradingQuestionSnapshot,
+  DeliveryGradingSnapshot,
   MaterialReadUrlsResponse,
+  QuestionsSnapshot,
   QuestionReviewItem,
   QuestionReviewResponse,
   UploadMaterialParseResult,
