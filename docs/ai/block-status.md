@@ -72,7 +72,7 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 17 | Student join + teacher accept/reject + enrollment events | 🟡 | ✅ | `POST /api/v1/enrollments/join`, `:id/accept`, `:id/reject`, `016_enrollment_join_respond_rpc.sql`, `apps/web/tests/enrollments.test.ts` |
 | 18 | Enrollment backfill worker | 🟡 | ✅ | `apps/worker` enrollment backfill run-once, `017_enrollment_backfill_rpc.sql`, `apps/worker/tests/enrollment-backfill.test.ts` |
 | 19 | Assignment create + PDF upload | 🟡 | ✅ | `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`, `018_assignment_create_material.sql`, `apps/web/tests/assignments.test.ts` |
-| 20 | Question + mark scheme extraction from PDFs | 🔴 | ✅ | `extractMaterials()` pure domain contract + tests in `packages/domain/src/assignments/` |
+| 20 | Question + mark scheme extraction from PDFs | 🔴 | ✅ | `extractMaterials()` pure domain contract + tests; per-question QP-only mini PDF context documents |
 | 21 | Teacher confirms questions (web) | 🟢 | ➡️ | Question review screen + `POST /api/v1/assignments/:id/confirm-questions` |
 | 22 | Publish delivery + create submission slots | 🔴 | ⬜ | `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` |
 | 23 | Student dashboard + question view (mobile) | 🟢 | ⬜ | Expo screens: delivery list + question view |

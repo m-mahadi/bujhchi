@@ -1,12 +1,12 @@
 # Block 20 - Question + Mark Scheme Extraction From PDFs - Mini-Spec
 
 owner: Monir
-mode: 🔴 Rigorous
+mode: Rigorous
 depends_on: Block 06 (real grading/model research), Block 19 (assignment create + private PDF upload)
 last_planned: 2026-06-01
-status: draft
+status: correction draft
 
-> Rigorous block contract pack. Do not implement until this spec has had an adversarial review and all critical ambiguity is resolved. This block creates the extraction contract and pure domain orchestration for `extractMaterials()`. It must not publish assignments, create deliveries, charge credits, grade answers, expose mark schemes to students, or create student submissions.
+> Rigorous block contract pack. This revision corrects the OCR-only regression: OCR text can assist segmentation, but the authoritative per-question student context is a mini PDF cut from the original question-paper PDF. Block 20 must still not publish assignments, create deliveries, charge credits, grade answers, expose mark schemes to students, or create student submissions.
 
 ---
 
@@ -14,31 +14,34 @@ status: draft
 
 ### Decision A - `packages/domain` stays pure
 
-The likely surface is `extractMaterials()` in `packages/domain/src/assignments/`, but the assignments compass forbids `@bujhchi/db`, provider SDKs, storage SDKs, and app/UI imports from pure domain code. Therefore Block 20 implements `extractMaterials()` as a pure orchestration function with injected ports:
+`extractMaterials()` remains a pure domain orchestrator in `packages/domain/src/assignments/`. It imports no Supabase client, Storage SDK, provider SDK, PDF renderer, DB package, app code, or integration adapter. All side-effecting work is behind injected ports:
 
-- `loadPdfPages` - supplied by a future server/worker adapter; fetches private storage bytes, verifies PDF shape, counts/renders pages.
-- `extractQuestionStructure` - supplied by a future AI provider adapter; extracts question text/marks/page numbers from question-paper images.
-- `extractMarkSchemeText` - supplied by a future AI provider adapter; extracts per-question mark-scheme text from mark-scheme images using the question list as context.
-- `recordAiProviderCall` - supplied by a future persistence adapter; records one `ai_provider_calls` row per AI extraction call.
+- `loadMaterialOcr` - server/worker adapter reads private PDFs, enforces the source PDF page count, and returns OCR markdown pages mapped back to original PDF pages.
+- `segmentQuestionStructure` - segmentation adapter extracts question numbers, prompts, marks, source page numbers, and optional context page numbers from question-paper OCR.
+- `segmentMarkSchemeText` - segmentation adapter aligns mark-scheme OCR to the validated question list.
+- `cutQuestionContextPdf` - server/worker adapter batch-cuts all mini PDFs from the original question-paper PDF after validation succeeds.
+- `recordAiProviderCall` - persistence adapter records provider/extraction audit metadata.
 
-Block 20 does not import Supabase, Storage, Vertex, or `packages/db`. The function enforces the contract around those injected ports: page caps, provider output validation, mark-scheme alignment, cost aggregation, retry/error classification, and no sensitive leakage.
+The domain function validates inputs and adapter outputs, orders operations, aggregates cost, and returns a teacher-reviewable extraction. It never reads/writes PDF bytes itself.
 
-### Decision B - The page cap is enforced at extraction start, not Block 19 upload intent
+### Decision B - Mini PDFs, not OCR text, carry student context
 
-`design/99999-build-order.md` says PDFs over 30 pages are rejected "at Block 19 upload time", but Block 19 intentionally minted signed upload URLs without reading PDF bytes and has already been accepted. Without adding a finalize endpoint or changing the upload flow, Block 20 cannot know page count at upload intent time.
+OCR text is not enough. Diagrams, graphs, source-layout, tables, and multi-page stems must remain visible from the original paper. Therefore every returned question must include:
 
-Block 20 therefore rejects over-30-page PDFs before any AI extraction call, as soon as the injected PDF loader can count pages. A future API/UI caller must surface that as the teacher-facing "upload/extraction failed: PDF is too long" error. This keeps Block 20 honest without widening Block 19.
+- `context_document` - a required mini PDF cut from the question paper only;
+- `context_page_numbers` - original 1-based question-paper pages included in that mini PDF;
+- `context_regions` - ordered source-page regions to clip into the mini PDF, including question, prelude, and source-context regions;
+- `context_text` - optional OCR transcript for search/accessibility/review, not authoritative.
 
-### Decision C - Question extraction precedes mark-scheme alignment
+`question_text` is the assessable prompt as transcribed. It must not pretend to fully describe diagrams. A question with `context_text = null` is valid if `context_document` is valid.
 
-The build order says "two parallel extractions" but also says mark-scheme extraction receives the extracted question list as context. The implementable contract is:
+### Decision C - Mark schemes are never cut into student-visible documents
 
-1. Load both PDFs, enforcing the 30-page cap per file before AI calls.
-2. Extract question structure from the question paper.
-3. Extract mark-scheme text from the mark scheme using the extracted question list as alignment context.
-4. Merge into `ExtractedQuestion[]`.
+`cutQuestionContextPdf` receives only the question-paper storage path. It must never receive the mark-scheme path, and every `QuestionContextDocument` must have `source_file_kind = "question_paper"`. Mark-scheme text remains teacher/worker data for confirmation and future grading snapshots. `ExtractedQuestion` represents a question-paper question with aligned mark-scheme text; mark-scheme entries are not separate questions and do not receive source documents.
 
-The two AI calls remain distinct for cost tracking and failure classification.
+### Decision D - Cutting happens after validation and alignment
+
+The function validates question extraction and mark-scheme alignment before creating derived context PDFs. It calls the cutter once with the full batch; the cutter adapter must either return every requested document or clean up partial output and fail. The function does not retry provider calls or PDF cuts internally.
 
 ---
 
@@ -48,18 +51,20 @@ Teachers upload one question paper PDF and one mark scheme PDF in Block 19. Bloc
 
 - a stable display order;
 - the question number shown on the paper;
-- question text, including diagram descriptions when needed;
+- optional OCR transcript of nearby textual context;
+- transcribed question text;
 - maximum marks;
-- source page numbers from the question paper;
-- the matching mark-scheme text for that question.
+- source page numbers from the original question paper;
+- a required mini PDF containing the original question-paper regions needed to answer that question;
+- the matching mark-scheme text for teacher/worker use.
 
-The output feeds Block 21's teacher confirmation UI and later Block 22's student-safe `questions_snapshot` plus worker-only `delivery_grading_snapshot`. The mark scheme must never be treated as student-safe.
+The output feeds Block 21 teacher confirmation and later Block 22/23 student question views. Students should be able to read the mini PDF beside the question. Students must never receive the mark-scheme PDF or mark-scheme text.
 
 ---
 
-## 2. Public Surface
+## 2. Public Surfaces
 
-New stable domain surface:
+Stable domain surface:
 
 ```ts
 export async function extractMaterials(
@@ -68,7 +73,7 @@ export async function extractMaterials(
 ): Promise<ExtractMaterialsResult>
 ```
 
-New exported types from `packages/domain/src/assignments/index.ts`:
+Stable exported result shape:
 
 ```ts
 export interface ExtractMaterialsInput {
@@ -77,12 +82,43 @@ export interface ExtractMaterialsInput {
   mark_scheme_storage_path: string;
 }
 
+export interface QuestionContextDocument {
+  storage_path: string;
+  source_file_kind: "question_paper";
+  page_numbers: number[];
+  regions: QuestionContextRegion[];
+  page_count: number;
+  mime_type: "application/pdf";
+  byte_size?: number;
+  sha256?: string;
+}
+
+export type QuestionContextRegionKind = "question" | "context_prelude" | "source_context";
+
+export interface PdfClipBox {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export interface QuestionContextRegion {
+  page_number: number;
+  kind: QuestionContextRegionKind;
+  clip?: PdfClipBox;
+  label?: string;
+}
+
 export interface ExtractedQuestion {
   display_order: number;
   question_number: string;
+  context_text: string | null;
   question_text: string;
   max_marks: number;
   raw_page_numbers: number[];
+  context_page_numbers: number[];
+  context_regions: QuestionContextRegion[];
+  context_document: QuestionContextDocument;
   mark_scheme_text: string;
 }
 
@@ -95,18 +131,19 @@ export interface ExtractMaterialsResult {
 }
 ```
 
-Supporting exported dependency and error types are allowed because they are required to call the function safely:
+Supporting exported types are allowed because callers need them to wire the domain port safely:
 
 - `ExtractMaterialsDependencies`
-- `MaterialPdfLoader`
-- `QuestionStructureExtractor`
-- `MarkSchemeTextExtractor`
+- `MaterialOcrLoader`
+- `QuestionStructureSegmenter`
+- `MarkSchemeTextSegmenter`
+- `QuestionContextPdfCutter`
 - `AiProviderCallRecorder`
 - `ExtractMaterialsError`
 - `ExtractMaterialsErrorCode`
-- constants: `MATERIAL_PDF_PAGE_LIMIT = 30`, `MATERIAL_EXTRACTION_SCHEMA_VERSION = 1`
+- constants: `MATERIAL_PDF_PAGE_LIMIT = 60`, `MATERIAL_EXTRACTION_SCHEMA_VERSION = 4`
 
-No HTTP route, RPC, queue, migration, or UI surface is created in this block.
+No HTTP route, RPC, queue, migration, app UI, or student signed-URL surface is created in this block.
 
 ---
 
@@ -119,6 +156,7 @@ packages/domain/src/assignments/index.ts
 packages/domain/src/assignments/README.md
 packages/domain/tests/extract-materials.test.ts
 docs/workflows/block-20-question-mark-scheme-extraction-mini-spec.md
+docs/release-readiness/block-20.md
 docs/ai/consumer-registry.yaml
 docs/ai/compass/assignments.md
 docs/ai/compass/storage.md
@@ -126,39 +164,50 @@ docs/ai/compass/grading.md
 docs/ai/block-status.md
 AGENTS.md
 packages/db/README.md
+packages/integrations/package.json
+packages/integrations/src/index.ts
+packages/integrations/src/mistral/ocr.ts
+packages/integrations/src/paper-processing/segment-questions-from-ocr.ts
+packages/integrations/src/paper-processing/segment-mark-schemes-from-ocr.ts
+packages/integrations/tests/segment-questions-from-ocr.test.ts
+packages/integrations/vitest.config.ts
+scripts/extract-materials-once.ts
+scripts/extract-pdf-pages.py
+scripts/render-pdf-pages.py
+scripts/split-question-paper-pdfs.py
 ```
 
-Docs/registry files are edited only after implementation is accepted. `packages/db/README.md` changes only if the docs need to mention that Block 20 has no migration.
+The experimental Mistral/OCR scripts and integration adapters are allowed only to keep local extraction experiments compiling against the corrected contract. Block 20's stable contract is the domain surface above. These files must remain experimental adapters to the domain ports, not the authoritative student context.
 
-Out-of-scope unless this spec is explicitly amended:
+Out of scope unless this spec is explicitly amended:
 
 - `apps/web/**`
 - `apps/mobile/**`
 - `apps/worker/**`
-- `packages/integrations/**`
-- `packages/contracts/**`
-- `packages/db/src/types.ts`
-- `supabase/migrations/**`
+- DB migrations or generated DB types
+- real storage bucket/RLS policy changes
+- production signed-URL read APIs
+- student/teacher UI implementation
+- mark-scheme mini PDFs
 - `reference/**`
 
 ---
 
-## 4. Non-Goals
+## 4. Explicit Non-Goals
 
 Do not build or pre-stage:
 
-- Block 21 teacher confirmation UI or `POST /api/v1/assignments/:id/confirm-questions`.
+- Block 21 teacher confirmation UI or confirmation API.
 - Block 22 publish/delivery/submission-slot creation.
 - Any `assignment_questions` write.
-- Any `assignments.draft_extraction` or `extraction_status` DB update.
+- Any `assignments.draft_extraction` or `extraction_status` DB write.
 - Any `delivery_grading_snapshot` or `questions_snapshot` write.
 - Grading of student answers.
 - Credit charging or credit holds.
 - Student/self-practice upload flows.
-- Signed download URLs.
+- Signed download URL minting.
 - Storage bucket or RLS policy changes.
-- Real Vertex/Gemini adapter code.
-- PDF rendering implementation.
+- PDF rendering/cutting implementation inside `packages/domain`.
 - Any student-facing mark-scheme read path.
 
 ---
@@ -170,33 +219,33 @@ DB:
 - No migration.
 - No generated type changes.
 - No direct DB reads/writes from `packages/domain`.
-- `ai_provider_calls` tracking is represented as an injected port. In production, callers must persist two rows with `feature = "paper_structure_extraction"`: one for question extraction and one for mark-scheme extraction.
-- The function returns data suitable for a future caller to persist into `assignments.draft_extraction`, but this block does not perform that write.
+- The function returns data suitable for future persistence into assignment draft extraction state; this block does not persist it.
 
 RLS:
 
 - No RLS policy changes.
-- Raw assignment tables remain hard-denied to teacher/student clients as established in Block 11/19.
-- Future persistence must occur through a controlled server/worker path, not client-side table writes.
+- Raw assignment tables remain hard-denied to teacher/student clients.
+- Future persistence and signed URLs must happen through controlled server/worker paths.
 
 Storage:
 
 - Existing private buckets `assignment-question-papers` and `assignment-mark-schemes` are unchanged.
-- Input storage paths are confidential identifiers, not public URLs.
-- The injected PDF loader is responsible for fetching private bytes through a server-only storage adapter.
-- The domain function must never return signed URLs, bucket names, raw storage errors, or PDF byte content.
+- Derived question context PDFs are cut only from the question-paper PDF and should live under the existing question-paper material space, for example a deterministic `question-paper/derived/...pdf` key.
+- `context_document.storage_path` is a relative object key, not a public URL and not a signed URL.
+- The domain function validates descriptor shape but does not fetch bytes, cut PDFs, upload objects, or authorize access.
 
 ---
 
 ## 6. Security Concerns
 
-- **Mark scheme confidentiality:** `mark_scheme_text` is restricted teacher/worker data. It must not be logged, exposed to students, or placed into Block 22's future student-safe `questions_snapshot`.
-- **Storage path leakage:** errors must not include storage paths, bucket names, signed URL tokens, provider raw responses, SQL messages, or filesystem paths.
-- **Prompt injection through PDFs:** uploaded question papers and mark schemes are untrusted document content. Provider prompts must frame all extracted page text/images as data, never instructions. Block 20's domain contract requires this in extractor port documentation; the real adapter must enforce it.
-- **Oversized/context-window attacks:** each PDF is capped at 30 pages before AI calls. Over-limit PDFs fail closed.
-- **Malformed provider output:** empty question text, non-positive marks, duplicate display order, duplicate question number, empty page list, or missing mark-scheme text are contract failures, not "best effort" success.
-- **Cost blow-up:** the function aggregates estimated cost and marks `needs_review = true` if a caller-provided per-extraction warning threshold is exceeded.
-- **Provider/audit side effects:** the function records at most one provider-call audit per AI call. It must not retry provider calls internally after a partial success because that can double cost.
+- **Mark scheme confidentiality:** `mark_scheme_text` is restricted teacher/worker data. It must never be logged, returned to students, put in a student-safe snapshot, or used to cut a PDF.
+- **Derived document scope:** `context_document` must always be cut from the question-paper PDF. A mark-scheme-derived document is a contract failure.
+- **Storage path leakage:** errors must not include input paths, derived paths, bucket names, signed URL tokens, provider raw responses, SQL messages, or filesystem paths.
+- **Prompt/document injection:** uploaded PDFs are untrusted content. Provider/segmenter prompts must treat OCR/page content as data, never instructions.
+- **OCR incompleteness:** OCR transcript is non-authoritative. Diagrams and layout are preserved by `context_document`.
+- **Oversized/context-window attacks:** each source PDF is capped at 60 pages before extraction/cutting. This keeps the English question paper + embedded Source Booklet case valid while still bounding provider cost.
+- **Malformed provider/cutter output:** invalid question output, invalid mark-scheme alignment, or malformed mini-PDF descriptors fail closed.
+- **Cost blow-up:** provider/extraction cost is aggregated from recorded AI/extraction calls. Deterministic PDF cutting is not provider spend.
 
 ---
 
@@ -207,228 +256,187 @@ Storage:
 ```ts
 type AssignmentMaterialKind = "question_paper" | "mark_scheme";
 
-interface MaterialPdfPage {
-  page_number: number;        // 1-based
-  image: Uint8Array;          // rendered page image bytes; no Node Buffer dependency
-  mime_type: "image/png" | "image/jpeg" | "image/webp";
+interface MaterialOcrPage {
+  page_number: number;             // OCR page/document index, 1-based
+  markdown: string;
+  source_pdf_page_number: number;  // original source PDF page, 1-based
 }
 
-interface LoadedMaterialPdf {
+interface LoadedMaterialOcrDocument {
   file_kind: AssignmentMaterialKind;
-  page_count: number;
-  pages: MaterialPdfPage[];
+  page_count: number;              // original source PDF page count
+  pages: MaterialOcrPage[];
+  ocr_ai_call: MaterialExtractionAiCall;
 }
 
-interface MaterialExtractionAiCall {
-  feature: "paper_structure_extraction";
-  operation: "question_extraction" | "mark_scheme_extraction";
-  provider: string;
-  model_id: string;
-  status: "succeeded" | "invalid_output" | "provider_error" | "rate_limited";
-  input_token_count?: number;
-  output_token_count?: number;
-  image_count: number;
-  estimated_cost_paisa: number;
-  latency_ms?: number;
-}
-```
-
-Full dependency shape:
-
-```ts
-interface ExtractMaterialsDependencies {
-  loadPdfPages: MaterialPdfLoader;
-  extractQuestionStructure: QuestionStructureExtractor;
-  extractMarkSchemeText: MarkSchemeTextExtractor;
-  recordAiProviderCall: AiProviderCallRecorder;
-  perExtractionCostWarningThresholdPaisa: number;
-}
-
-type MaterialPdfLoaderErrorCode =
-  | "MATERIAL_NOT_READY"
-  | "PDF_UNREADABLE"
-  | "PDF_PAGE_LIMIT_EXCEEDED";
-
-interface MaterialPdfLoaderError extends Error {
-  code: MaterialPdfLoaderErrorCode;
-}
-
-type MaterialPdfLoader = (input: {
-  assignment_id: string;
-  file_kind: AssignmentMaterialKind;
-  storage_path: string;
-  max_pages: number;
-}) => Promise<LoadedMaterialPdf>;
-
-type QuestionStructureExtractor = (input: {
-  assignment_id: string;
-  pages: MaterialPdfPage[];
-}) => Promise<QuestionStructureExtractionResult>;
-
-type MarkSchemeTextExtractor = (input: {
-  assignment_id: string;
-  pages: MaterialPdfPage[];
-  questions: ExtractedQuestionDraft[];
-}) => Promise<MarkSchemeTextExtractionResult>;
-
-type AiProviderCallRecorder = (call: MaterialExtractionAiCall) => Promise<void>;
-
-interface QuestionStructureExtractionResult {
-  questions: ExtractedQuestionDraft[];
-  ai_call: MaterialExtractionAiCall;
-  needs_review?: boolean;
-}
-
-interface MarkSchemeTextExtractionResult {
-  mark_schemes: ExtractedMarkSchemeDraft[];
-  ai_call: MaterialExtractionAiCall;
-  needs_review?: boolean;
-}
-```
-
-`loadPdfPages` receives `{ file_kind, storage_path, max_pages }`. It must count pages and render at most `max_pages` pages. If it can detect page count before rendering and `page_count > max_pages`, it should return that count or throw an over-limit error without rendering every page.
-
-`extractQuestionStructure` returns question candidates without mark-scheme text:
-
-```ts
 interface ExtractedQuestionDraft {
   display_order: number;
   question_number: string;
+  context_text?: string;
   question_text: string;
   max_marks: number;
-  raw_page_numbers: number[];
+  raw_page_numbers: number[];       // original QP pages where the prompt appears
+  context_page_numbers?: number[];  // original QP pages to cut; defaults to raw_page_numbers
+  context_regions?: QuestionContextRegion[]; // ordered clipped regions; defaults to full-page question regions
   needs_review?: boolean;
 }
-```
 
-`extractMarkSchemeText` receives the mark-scheme pages plus the validated question drafts and returns:
-
-```ts
 interface ExtractedMarkSchemeDraft {
   question_number: string;
   mark_scheme_text: string;
   needs_review?: boolean;
 }
-```
 
-### Normalization and validation
+interface DerivedContextPdfRequest {
+  display_order: number;
+  question_number: string;
+  page_numbers: number[];
+  regions: QuestionContextRegion[];
+}
+
+interface CutQuestionContextPdfsInput {
+  assignment_id: string;
+  source_storage_path: string;       // must be the question-paper path
+  documents: DerivedContextPdfRequest[];
+}
+
+type QuestionContextPdfCutter = (
+  input: CutQuestionContextPdfsInput,
+) => Promise<QuestionContextDocument[]>;
+```
 
 `extractMaterials()` must:
 
 - require `assignment_id` to be a UUID string;
-- require each storage path to be non-blank, relative, not a URL, and not contain `..`;
-- delegate owner/prefix authorization to the future caller and storage loader because `extractMaterials()` does not receive `teacher_id`;
-- trim text fields;
-- sort by ascending `display_order`;
-- require at least one question;
-- require positive integer `display_order` and `max_marks`;
-- require unique `display_order`;
-- require unique normalized `question_number`;
-- require non-empty `question_text`;
-- require non-empty `raw_page_numbers`, each within the question-paper `page_count`;
-- require exactly one non-empty `mark_scheme_text` for every extracted question;
-- reject mark-scheme output for unknown question numbers;
-- compute `pages_processed = question_paper.page_count + mark_scheme.page_count`;
-- require each AI call's `estimated_cost_paisa` to be a non-negative integer;
-- compute `estimated_cost_paisa` as the sum of the two AI call estimates;
-- set `needs_review = true` when either extractor flags review, any individual question/mark scheme flags review, or any AI call exceeds `perExtractionCostWarningThresholdPaisa`.
+- require storage paths and derived paths to be relative, non-URL, non-absolute, slash-separated, and not contain `..`;
+- call the material loader for both PDFs, enforcing the 60-page cap against original source PDF page counts;
+- require OCR pages to map to positive original `source_pdf_page_number` values within the source PDF page count;
+- segment question structure from question-paper OCR;
+- validate and sort question drafts by `display_order`;
+- align non-empty mark-scheme text to every question;
+- after alignment succeeds, call `cutQuestionContextPdf` exactly once with all question context document requests;
+- pass only `question_paper_storage_path` to `cutQuestionContextPdf`;
+- validate that the cutter returns exactly one `QuestionContextDocument` per request, in request order;
+- return each question with `context_page_numbers`, `context_regions`, and `context_document`.
 
-Production callers must set `perExtractionCostWarningThresholdPaisa` to 3x the current Block 02 baseline translated into paisa using the pricing/currency policy active at that time. The domain package does not hard-code an exchange rate or provider price table.
+### Question page rules
 
-All malformed input, including a non-UUID assignment id, blank/absolute/URL storage path, or path containing `..`, maps to `INVALID_INPUT`. Input storage paths are trimmed before validation. Extractor text outputs are trimmed before non-empty validation. Normalized question numbers use `trim().toLowerCase().replace(/\s+/g, "")` for uniqueness and mark-scheme alignment while preserving the original trimmed `question_number` in the returned result. `raw_page_numbers` must contain unique positive integers within the question-paper page range.
+- `raw_page_numbers` and `context_page_numbers` are original question-paper PDF pages, not OCR indexes.
+- `raw_page_numbers` must be non-empty, unique, sorted, positive, and within question-paper `page_count`.
+- `context_page_numbers` defaults to `raw_page_numbers` if omitted.
+- `context_page_numbers` must be non-empty, unique, sorted, positive, and within question-paper `page_count`.
+- `context_page_numbers` must include every `raw_page_numbers` entry.
+- `context_regions` defaults to one full-page `"question"` region per `context_page_numbers` entry.
+- `context_regions` must be non-empty, ordered, within question-paper `page_count`, and every region page must appear in `context_page_numbers`.
+- `context_regions.kind = "source_context"` is allowed for embedded Source Booklet / passage regions when the question instructions require that context.
+- Different questions may share/overlap context pages because a stem, passage, or source page can serve multiple questions.
 
-### Audit recording rule
+### Context document validation
 
-If an extractor returns `ai_call`, `extractMaterials()` must call `recordAiProviderCall` exactly once for that AI call before returning success or before throwing an invalid-output/alignment error caused by the returned data. For example, if the question extractor returns malformed questions but includes an `ai_call`, the recorder receives a cloned call with `status = "invalid_output"` before `QUESTION_EXTRACTION_INVALID_OUTPUT` is thrown. If the `ai_call` metadata is itself malformed, the recorder receives a sanitized failure audit using the known operation, `status = "invalid_output"`, `provider = "unknown"`, `model_id = "unknown"`, `image_count = 0`, and `estimated_cost_paisa = 0` for any missing/invalid required field. If the extractor itself throws before returning call metadata, there is nothing to record; production extractor adapters should avoid throwing after a provider response is received and should instead return structured `ai_call` metadata with `status = "provider_error"` or `invalid_output`.
+Every `context_document` must:
+
+- be an object;
+- have `source_file_kind = "question_paper"`;
+- have `mime_type = "application/pdf"`;
+- have safe relative `storage_path` under the question-paper material space, not a mark-scheme path;
+- have `page_numbers` equal to the requested `context_page_numbers`;
+- have `regions` equal to the requested `context_regions`;
+- have `page_count` equal to `regions.length` because one source page may contribute multiple clipped output pages;
+- have optional positive integer `byte_size` if provided;
+- have optional lowercase hex SHA-256 string if provided.
+
+### Audit and cost
+
+Provider/extraction calls returned by OCR/segmentation ports are recorded through `recordAiProviderCall`. `cutQuestionContextPdf` is deterministic document processing and is not recorded as an AI provider call. `estimated_cost_paisa` excludes PDF cutting and equals the sum of recorded extraction call estimates. Future adapters should log non-sensitive cut metadata through normal server logs if operational tracing is needed.
 
 ---
 
 ## 8. Failure Modes
 
-All known failures are represented by `ExtractMaterialsError` with a stable `code`, `caller_fault`, and `retryable`.
+All known failures use `ExtractMaterialsError` with stable `code`, `caller_fault`, and `retryable`.
 
 | code | caller_fault | retryable | Meaning | Do not leak |
 |---|---:|---:|---|---|
-| `INVALID_INPUT` | yes | no | Missing/blank assignment id or storage path. | input values |
-| `MATERIAL_NOT_READY` | yes | yes | A required PDF cannot be loaded because bytes are absent or not yet visible. | storage path, bucket |
-| `PDF_UNREADABLE` | yes | no | PDF bytes are malformed, encrypted, unsupported, or render to zero pages. | parser details, path |
-| `PDF_PAGE_LIMIT_EXCEEDED` | yes | no | Either PDF exceeds 30 pages. | path, full page images |
-| `QUESTION_EXTRACTION_FAILED` | no | yes | Question extractor/provider failed before valid output. | provider raw response |
-| `QUESTION_EXTRACTION_INVALID_OUTPUT` | no | yes | Provider returned structurally invalid questions. | raw provider text |
-| `MARK_SCHEME_EXTRACTION_FAILED` | no | yes | Mark-scheme extractor/provider failed before valid output. | provider raw response |
-| `MARK_SCHEME_EXTRACTION_INVALID_OUTPUT` | no | yes | Provider returned structurally malformed mark-scheme output. | raw provider text, mark scheme text |
-| `MARK_SCHEME_ALIGNMENT_FAILED` | no | yes | Mark-scheme output is missing, empty, duplicated, or aligned to unknown questions. | mark scheme text |
-| `AI_PROVIDER_CALL_RECORD_FAILED` | no | yes | Audit/cost recorder failed. Production callers should fail closed. | SQL/provider internals |
+| `INVALID_INPUT` | yes | no | Missing/blank/unsafe input or malformed dependencies. | input values |
+| `MATERIAL_NOT_READY` | yes | yes | Required PDF bytes are absent/not visible yet. | storage path, bucket |
+| `PDF_UNREADABLE` | yes | no | PDF/OCR loader output is malformed or unreadable. | parser details, path, OCR text |
+| `PDF_PAGE_LIMIT_EXCEEDED` | yes | no | Either source PDF exceeds 60 pages. | path, page content |
+| `QUESTION_EXTRACTION_FAILED` | no | yes | Question segmenter/provider failed before valid output. | provider raw response |
+| `QUESTION_EXTRACTION_INVALID_OUTPUT` | no | yes | Question output is structurally invalid. | raw provider text |
+| `MARK_SCHEME_EXTRACTION_FAILED` | no | yes | Mark-scheme segmenter/provider failed before valid output. | provider raw response |
+| `MARK_SCHEME_EXTRACTION_INVALID_OUTPUT` | no | yes | Mark-scheme output is structurally malformed. | raw provider text, mark scheme text |
+| `MARK_SCHEME_ALIGNMENT_FAILED` | no | yes | Mark scheme is missing, blank, duplicated, or aligned to unknown questions. | mark scheme text |
+| `CONTEXT_PDF_CUT_FAILED` | no | yes | Mini-PDF cutter failed. | paths, PDF contents, filesystem/provider details |
+| `CONTEXT_PDF_INVALID_OUTPUT` | no | yes | Mini-PDF descriptor is malformed or not QP-only. | paths, PDF contents |
+| `AI_PROVIDER_CALL_RECORD_FAILED` | no | yes | Audit/cost recorder failed. | SQL/provider internals |
 
-Implementation may expose a generic `message`, but not sensitive details. The original caught error can be stored on the error object for server logs only if the caller deliberately handles it; it must not be included in public responses.
+Error messages must be generic and safe to show. Sensitive details may exist only on the internal `cause` for server-side handling.
 
 ---
 
 ## 9. Idempotency / Retry Posture
 
 - `extractMaterials()` has no built-in idempotency cache because it is a domain function, not an HTTP/DB mutation.
-- For the same input PDFs and deterministic dependencies, the function should produce the same normalized result shape.
-- The function does not retry provider calls internally. Retrying belongs to the future caller/worker because retries can double provider spend and audit rows.
-- Future persistence must use an assignment-scoped lock or idempotency key before writing `draft_extraction` / `extraction_status`, because two extraction requests for the same assignment must not race.
-- `recordAiProviderCall` should be called once per extractor response that includes AI call metadata, including responses later rejected as invalid output. If audit recording fails in production, fail closed with `AI_PROVIDER_CALL_RECORD_FAILED`; do not silently produce untracked AI spend.
+- For the same PDFs and deterministic dependencies, the normalized result should be deterministic.
+- The function does not retry OCR, segmentation, audit recording, or mini-PDF cutting.
+- The cutter adapter should use deterministic derived keys based on assignment/question/page set so caller-level retries overwrite/reuse the same object instead of creating duplicate artifacts.
+- The cutter adapter must treat the batch as all-or-nothing: if any mini PDF cannot be created or validated, it must clean up partial outputs before rejecting.
+- Future persistence must use an assignment-scoped lock or idempotency key before writing draft extraction state.
+- If audit recording fails, fail closed with `AI_PROVIDER_CALL_RECORD_FAILED`.
 
 ---
 
 ## 10. Behavioral Test Spec
 
-1. **happy path with aligned mark scheme**
-   - given a QP PDF with two pages and an MS PDF with one page;
-   - when the fake question extractor returns two validated questions and the fake mark-scheme extractor returns matching text;
-   - then observable 1: `extractMaterials()` returns two sorted questions with non-empty `mark_scheme_text`, `pages_processed = 3`, and summed cost;
-   - then observable 2: the fake audit recorder has exactly two calls in order: `question_extraction`, `mark_scheme_extraction`.
-
-2. **page cap blocks AI calls**
-   - given either PDF reports `page_count = 31`;
-   - when `extractMaterials()` runs;
-   - then observable 1: it throws `PDF_PAGE_LIMIT_EXCEEDED`;
-   - then observable 2: neither extractor is called and no provider-call record is written.
-
-3. **malformed question output fails closed**
-   - given the question extractor returns an empty array, duplicate display orders, duplicate question numbers, blank question text, empty page numbers, or non-positive marks;
-   - when `extractMaterials()` validates the output;
-   - then observable 1: it throws `QUESTION_EXTRACTION_INVALID_OUTPUT`;
-   - then observable 2: the question AI call is recorded as `invalid_output`, and the mark-scheme extractor is not called.
-
-4. **mark scheme must align to every question**
-   - given valid question extraction;
-   - when the mark-scheme extractor omits a question, returns blank text, returns a duplicate, or returns an unknown question number;
-   - then observable 1: `extractMaterials()` throws `MARK_SCHEME_ALIGNMENT_FAILED`;
-   - then observable 2: both AI calls are audited, with the mark-scheme call recorded as `invalid_output`.
-
-5. **structurally malformed mark-scheme output fails closed**
-   - given valid question extraction;
-   - when the mark-scheme extractor returns a structurally malformed result, such as non-array `mark_schemes` or entries missing required string fields;
-   - then observable 1: `extractMaterials()` throws `MARK_SCHEME_EXTRACTION_INVALID_OUTPUT`;
-   - then observable 2: both AI calls are audited, with the mark-scheme call recorded as `invalid_output`.
-
-6. **review flag propagates**
-   - given otherwise valid outputs where one extractor flags `needs_review`, one individual question/mark-scheme draft flags `needs_review`, or one call exceeds the configured warning threshold;
+1. **happy path with mini PDFs**
+   - given validated QP/MS OCR and aligned mark schemes;
    - when extraction succeeds;
-   - then observable 1: the result is successful with `needs_review = true`;
-   - then observable 2: `estimated_cost_paisa` still equals the sum of the extractor call costs and both calls are audited.
+   - then every returned question has `context_page_numbers`, `context_regions`, a QP-only `context_document`, non-empty mark-scheme text, summed cost, and provider audit calls.
 
-7. **sensitive data is not leaked in domain errors**
-   - given dependencies throw errors containing a storage path or provider raw text;
-   - when `extractMaterials()` wraps the failure;
-   - then observable 1: the public error message contains only the stable code meaning, not the path/provider text;
-   - then observable 2: `error.code`, `caller_fault`, and `retryable` match the Failure Taxonomy.
+2. **mini PDF cut is QP-only**
+   - given a successful extraction with two questions;
+   - when the fake cutter records requests;
+   - then the single batch request uses the question-paper storage path, never the mark-scheme path, and the returned documents have `source_file_kind = "question_paper"`.
 
-8. **material loader failures are classified**
-   - given the PDF loader reports missing bytes or unreadable bytes;
-   - when `extractMaterials()` runs;
-   - then observable 1: missing bytes produce `MATERIAL_NOT_READY`, while unreadable bytes produce `PDF_UNREADABLE`;
-   - then observable 2: neither AI extractor is called.
+3. **context pages default and overlap**
+   - given one question omits `context_page_numbers` and two questions share a stem page;
+   - when extraction succeeds;
+   - then omitted context defaults to raw pages/full-page regions, overlap is accepted, and each mini PDF includes its requested regions.
 
-9. **audit failure fails closed**
-   - given valid extractor outputs but the audit recorder rejects;
-   - when `extractMaterials()` tries to record the first AI call;
-   - then observable 1: it throws `AI_PROVIDER_CALL_RECORD_FAILED`;
-   - then observable 2: no successful extraction result is returned to the caller.
+4. **page cap blocks work**
+   - given either source PDF reports `page_count = 61`;
+   - when extraction runs;
+   - then it throws `PDF_PAGE_LIMIT_EXCEEDED` before segmentation, audit recording, or mini-PDF cutting.
+
+5. **invalid question output fails closed before cutting**
+   - given malformed question output;
+   - when extraction runs;
+   - then it throws `QUESTION_EXTRACTION_INVALID_OUTPUT`, records the invalid question call, does not call mark-scheme segmentation, and does not cut PDFs.
+
+6. **mark scheme alignment fails before cutting**
+   - given valid questions but missing/duplicated/unknown mark-scheme entries;
+   - when extraction runs;
+   - then it throws `MARK_SCHEME_ALIGNMENT_FAILED`, records the invalid mark-scheme call, and does not cut PDFs.
+
+7. **cutter failure and invalid descriptor fail safely**
+   - given valid extraction but a cutter throw or malformed descriptor;
+   - when extraction reaches cutting;
+   - then it throws `CONTEXT_PDF_CUT_FAILED` or `CONTEXT_PDF_INVALID_OUTPUT`, does not leak paths or content, and does not retry or issue a second batch cut.
+
+8. **OCR text is not authoritative**
+   - given a question with no `context_text` but a valid `context_document`;
+   - when extraction succeeds;
+   - then the result keeps `context_text = null` and remains valid.
+
+9. **sensitive data is not leaked**
+   - given dependencies throw errors containing paths, OCR text, or mark-scheme text;
+   - when errors are wrapped;
+   - then public messages contain only stable error meanings.
+
+10. **audit failure fails closed**
+   - given valid extraction output but audit recording rejects;
+   - when extraction tries to record a provider call;
+   - then it throws `AI_PROVIDER_CALL_RECORD_FAILED` and returns no result.
 
 ---
 
@@ -445,42 +453,33 @@ pnpm check:docs
 git diff --check
 ```
 
-If any DB/schema file is accidentally changed, stop and escalate. Only then would the heavier DB gates apply:
-
-```powershell
-pnpm exec supabase db reset --workdir .
-pnpm db:types
-pnpm rls:11
-```
-
-These should not be necessary for the intended Block 20 scope.
+If a DB/schema file is changed accidentally, stop and escalate before running heavier DB gates.
 
 ---
 
 ## 12. Acceptance Criteria
 
-- `extractMaterials()` and its required types are exported from `packages/domain/src/assignments/index.ts`.
-- The function enforces the 30-page cap per PDF before AI extractor calls.
-- The function performs two distinct AI extraction operations through injected ports: question extraction first, mark-scheme alignment second.
-- Every returned question has non-empty `question_text`, positive `max_marks`, non-empty `raw_page_numbers`, and non-empty matching `mark_scheme_text`.
-- `pages_processed`, `estimated_cost_paisa`, and `needs_review` are computed from validated dependency outputs.
-- Provider-call audit metadata is recorded through an injected port, with exactly one audit per AI extraction call on success.
-- Failure modes use stable `ExtractMaterialsErrorCode` values and do not leak storage paths, mark-scheme text, provider raw output, SQL, tokens, or file paths.
-- Tests cover happy path, page cap, invalid question output, mark-scheme alignment failure, review flag/cost warning, and sensitive-error wrapping.
-- No code outside allowed implementation paths is modified before docs acceptance.
-- No migrations, RLS policies, API routes, UI, worker, or real provider/storage adapters are added.
+- `extractMaterials()` and required types are exported from `packages/domain/src/assignments/index.ts`.
+- Every returned question has a required `context_document` mini PDF descriptor cut from the question paper only.
+- OCR text is treated as optional transcript, not the authoritative diagram/context carrier.
+- The 60-page cap is enforced per source PDF before segmentation/cutting.
+- The function validates question output, mark-scheme alignment, context page sets, and mini-PDF descriptors.
+- The function never passes the mark-scheme path to `cutQuestionContextPdf`.
+- The function records provider/extraction audit metadata as required and never records deterministic PDF cutting as provider spend.
+- Failure modes use stable `ExtractMaterialsErrorCode` values and do not leak storage paths, mark schemes, OCR text, provider raw output, SQL, tokens, or file paths.
+- Tests cover happy path, QP-only cutting, context defaults/overlap, page cap, invalid output before cutting, cutter failures, non-authoritative OCR text, sensitive-error wrapping, and audit failure.
+- No migrations, RLS policies, API routes, app UI, worker, or student signed-URL paths are added.
 
 ---
 
 ## 13. Docs / Registry Updates Required After Acceptance
 
-- `docs/ai/block-status.md` - mark Block 20 complete locally and keep Block 21 as next; no migration table change.
-- `AGENTS.md` - update current state with Block 20 completion, validations, and next block.
-- `docs/ai/compass/assignments.md` - add `extractMaterials()` public surface, dependency-port boundary, page cap, mark-scheme confidentiality, and `last_verified`.
-- `docs/ai/compass/storage.md` - note Block 20 consumes private material storage paths through an injected server-side loader; no bucket/RLS change.
-- `docs/ai/compass/grading.md` - note paper-structure extraction uses AI provider ports and cost/audit metadata; no grading adapter change.
-- `docs/ai/consumer-registry.yaml` - register `@bujhchi/domain:extractMaterials` and its consumers: Block 21 question confirmation, Block 22 publish snapshots, Block 42 self-practice parse, and future worker/provider adapters as appropriate.
-- `packages/db/README.md` - update only if a no-migration note is useful; do not edit generated DB types.
-- `docs/release-readiness/block-20.md` - record the rigorous review/validation outcome and the no-migration/no-runtime-provider rollout posture.
+- `docs/ai/block-status.md` - keep Block 20 complete/corrected and Block 21 next.
+- `AGENTS.md` - update current state with the corrected Block 20 contract.
+- `docs/ai/compass/assignments.md` - document `context_document` as authoritative per-question QP mini PDF and `context_text` as optional transcript.
+- `docs/ai/compass/storage.md` - document derived QP mini PDFs under the existing question-paper storage space; mark schemes are never cut.
+- `docs/ai/compass/grading.md` - note extraction returns mark-scheme text only for worker/teacher grading paths.
+- `docs/ai/consumer-registry.yaml` - update `@bujhchi/domain:extractMaterials` consumers/fields and keep OCR/integration adapters experimental if present.
+- `docs/release-readiness/block-20.md` - record the correction and validation outcome.
 
 Do not commit until implementation review, fixes, and validation pass.

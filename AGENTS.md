@@ -17,7 +17,7 @@ Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (alw
 ## Current state
 
 - **Committed blocks:** 01–20 (through question + mark scheme extraction contract). Blocks 17–19 were committed and pushed in `8ddf5b4 feat: complete blocks 17 through 19`; Block 20 is completed in the current block commit.
-- **Block 20:** Question + mark scheme extraction from PDFs — complete. Adds `extractMaterials()` in `packages/domain/src/assignments/` as a pure domain orchestrator with injected PDF loader, AI extraction, and audit ports; enforces the 30-page cap, model-output validation, mark-scheme alignment, safe error taxonomy, cost aggregation, and provider-call audit semantics. Kimi spec audit, liveness review, and critical safety review passed after fixes; Claude spec call was attempted but blocked by local session limit.
+- **Block 20:** Question + mark scheme extraction from PDFs — complete, with corrected per-question source context. `extractMaterials()` in `packages/domain/src/assignments/` is a pure domain orchestrator with injected OCR/segmentation ports, a QP-only context-PDF cutter port, and audit recording; it enforces the 60-page cap, model-output validation, mark-scheme alignment, clipped-region QP mini-PDF context documents, safe error taxonomy, cost aggregation, and provider-call audit semantics. Kimi spec audit, liveness review, and critical safety review passed on the original block; the context-document correction was Opus-reviewed on 2026-06-01.
 - **Next:** Block 21 (Teacher confirms questions), 🟢 Lean.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
 

@@ -2,40 +2,83 @@ import { describe, expect, it } from "vitest";
 
 import {
   ExtractMaterialsError,
+  type CutQuestionContextPdfsInput,
   type ExtractedMarkSchemeDraft,
   type ExtractMaterialsDependencies,
   type ExtractedQuestionDraft,
-  type LoadedMaterialPdf,
+  type LoadedMaterialOcrDocument,
   type MaterialExtractionAiCall,
+  type QuestionContextDocument,
+  type QuestionContextRegion,
   extractMaterials,
 } from "../src/assignments";
 
 const assignmentId = "11111111-1111-4111-8111-111111111111";
 
-function material(fileKind: "question_paper" | "mark_scheme", pageCount: number): LoadedMaterialPdf {
+function ocrCall(overrides: Partial<MaterialExtractionAiCall> = {}): MaterialExtractionAiCall {
+  return {
+    feature: "paper_structure_extraction",
+    operation: "ocr",
+    provider: "mistral",
+    model_id: "mistral-ocr-latest",
+    status: "succeeded",
+    page_count: 2,
+    estimated_cost_paisa: 1,
+    ...overrides,
+  };
+}
+
+function material(
+  fileKind: "question_paper" | "mark_scheme",
+  pageCount: number,
+): LoadedMaterialOcrDocument {
   return {
     file_kind: fileKind,
     page_count: pageCount,
     pages: Array.from({ length: pageCount }, (_, index) => ({
       page_number: index + 1,
-      image: new Uint8Array([index + 1]),
-      mime_type: "image/png" as const,
+      markdown: `# Page ${index + 1}\nQuestion ${index + 1} prompt (2 marks)`,
+      source_pdf_page_number: index + 1,
     })),
+    ocr_ai_call: ocrCall({ page_count: pageCount }),
   };
 }
 
-function aiCall(
-  operation: "question_extraction" | "mark_scheme_extraction",
+function questionContextDocument(
+  pageNumbers: number[],
+  displayOrder: number,
+  regions: QuestionContextRegion[] = pageNumbers.map((pageNumber) => ({
+    page_number: pageNumber,
+    kind: "question",
+  })),
+): QuestionContextDocument {
+  return {
+    storage_path: `teachers/t/assignments/a/question-paper/derived/q-${displayOrder}.pdf`,
+    source_file_kind: "question_paper",
+    page_numbers: [...pageNumbers],
+    regions: regions.map((region) => ({
+      ...region,
+      ...(region.clip ? { clip: { ...region.clip } } : {}),
+    })),
+    page_count: regions.length,
+    mime_type: "application/pdf",
+    byte_size: 1_024,
+    sha256: "a".repeat(64),
+  };
+}
+
+function segmentationCall(
+  operation: "question_segmentation" | "mark_scheme_segmentation",
   overrides: Partial<MaterialExtractionAiCall> = {},
 ): MaterialExtractionAiCall {
   return {
     feature: "paper_structure_extraction",
     operation,
-    provider: "fake-provider",
-    model_id: "fake-model",
+    provider: "local",
+    model_id: "segment-v1",
     status: "succeeded",
-    image_count: operation === "question_extraction" ? 2 : 1,
-    estimated_cost_paisa: operation === "question_extraction" ? 7 : 5,
+    page_count: operation === "question_segmentation" ? 2 : 1,
+    estimated_cost_paisa: 0,
     ...overrides,
   };
 }
@@ -45,17 +88,21 @@ function baseQuestions(overrides: Partial<ExtractedQuestionDraft> = {}): Extract
     {
       display_order: 2,
       question_number: "2 a",
+      context_text: "Diagram of the water cycle.",
       question_text: "Explain the diagram.",
       max_marks: 4,
       raw_page_numbers: [2],
+      context_page_numbers: [2],
       ...overrides,
     },
     {
       display_order: 1,
       question_number: "1",
+      context_text: "Read the passage about recycling.",
       question_text: "Define the term.",
       max_marks: 2,
       raw_page_numbers: [1],
+      context_page_numbers: [1],
     },
   ];
 }
@@ -78,25 +125,42 @@ function baseMarkSchemes(
 
 function makeDeps(
   overrides: Partial<ExtractMaterialsDependencies> = {},
-): { deps: ExtractMaterialsDependencies; auditCalls: MaterialExtractionAiCall[] } {
+): {
+  deps: ExtractMaterialsDependencies;
+  auditCalls: MaterialExtractionAiCall[];
+  cutCalls: CutQuestionContextPdfsInput[];
+} {
   const auditCalls: MaterialExtractionAiCall[] = [];
+  const cutCalls: CutQuestionContextPdfsInput[] = [];
   const deps: ExtractMaterialsDependencies = {
-    async loadPdfPages(input) {
+    async loadMaterialOcr(input) {
       return input.file_kind === "question_paper"
         ? material("question_paper", 2)
         : material("mark_scheme", 1);
     },
-    async extractQuestionStructure() {
+    async segmentQuestionStructure() {
       return {
         questions: baseQuestions(),
-        ai_call: aiCall("question_extraction"),
+        ai_call: segmentationCall("question_segmentation"),
       };
     },
-    async extractMarkSchemeText() {
+    async segmentMarkSchemeText() {
       return {
         mark_schemes: baseMarkSchemes(),
-        ai_call: aiCall("mark_scheme_extraction"),
+        ai_call: segmentationCall("mark_scheme_segmentation"),
       };
+    },
+    async cutQuestionContextPdf(request) {
+      cutCalls.push({
+        ...request,
+        documents: request.documents.map((document) => ({
+          ...document,
+          page_numbers: [...document.page_numbers],
+        })),
+      });
+      return request.documents.map((document) =>
+        questionContextDocument(document.page_numbers, document.display_order, document.regions),
+      );
     },
     async recordAiProviderCall(call) {
       auditCalls.push({ ...call });
@@ -105,7 +169,7 @@ function makeDeps(
     ...overrides,
   };
 
-  return { deps, auditCalls };
+  return { deps, auditCalls, cutCalls };
 }
 
 function input() {
@@ -133,7 +197,7 @@ async function expectExtractMaterialsError(
 }
 
 describe("extractMaterials", () => {
-  it("returns aligned questions and records both provider calls", async () => {
+  it("returns aligned questions with context and records OCR + segmentation calls", async () => {
     const { deps, auditCalls } = makeDeps();
 
     const result = await extractMaterials(input(), deps);
@@ -144,43 +208,148 @@ describe("extractMaterials", () => {
         {
           display_order: 1,
           question_number: "1",
+          context_text: "Read the passage about recycling.",
           question_text: "Define the term.",
           max_marks: 2,
           raw_page_numbers: [1],
+          context_page_numbers: [1],
+          context_regions: [{ page_number: 1, kind: "question" }],
+          context_document: questionContextDocument([1], 1),
           mark_scheme_text: "Award up to 2 marks for a correct definition.",
         },
         {
           display_order: 2,
           question_number: "2 a",
+          context_text: "Diagram of the water cycle.",
           question_text: "Explain the diagram.",
           max_marks: 4,
           raw_page_numbers: [2],
+          context_page_numbers: [2],
+          context_regions: [{ page_number: 2, kind: "question" }],
+          context_document: questionContextDocument([2], 2),
           mark_scheme_text: "Award up to 4 marks for diagram explanation.",
         },
       ],
       needs_review: false,
       pages_processed: 3,
-      estimated_cost_paisa: 12,
+      estimated_cost_paisa: 2,
     });
     expect(auditCalls.map((call) => call.operation)).toEqual([
-      "question_extraction",
-      "mark_scheme_extraction",
+      "ocr",
+      "ocr",
+      "question_segmentation",
+      "mark_scheme_segmentation",
     ]);
   });
 
-  it("rejects over-limit PDFs before extractor or audit calls", async () => {
-    let questionExtractorCalls = 0;
-    const { deps, auditCalls } = makeDeps({
-      async loadPdfPages(loadInput) {
+  it("cuts QP-only mini PDFs in one batch after extraction succeeds", async () => {
+    const { deps, cutCalls } = makeDeps();
+
+    await extractMaterials(input(), deps);
+
+    expect(cutCalls).toEqual([
+      {
+        assignment_id: assignmentId,
+        source_storage_path: "teachers/t/assignments/a/question-paper/q.pdf",
+        documents: [
+          {
+            display_order: 1,
+            question_number: "1",
+            page_numbers: [1],
+            regions: [{ page_number: 1, kind: "question" }],
+          },
+          {
+            display_order: 2,
+            question_number: "2 a",
+            page_numbers: [2],
+            regions: [{ page_number: 2, kind: "question" }],
+          },
+        ],
+      },
+    ]);
+    expect(cutCalls.map((call) => call.source_storage_path)).not.toContain(
+      "teachers/t/assignments/a/mark-scheme/m.pdf",
+    );
+  });
+
+  it("defaults context pages to raw pages and allows shared stem overlap", async () => {
+    const { deps } = makeDeps({
+      async segmentQuestionStructure() {
+        return {
+          questions: [
+            {
+              display_order: 1,
+              question_number: "1",
+              question_text: "Use Source A to answer.",
+              max_marks: 3,
+              raw_page_numbers: [2],
+              context_page_numbers: [1, 2],
+              context_regions: [
+                {
+                  page_number: 1,
+                  kind: "source_context",
+                  clip: { x0: 0, y0: 10, x1: 500, y1: 700 },
+                  label: "Source A",
+                },
+                {
+                  page_number: 2,
+                  kind: "question",
+                  clip: { x0: 0, y0: 100, x1: 500, y1: 240 },
+                },
+              ],
+            },
+            {
+              display_order: 2,
+              question_number: "2 a",
+              question_text: "Use the same source.",
+              max_marks: 4,
+              raw_page_numbers: [2],
+            },
+          ],
+          ai_call: segmentationCall("question_segmentation"),
+        };
+      },
+    });
+
+    const result = await extractMaterials(input(), deps);
+
+    expect(result.questions.map((question) => question.context_page_numbers)).toEqual([
+      [1, 2],
+      [2],
+    ]);
+    expect(result.questions.map((question) => question.context_document.page_numbers)).toEqual([
+      [1, 2],
+      [2],
+    ]);
+    expect(result.questions[0]?.context_regions).toEqual([
+      {
+        page_number: 1,
+        kind: "source_context",
+        clip: { x0: 0, y0: 10, x1: 500, y1: 700 },
+        label: "Source A",
+      },
+      {
+        page_number: 2,
+        kind: "question",
+        clip: { x0: 0, y0: 100, x1: 500, y1: 240 },
+      },
+    ]);
+    expect(result.questions[0]?.context_document.page_count).toBe(2);
+  });
+
+  it("rejects over-limit PDFs before segmentation or audit calls beyond OCR attempt", async () => {
+    let questionSegmenterCalls = 0;
+    const { deps, auditCalls, cutCalls } = makeDeps({
+      async loadMaterialOcr(loadInput) {
         return loadInput.file_kind === "question_paper"
-          ? material("question_paper", 31)
+          ? material("question_paper", 61)
           : material("mark_scheme", 1);
       },
-      async extractQuestionStructure() {
-        questionExtractorCalls += 1;
+      async segmentQuestionStructure() {
+        questionSegmenterCalls += 1;
         return {
           questions: baseQuestions(),
-          ai_call: aiCall("question_extraction"),
+          ai_call: segmentationCall("question_segmentation"),
         };
       },
     });
@@ -189,24 +358,25 @@ describe("extractMaterials", () => {
       extractMaterials(input(), deps),
       "PDF_PAGE_LIMIT_EXCEEDED",
     );
-    expect(questionExtractorCalls).toBe(0);
+    expect(questionSegmenterCalls).toBe(0);
     expect(auditCalls).toEqual([]);
+    expect(cutCalls).toEqual([]);
   });
 
-  it("fails closed on malformed question output and does not call mark-scheme extraction", async () => {
-    let markSchemeExtractorCalls = 0;
-    const { deps, auditCalls } = makeDeps({
-      async extractQuestionStructure() {
+  it("fails closed on malformed question output and does not call mark-scheme segmentation", async () => {
+    let markSchemeSegmenterCalls = 0;
+    const { deps, auditCalls, cutCalls } = makeDeps({
+      async segmentQuestionStructure() {
         return {
           questions: [],
-          ai_call: aiCall("question_extraction"),
+          ai_call: segmentationCall("question_segmentation"),
         };
       },
-      async extractMarkSchemeText() {
-        markSchemeExtractorCalls += 1;
+      async segmentMarkSchemeText() {
+        markSchemeSegmenterCalls += 1;
         return {
           mark_schemes: baseMarkSchemes(),
-          ai_call: aiCall("mark_scheme_extraction"),
+          ai_call: segmentationCall("mark_scheme_segmentation"),
         };
       },
     });
@@ -215,22 +385,29 @@ describe("extractMaterials", () => {
       extractMaterials(input(), deps),
       "QUESTION_EXTRACTION_INVALID_OUTPUT",
     );
-    expect(auditCalls).toMatchObject([
-      { operation: "question_extraction", status: "invalid_output" },
+    expect(auditCalls.map((call) => call.operation)).toEqual([
+      "ocr",
+      "ocr",
+      "question_segmentation",
     ]);
-    expect(markSchemeExtractorCalls).toBe(0);
+    expect(auditCalls.at(-1)).toMatchObject({
+      operation: "question_segmentation",
+      status: "invalid_output",
+    });
+    expect(markSchemeSegmenterCalls).toBe(0);
+    expect(cutCalls).toEqual([]);
   });
 
   it("audits malformed ai_call metadata before failing closed", async () => {
-    const { deps, auditCalls } = makeDeps({
-      async extractQuestionStructure() {
+    const { deps, auditCalls, cutCalls } = makeDeps({
+      async segmentQuestionStructure() {
         return {
           questions: baseQuestions(),
           ai_call: {
             feature: "paper_structure_extraction",
-            operation: "question_extraction",
+            operation: "question_segmentation",
             status: "succeeded",
-            image_count: -1,
+            page_count: -1,
             estimated_cost_paisa: -1,
           } as unknown as MaterialExtractionAiCall,
         };
@@ -241,25 +418,23 @@ describe("extractMaterials", () => {
       extractMaterials(input(), deps),
       "QUESTION_EXTRACTION_INVALID_OUTPUT",
     );
-    expect(auditCalls).toEqual([
-      {
-        feature: "paper_structure_extraction",
-        operation: "question_extraction",
-        provider: "unknown",
-        model_id: "unknown",
-        status: "invalid_output",
-        image_count: 0,
-        estimated_cost_paisa: 0,
-      },
-    ]);
+    expect(auditCalls.at(-1)).toEqual({
+      feature: "paper_structure_extraction",
+      operation: "question_segmentation",
+      provider: "unknown",
+      model_id: "unknown",
+      status: "invalid_output",
+      page_count: 0,
+      estimated_cost_paisa: 0,
+    });
   });
 
   it("fails closed when mark schemes do not align to every question", async () => {
-    const { deps, auditCalls } = makeDeps({
-      async extractMarkSchemeText() {
+    const { deps, auditCalls, cutCalls } = makeDeps({
+      async segmentMarkSchemeText() {
         return {
           mark_schemes: [{ question_number: "1", mark_scheme_text: "Only one question." }],
-          ai_call: aiCall("mark_scheme_extraction"),
+          ai_call: segmentationCall("mark_scheme_segmentation"),
         };
       },
     });
@@ -269,38 +444,96 @@ describe("extractMaterials", () => {
       "MARK_SCHEME_ALIGNMENT_FAILED",
     );
     expect(auditCalls.map((call) => [call.operation, call.status])).toEqual([
-      ["question_extraction", "succeeded"],
-      ["mark_scheme_extraction", "invalid_output"],
+      ["ocr", "succeeded"],
+      ["ocr", "succeeded"],
+      ["question_segmentation", "succeeded"],
+      ["mark_scheme_segmentation", "invalid_output"],
     ]);
+    expect(cutCalls).toEqual([]);
   });
 
-  it("fails closed on structurally malformed mark-scheme output", async () => {
-    const { deps, auditCalls } = makeDeps({
-      async extractMarkSchemeText() {
-        return {
-          mark_schemes: [{ question_number: "1" }] as unknown as ExtractedMarkSchemeDraft[],
-          ai_call: aiCall("mark_scheme_extraction"),
-        };
+  it("fails closed when the context PDF cutter fails without retrying", async () => {
+    let cutAttempts = 0;
+    const { deps } = makeDeps({
+      async cutQuestionContextPdf() {
+        cutAttempts += 1;
+        throw new Error(
+          "storage failed for teachers/t/assignments/a/question-paper/derived/q-1.pdf",
+        );
+      },
+    });
+
+    const error = await expectExtractMaterialsError(
+      extractMaterials(input(), deps),
+      "CONTEXT_PDF_CUT_FAILED",
+    );
+
+    expect(error.retryable).toBe(true);
+    expect(error.message).not.toContain("teachers/t");
+    expect(cutAttempts).toBe(1);
+  });
+
+  it("rejects malformed context PDF descriptors", async () => {
+    const { deps } = makeDeps({
+      async cutQuestionContextPdf(request) {
+        return request.documents.map((document, index) =>
+          index === 0
+            ? ({
+                ...questionContextDocument(document.page_numbers, document.display_order),
+                source_file_kind: "mark_scheme",
+              } as unknown as QuestionContextDocument)
+            : questionContextDocument(document.page_numbers, document.display_order),
+        );
+      },
+    });
+
+    const error = await expectExtractMaterialsError(
+      extractMaterials(input(), deps),
+      "CONTEXT_PDF_INVALID_OUTPUT",
+    );
+
+    expect(error.message).not.toContain("mark_scheme");
+  });
+
+  it("rejects context PDF descriptors that point at mark-scheme storage", async () => {
+    const { deps } = makeDeps({
+      async cutQuestionContextPdf(request) {
+        return request.documents.map((document) => ({
+          ...questionContextDocument(document.page_numbers, document.display_order),
+          storage_path: `teachers/t/assignments/a/mark-scheme/derived/q-${document.display_order}.pdf`,
+        }));
       },
     });
 
     await expectExtractMaterialsError(
       extractMaterials(input(), deps),
-      "MARK_SCHEME_EXTRACTION_INVALID_OUTPUT",
+      "CONTEXT_PDF_INVALID_OUTPUT",
     );
-    expect(auditCalls.map((call) => [call.operation, call.status])).toEqual([
-      ["question_extraction", "succeeded"],
-      ["mark_scheme_extraction", "invalid_output"],
-    ]);
+  });
+
+  it("accepts missing OCR context text when the mini PDF exists", async () => {
+    const { deps } = makeDeps({
+      async segmentQuestionStructure() {
+        return {
+          questions: baseQuestions({ context_text: undefined }),
+          ai_call: segmentationCall("question_segmentation"),
+        };
+      },
+    });
+
+    const result = await extractMaterials(input(), deps);
+
+    expect(result.questions[1]?.context_text).toBeNull();
+    expect(result.questions[1]?.context_document.mime_type).toBe("application/pdf");
   });
 
   it("propagates review flags while keeping cost and audit observable", async () => {
     const { deps, auditCalls } = makeDeps({
-      perExtractionCostWarningThresholdPaisa: 6,
-      async extractQuestionStructure() {
+      perExtractionCostWarningThresholdPaisa: 0,
+      async segmentQuestionStructure() {
         return {
           questions: baseQuestions({ needs_review: true }),
-          ai_call: aiCall("question_extraction", { estimated_cost_paisa: 7 }),
+          ai_call: segmentationCall("question_segmentation"),
         };
       },
     });
@@ -308,13 +541,13 @@ describe("extractMaterials", () => {
     const result = await extractMaterials(input(), deps);
 
     expect(result.needs_review).toBe(true);
-    expect(result.estimated_cost_paisa).toBe(12);
-    expect(auditCalls).toHaveLength(2);
+    expect(result.estimated_cost_paisa).toBe(2);
+    expect(auditCalls).toHaveLength(4);
   });
 
   it("wraps dependency failures without leaking sensitive data", async () => {
     const { deps } = makeDeps({
-      async extractQuestionStructure() {
+      async segmentQuestionStructure() {
         throw new Error(
           "provider raw text for teachers/secret/assignments/hidden/question-paper/file.pdf",
         );
@@ -332,19 +565,19 @@ describe("extractMaterials", () => {
     expect(error.retryable).toBe(true);
   });
 
-  it("classifies material loader failures and skips extractor calls", async () => {
-    let questionExtractorCalls = 0;
+  it("classifies material loader failures and skips segmentation calls", async () => {
+    let questionSegmenterCalls = 0;
     const { deps } = makeDeps({
-      async loadPdfPages() {
+      async loadMaterialOcr() {
         const error = new Error("missing object") as Error & { code: string };
         error.code = "MATERIAL_NOT_READY";
         throw error;
       },
-      async extractQuestionStructure() {
-        questionExtractorCalls += 1;
+      async segmentQuestionStructure() {
+        questionSegmenterCalls += 1;
         return {
           questions: baseQuestions(),
-          ai_call: aiCall("question_extraction"),
+          ai_call: segmentationCall("question_segmentation"),
         };
       },
     });
@@ -355,7 +588,7 @@ describe("extractMaterials", () => {
     );
     expect(missingError.caller_fault).toBe(true);
     expect(missingError.retryable).toBe(true);
-    expect(questionExtractorCalls).toBe(0);
+    expect(questionSegmenterCalls).toBe(0);
   });
 
   it("fails closed when provider-call audit cannot be recorded", async () => {

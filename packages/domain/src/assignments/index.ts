@@ -1,9 +1,7 @@
-export const MATERIAL_PDF_PAGE_LIMIT = 30;
-export const MATERIAL_EXTRACTION_SCHEMA_VERSION = 1;
+export const MATERIAL_PDF_PAGE_LIMIT = 60;
+export const MATERIAL_EXTRACTION_SCHEMA_VERSION = 4;
 
 export type AssignmentMaterialKind = "question_paper" | "mark_scheme";
-
-export type MaterialPdfPageMimeType = "image/png" | "image/jpeg" | "image/webp";
 
 export interface ExtractMaterialsInput {
   assignment_id: string;
@@ -11,12 +9,45 @@ export interface ExtractMaterialsInput {
   mark_scheme_storage_path: string;
 }
 
+export interface QuestionContextDocument {
+  storage_path: string;
+  source_file_kind: "question_paper";
+  page_numbers: number[];
+  regions: QuestionContextRegion[];
+  page_count: number;
+  mime_type: "application/pdf";
+  byte_size?: number;
+  sha256?: string;
+}
+
+export type QuestionContextRegionKind = "question" | "context_prelude" | "source_context";
+
+export interface PdfClipBox {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export interface QuestionContextRegion {
+  page_number: number;
+  kind: QuestionContextRegionKind;
+  clip?: PdfClipBox;
+  label?: string;
+}
+
 export interface ExtractedQuestion {
   display_order: number;
   question_number: string;
+  /** OCR transcript for search/review. The mini PDF is the authoritative context. */
+  context_text: string | null;
+  /** The assessable prompt only, not a replacement for diagrams or source layout. */
   question_text: string;
   max_marks: number;
   raw_page_numbers: number[];
+  context_page_numbers: number[];
+  context_regions: QuestionContextRegion[];
+  context_document: QuestionContextDocument;
   mark_scheme_text: string;
 }
 
@@ -28,24 +59,28 @@ export interface ExtractMaterialsResult {
   estimated_cost_paisa: number;
 }
 
-export interface MaterialPdfPage {
+export interface MaterialOcrPage {
   page_number: number;
-  image: Uint8Array;
-  mime_type: MaterialPdfPageMimeType;
+  markdown: string;
+  source_pdf_page_number: number;
 }
 
-export interface LoadedMaterialPdf {
+export interface LoadedMaterialOcrDocument {
   file_kind: AssignmentMaterialKind;
   page_count: number;
-  pages: MaterialPdfPage[];
+  pages: MaterialOcrPage[];
+  ocr_ai_call: MaterialExtractionAiCall;
 }
 
 export interface ExtractedQuestionDraft {
   display_order: number;
   question_number: string;
+  context_text?: string;
   question_text: string;
   max_marks: number;
   raw_page_numbers: number[];
+  context_page_numbers?: number[];
+  context_regions?: QuestionContextRegion[];
   needs_review?: boolean;
 }
 
@@ -55,7 +90,10 @@ export interface ExtractedMarkSchemeDraft {
   needs_review?: boolean;
 }
 
-export type MaterialExtractionOperation = "question_extraction" | "mark_scheme_extraction";
+export type MaterialExtractionOperation =
+  | "ocr"
+  | "question_segmentation"
+  | "mark_scheme_segmentation";
 
 export type MaterialExtractionAiCallStatus =
   | "succeeded"
@@ -71,56 +109,74 @@ export interface MaterialExtractionAiCall {
   status: MaterialExtractionAiCallStatus;
   input_token_count?: number;
   output_token_count?: number;
-  image_count: number;
+  page_count: number;
   estimated_cost_paisa: number;
   latency_ms?: number;
 }
 
-export interface QuestionStructureExtractionResult {
+export interface QuestionStructureSegmentationResult {
   questions: ExtractedQuestionDraft[];
   ai_call: MaterialExtractionAiCall;
   needs_review?: boolean;
 }
 
-export interface MarkSchemeTextExtractionResult {
+export interface MarkSchemeTextSegmentationResult {
   mark_schemes: ExtractedMarkSchemeDraft[];
   ai_call: MaterialExtractionAiCall;
   needs_review?: boolean;
 }
 
-export type MaterialPdfLoaderErrorCode =
+export type MaterialOcrLoaderErrorCode =
   | "MATERIAL_NOT_READY"
   | "PDF_UNREADABLE"
   | "PDF_PAGE_LIMIT_EXCEEDED";
 
-export interface MaterialPdfLoaderError extends Error {
-  code: MaterialPdfLoaderErrorCode;
+export interface MaterialOcrLoaderError extends Error {
+  code: MaterialOcrLoaderErrorCode;
 }
 
-export type MaterialPdfLoader = (input: {
+export type MaterialOcrLoader = (input: {
   assignment_id: string;
   file_kind: AssignmentMaterialKind;
   storage_path: string;
   max_pages: number;
-}) => Promise<LoadedMaterialPdf>;
+}) => Promise<LoadedMaterialOcrDocument>;
 
-export type QuestionStructureExtractor = (input: {
+export type QuestionStructureSegmenter = (input: {
   assignment_id: string;
-  pages: MaterialPdfPage[];
-}) => Promise<QuestionStructureExtractionResult>;
+  pages: MaterialOcrPage[];
+}) => Promise<QuestionStructureSegmentationResult>;
 
-export type MarkSchemeTextExtractor = (input: {
+export type MarkSchemeTextSegmenter = (input: {
   assignment_id: string;
-  pages: MaterialPdfPage[];
+  pages: MaterialOcrPage[];
   questions: ExtractedQuestionDraft[];
-}) => Promise<MarkSchemeTextExtractionResult>;
+}) => Promise<MarkSchemeTextSegmentationResult>;
+
+export interface DerivedContextPdfRequest {
+  display_order: number;
+  question_number: string;
+  page_numbers: number[];
+  regions: QuestionContextRegion[];
+}
+
+export interface CutQuestionContextPdfsInput {
+  assignment_id: string;
+  source_storage_path: string;
+  documents: DerivedContextPdfRequest[];
+}
+
+export type QuestionContextPdfCutter = (
+  input: CutQuestionContextPdfsInput,
+) => Promise<QuestionContextDocument[]>;
 
 export type AiProviderCallRecorder = (call: MaterialExtractionAiCall) => Promise<void>;
 
 export interface ExtractMaterialsDependencies {
-  loadPdfPages: MaterialPdfLoader;
-  extractQuestionStructure: QuestionStructureExtractor;
-  extractMarkSchemeText: MarkSchemeTextExtractor;
+  loadMaterialOcr: MaterialOcrLoader;
+  segmentQuestionStructure: QuestionStructureSegmenter;
+  segmentMarkSchemeText: MarkSchemeTextSegmenter;
+  cutQuestionContextPdf: QuestionContextPdfCutter;
   recordAiProviderCall: AiProviderCallRecorder;
   perExtractionCostWarningThresholdPaisa: number;
 }
@@ -135,6 +191,8 @@ export type ExtractMaterialsErrorCode =
   | "MARK_SCHEME_EXTRACTION_FAILED"
   | "MARK_SCHEME_EXTRACTION_INVALID_OUTPUT"
   | "MARK_SCHEME_ALIGNMENT_FAILED"
+  | "CONTEXT_PDF_CUT_FAILED"
+  | "CONTEXT_PDF_INVALID_OUTPUT"
   | "AI_PROVIDER_CALL_RECORD_FAILED";
 
 interface ErrorMeta {
@@ -189,6 +247,16 @@ const ERROR_META: Record<ExtractMaterialsErrorCode, ErrorMeta> = {
     retryable: true,
     message: "Mark scheme extraction could not be aligned to the extracted questions.",
   },
+  CONTEXT_PDF_CUT_FAILED: {
+    caller_fault: false,
+    retryable: true,
+    message: "Question context PDF could not be created.",
+  },
+  CONTEXT_PDF_INVALID_OUTPUT: {
+    caller_fault: false,
+    retryable: true,
+    message: "Question context PDF output is invalid.",
+  },
   AI_PROVIDER_CALL_RECORD_FAILED: {
     caller_fault: false,
     retryable: true,
@@ -214,12 +282,6 @@ export class ExtractMaterialsError extends Error {
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const MATERIAL_PDF_PAGE_MIME_TYPES = new Set<MaterialPdfPageMimeType>([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-]);
-
 const AI_CALL_STATUSES = new Set<MaterialExtractionAiCallStatus>([
   "succeeded",
   "invalid_output",
@@ -235,15 +297,18 @@ export async function extractMaterials(
   validateDependencies(deps);
 
   const [questionPaper, markScheme] = await Promise.all([
-    loadMaterialPdf("question_paper", normalizedInput.question_paper_storage_path, normalizedInput, deps),
-    loadMaterialPdf("mark_scheme", normalizedInput.mark_scheme_storage_path, normalizedInput, deps),
+    loadMaterialOcr("question_paper", normalizedInput.question_paper_storage_path, normalizedInput, deps),
+    loadMaterialOcr("mark_scheme", normalizedInput.mark_scheme_storage_path, normalizedInput, deps),
   ]);
 
-  const questionExtraction = await callQuestionExtractor(normalizedInput, deps, questionPaper);
+  const questionPaperOcrCall = await validateAndRecordOcrCall(deps, questionPaper.ocr_ai_call);
+  const markSchemeOcrCall = await validateAndRecordOcrCall(deps, markScheme.ocr_ai_call);
+
+  const questionSegmentation = await callQuestionSegmenter(normalizedInput, deps, questionPaper);
   const questionAiCall = await validateAiCallOrRecordInvalid(
     deps,
-    questionExtraction.ai_call,
-    "question_extraction",
+    questionSegmentation.ai_call,
+    "question_segmentation",
     "QUESTION_EXTRACTION_INVALID_OUTPUT",
   );
   if (questionAiCall.status !== "succeeded") {
@@ -256,14 +321,14 @@ export async function extractMaterials(
   }
 
   const normalizedQuestions = await normalizeQuestionDrafts(
-    questionExtraction.questions,
+    questionSegmentation.questions,
     questionPaper.page_count,
     deps,
     questionAiCall,
   );
   await recordAiCall(deps, questionAiCall);
 
-  const markSchemeExtraction = await callMarkSchemeExtractor(
+  const markSchemeSegmentation = await callMarkSchemeSegmenter(
     normalizedInput,
     deps,
     markScheme,
@@ -271,8 +336,8 @@ export async function extractMaterials(
   );
   const markSchemeAiCall = await validateAiCallOrRecordInvalid(
     deps,
-    markSchemeExtraction.ai_call,
-    "mark_scheme_extraction",
+    markSchemeSegmentation.ai_call,
+    "mark_scheme_segmentation",
     "MARK_SCHEME_EXTRACTION_INVALID_OUTPUT",
   );
   if (markSchemeAiCall.status !== "succeeded") {
@@ -285,33 +350,68 @@ export async function extractMaterials(
   }
 
   const markSchemes = await normalizeMarkSchemes(
-    markSchemeExtraction.mark_schemes,
+    markSchemeSegmentation.mark_schemes,
     normalizedQuestions,
     deps,
     markSchemeAiCall,
   );
   await recordAiCall(deps, markSchemeAiCall);
 
-  const questions = normalizedQuestions.map((question) => {
+  const contextRequests = normalizedQuestions.map((question) => ({
+    display_order: question.display_order,
+    question_number: question.question_number,
+    page_numbers: question.context_page_numbers ?? question.raw_page_numbers,
+    regions:
+      question.context_regions ??
+      (question.context_page_numbers ?? question.raw_page_numbers).map((pageNumber) => ({
+        page_number: pageNumber,
+        kind: "question" as const,
+      })),
+  }));
+  const contextDocuments = await cutQuestionContextPdfs(
+    normalizedInput,
+    deps,
+    contextRequests,
+    questionPaper.page_count,
+  );
+
+  const questions: ExtractedQuestion[] = [];
+  for (let index = 0; index < normalizedQuestions.length; index += 1) {
+    const question = normalizedQuestions[index];
+    const contextRequest = contextRequests[index];
+    const contextDocument = contextDocuments[index];
+    if (!question || !contextRequest || !contextDocument) {
+      throw new ExtractMaterialsError("CONTEXT_PDF_INVALID_OUTPUT");
+    }
+
     const normalizedQuestionNumber = normalizeQuestionNumber(question.question_number);
     const markSchemeText = markSchemes.byQuestionNumber.get(normalizedQuestionNumber);
     if (!markSchemeText) {
       throw new ExtractMaterialsError("MARK_SCHEME_ALIGNMENT_FAILED");
     }
 
-    return {
+    questions.push({
       display_order: question.display_order,
       question_number: question.question_number,
+      context_text: question.context_text ?? null,
       question_text: question.question_text,
       max_marks: question.max_marks,
       raw_page_numbers: question.raw_page_numbers,
+      context_page_numbers: contextRequest.page_numbers,
+      context_regions: contextRequest.regions,
+      context_document: contextDocument,
       mark_scheme_text: markSchemeText,
-    };
-  });
+    });
+  }
 
   const estimatedCostPaisa =
-    questionAiCall.estimated_cost_paisa + markSchemeAiCall.estimated_cost_paisa;
+    questionPaperOcrCall.estimated_cost_paisa +
+    markSchemeOcrCall.estimated_cost_paisa +
+    questionAiCall.estimated_cost_paisa +
+    markSchemeAiCall.estimated_cost_paisa;
   const costNeedsReview =
+    questionPaperOcrCall.estimated_cost_paisa > deps.perExtractionCostWarningThresholdPaisa ||
+    markSchemeOcrCall.estimated_cost_paisa > deps.perExtractionCostWarningThresholdPaisa ||
     questionAiCall.estimated_cost_paisa > deps.perExtractionCostWarningThresholdPaisa ||
     markSchemeAiCall.estimated_cost_paisa > deps.perExtractionCostWarningThresholdPaisa;
 
@@ -319,8 +419,8 @@ export async function extractMaterials(
     assignment_id: normalizedInput.assignment_id,
     questions,
     needs_review:
-      Boolean(questionExtraction.needs_review) ||
-      Boolean(markSchemeExtraction.needs_review) ||
+      Boolean(questionSegmentation.needs_review) ||
+      Boolean(markSchemeSegmentation.needs_review) ||
       normalizedQuestions.some((question) => question.needs_review === true) ||
       markSchemes.needsReview ||
       costNeedsReview,
@@ -357,9 +457,10 @@ function validateInput(input: ExtractMaterialsInput): ExtractMaterialsInput {
 function validateDependencies(deps: ExtractMaterialsDependencies): void {
   if (
     !deps ||
-    typeof deps.loadPdfPages !== "function" ||
-    typeof deps.extractQuestionStructure !== "function" ||
-    typeof deps.extractMarkSchemeText !== "function" ||
+    typeof deps.loadMaterialOcr !== "function" ||
+    typeof deps.segmentQuestionStructure !== "function" ||
+    typeof deps.segmentMarkSchemeText !== "function" ||
+    typeof deps.cutQuestionContextPdf !== "function" ||
     typeof deps.recordAiProviderCall !== "function" ||
     !isNonNegativeInteger(deps.perExtractionCostWarningThresholdPaisa)
   ) {
@@ -367,15 +468,15 @@ function validateDependencies(deps: ExtractMaterialsDependencies): void {
   }
 }
 
-async function loadMaterialPdf(
+async function loadMaterialOcr(
   fileKind: AssignmentMaterialKind,
   storagePath: string,
   input: ExtractMaterialsInput,
   deps: ExtractMaterialsDependencies,
-): Promise<LoadedMaterialPdf> {
-  let loaded: LoadedMaterialPdf;
+): Promise<LoadedMaterialOcrDocument> {
+  let loaded: LoadedMaterialOcrDocument;
   try {
-    loaded = await deps.loadPdfPages({
+    loaded = await deps.loadMaterialOcr({
       assignment_id: input.assignment_id,
       file_kind: fileKind,
       storage_path: storagePath,
@@ -385,12 +486,12 @@ async function loadMaterialPdf(
     throw loaderErrorToExtractMaterialsError(error);
   }
 
-  validateLoadedMaterialPdf(loaded, fileKind);
+  validateLoadedMaterialOcrDocument(loaded, fileKind);
   return loaded;
 }
 
-function validateLoadedMaterialPdf(
-  loaded: LoadedMaterialPdf,
+function validateLoadedMaterialOcrDocument(
+  loaded: LoadedMaterialOcrDocument,
   expectedKind: AssignmentMaterialKind,
 ): void {
   if (
@@ -399,7 +500,8 @@ function validateLoadedMaterialPdf(
     !isPositiveInteger(loaded.page_count) ||
     loaded.page_count > MATERIAL_PDF_PAGE_LIMIT ||
     !Array.isArray(loaded.pages) ||
-    loaded.pages.length !== loaded.page_count
+    loaded.pages.length === 0 ||
+    !isRecord(loaded.ocr_ai_call)
   ) {
     throw new ExtractMaterialsError(
       isRecord(loaded) &&
@@ -415,10 +517,10 @@ function validateLoadedMaterialPdf(
     if (
       !isRecord(page) ||
       !isPositiveInteger(page.page_number) ||
-      page.page_number > loaded.page_count ||
       seenPages.has(page.page_number) ||
-      !(page.image instanceof Uint8Array) ||
-      !MATERIAL_PDF_PAGE_MIME_TYPES.has(page.mime_type as MaterialPdfPageMimeType)
+      typeof page.markdown !== "string" ||
+      !isPositiveInteger(page.source_pdf_page_number) ||
+      page.source_pdf_page_number > loaded.page_count
     ) {
       throw new ExtractMaterialsError("PDF_UNREADABLE");
     }
@@ -426,13 +528,31 @@ function validateLoadedMaterialPdf(
   }
 }
 
-async function callQuestionExtractor(
+async function validateAndRecordOcrCall(
+  deps: ExtractMaterialsDependencies,
+  aiCall: MaterialExtractionAiCall,
+): Promise<MaterialExtractionAiCall> {
+  const validated = await validateAiCallOrRecordInvalid(
+    deps,
+    aiCall,
+    "ocr",
+    "PDF_UNREADABLE",
+  );
+  if (validated.status !== "succeeded") {
+    await recordAiCall(deps, validated);
+    throw new ExtractMaterialsError("PDF_UNREADABLE");
+  }
+  await recordAiCall(deps, validated);
+  return validated;
+}
+
+async function callQuestionSegmenter(
   input: ExtractMaterialsInput,
   deps: ExtractMaterialsDependencies,
-  questionPaper: LoadedMaterialPdf,
-): Promise<QuestionStructureExtractionResult> {
+  questionPaper: LoadedMaterialOcrDocument,
+): Promise<QuestionStructureSegmentationResult> {
   try {
-    return await deps.extractQuestionStructure({
+    return await deps.segmentQuestionStructure({
       assignment_id: input.assignment_id,
       pages: questionPaper.pages,
     });
@@ -441,14 +561,14 @@ async function callQuestionExtractor(
   }
 }
 
-async function callMarkSchemeExtractor(
+async function callMarkSchemeSegmenter(
   input: ExtractMaterialsInput,
   deps: ExtractMaterialsDependencies,
-  markScheme: LoadedMaterialPdf,
+  markScheme: LoadedMaterialOcrDocument,
   questions: ExtractedQuestionDraft[],
-): Promise<MarkSchemeTextExtractionResult> {
+): Promise<MarkSchemeTextSegmentationResult> {
   try {
-    return await deps.extractMarkSchemeText({
+    return await deps.segmentMarkSchemeText({
       assignment_id: input.assignment_id,
       pages: markScheme.pages,
       questions,
@@ -456,6 +576,46 @@ async function callMarkSchemeExtractor(
   } catch (error) {
     throw new ExtractMaterialsError("MARK_SCHEME_EXTRACTION_FAILED", { cause: error });
   }
+}
+
+async function cutQuestionContextPdfs(
+  input: ExtractMaterialsInput,
+  deps: ExtractMaterialsDependencies,
+  requests: DerivedContextPdfRequest[],
+  sourcePageCount: number,
+): Promise<QuestionContextDocument[]> {
+  let contextDocuments: QuestionContextDocument[];
+  try {
+    contextDocuments = await deps.cutQuestionContextPdf({
+      assignment_id: input.assignment_id,
+      source_storage_path: input.question_paper_storage_path,
+      documents: requests.map((request) => ({
+        display_order: request.display_order,
+        question_number: request.question_number,
+        page_numbers: [...request.page_numbers],
+        regions: request.regions.map((region) => cloneQuestionContextRegion(region)),
+      })),
+    });
+  } catch (error) {
+    throw new ExtractMaterialsError("CONTEXT_PDF_CUT_FAILED", { cause: error });
+  }
+
+  if (!Array.isArray(contextDocuments) || contextDocuments.length !== requests.length) {
+    throw new ExtractMaterialsError("CONTEXT_PDF_INVALID_OUTPUT");
+  }
+
+  return contextDocuments.map((contextDocument, index) => {
+    const request = requests[index];
+    if (!request) {
+      throw new ExtractMaterialsError("CONTEXT_PDF_INVALID_OUTPUT");
+    }
+    return validateQuestionContextDocument(
+      contextDocument,
+      request.page_numbers,
+      request.regions,
+      sourcePageCount,
+    );
+  });
 }
 
 async function normalizeQuestionDrafts(
@@ -479,8 +639,27 @@ async function normalizeQuestionDrafts(
 
     const questionNumber = trimmedString(question.question_number);
     const normalizedQuestionNumber = normalizeQuestionNumber(questionNumber);
+    const contextText = trimmedString(question.context_text);
     const questionText = trimmedString(question.question_text);
     const rawPageNumbers = normalizeRawPageNumbers(question.raw_page_numbers, pageCount);
+    const contextRegions =
+      question.context_regions === undefined
+        ? undefined
+        : normalizeQuestionContextRegions(question.context_regions, pageCount);
+    const contextPageNumbers = normalizeRawPageNumbers(
+      question.context_page_numbers === undefined
+        ? contextRegions === undefined
+          ? question.raw_page_numbers
+          : contextRegions.map((region) => region.page_number)
+        : question.context_page_numbers,
+      pageCount,
+    );
+    const derivedContextRegions =
+      contextRegions ??
+      contextPageNumbers.map((pageNumber) => ({
+        page_number: pageNumber,
+        kind: "question" as const,
+      }));
 
     if (
       !isPositiveInteger(question.display_order) ||
@@ -490,7 +669,14 @@ async function normalizeQuestionDrafts(
       questionNumbers.has(normalizedQuestionNumber) ||
       !questionText ||
       !isPositiveInteger(question.max_marks) ||
-      rawPageNumbers.length === 0
+      rawPageNumbers.length === 0 ||
+      contextPageNumbers.length === 0 ||
+      derivedContextRegions.length === 0 ||
+      !includesAllPageNumbers(contextPageNumbers, rawPageNumbers) ||
+      !includesAllPageNumbers(
+        contextPageNumbers,
+        derivedContextRegions.map((region) => region.page_number),
+      )
     ) {
       await recordInvalidOutput(deps, aiCall, "QUESTION_EXTRACTION_INVALID_OUTPUT");
     }
@@ -500,9 +686,12 @@ async function normalizeQuestionDrafts(
     normalizedQuestions.push({
       display_order: question.display_order,
       question_number: questionNumber,
+      ...(contextText ? { context_text: contextText } : {}),
       question_text: questionText,
       max_marks: question.max_marks,
       raw_page_numbers: rawPageNumbers,
+      context_page_numbers: contextPageNumbers,
+      context_regions: derivedContextRegions,
       ...(question.needs_review === true ? { needs_review: true } : {}),
     });
   }
@@ -562,6 +751,54 @@ async function normalizeMarkSchemes(
   return { byQuestionNumber, needsReview };
 }
 
+function validateQuestionContextDocument(
+  contextDocument: QuestionContextDocument,
+  requestedPageNumbers: number[],
+  requestedRegions: QuestionContextRegion[],
+  sourcePageCount: number,
+): QuestionContextDocument {
+  if (!isRecord(contextDocument)) {
+    throw new ExtractMaterialsError("CONTEXT_PDF_INVALID_OUTPUT");
+  }
+
+  const storagePath = trimmedString(contextDocument.storage_path);
+  const pageNumbers = normalizeRawPageNumbers(contextDocument.page_numbers, sourcePageCount);
+  const regions = normalizeQuestionContextRegions(contextDocument.regions, sourcePageCount);
+  const byteSize = optionalPositiveInteger(contextDocument.byte_size);
+  const sha256 =
+    typeof contextDocument.sha256 === "string" && isLowercaseSha256(contextDocument.sha256)
+      ? contextDocument.sha256
+      : undefined;
+
+  if (
+    !isSafeRelativeStoragePath(storagePath) ||
+    !isQuestionPaperContextStoragePath(storagePath) ||
+    contextDocument.source_file_kind !== "question_paper" ||
+    contextDocument.mime_type !== "application/pdf" ||
+    pageNumbers.length === 0 ||
+    !sameNumberArray(pageNumbers, requestedPageNumbers) ||
+    regions.length === 0 ||
+    !sameQuestionContextRegions(regions, requestedRegions) ||
+    !isPositiveInteger(contextDocument.page_count) ||
+    contextDocument.page_count !== requestedRegions.length ||
+    (contextDocument.byte_size !== undefined && byteSize === undefined) ||
+    (contextDocument.sha256 !== undefined && sha256 === undefined)
+  ) {
+    throw new ExtractMaterialsError("CONTEXT_PDF_INVALID_OUTPUT");
+  }
+
+  return {
+    storage_path: storagePath,
+    source_file_kind: "question_paper",
+    page_numbers: pageNumbers,
+    regions,
+    page_count: contextDocument.page_count,
+    mime_type: "application/pdf",
+    ...(byteSize !== undefined ? { byte_size: byteSize } : {}),
+    ...(sha256 !== undefined ? { sha256 } : {}),
+  };
+}
+
 async function recordInvalidOutput(
   deps: ExtractMaterialsDependencies,
   aiCall: MaterialExtractionAiCall,
@@ -591,7 +828,8 @@ async function validateAiCallOrRecordInvalid(
   operation: MaterialExtractionOperation,
   errorCode:
     | "QUESTION_EXTRACTION_INVALID_OUTPUT"
-    | "MARK_SCHEME_EXTRACTION_INVALID_OUTPUT",
+    | "MARK_SCHEME_EXTRACTION_INVALID_OUTPUT"
+    | "PDF_UNREADABLE",
 ): Promise<MaterialExtractionAiCall> {
   if (
     !isRecord(aiCall) ||
@@ -600,7 +838,7 @@ async function validateAiCallOrRecordInvalid(
     !trimmedString(aiCall.provider) ||
     !trimmedString(aiCall.model_id) ||
     !AI_CALL_STATUSES.has(aiCall.status as MaterialExtractionAiCallStatus) ||
-    !isNonNegativeInteger(aiCall.image_count) ||
+    !isNonNegativeInteger(aiCall.page_count) ||
     !isNonNegativeInteger(aiCall.estimated_cost_paisa) ||
     !isOptionalNonNegativeInteger(aiCall.input_token_count) ||
     !isOptionalNonNegativeInteger(aiCall.output_token_count) ||
@@ -622,7 +860,7 @@ async function validateAiCallOrRecordInvalid(
     ...(aiCall.output_token_count !== undefined
       ? { output_token_count: aiCall.output_token_count }
       : {}),
-    image_count: aiCall.image_count,
+    page_count: aiCall.page_count,
     estimated_cost_paisa: aiCall.estimated_cost_paisa,
     ...(aiCall.latency_ms !== undefined ? { latency_ms: aiCall.latency_ms } : {}),
   };
@@ -647,7 +885,7 @@ function sanitizedInvalidAiCall(
     status: "invalid_output",
     ...(inputTokenCount !== undefined ? { input_token_count: inputTokenCount } : {}),
     ...(outputTokenCount !== undefined ? { output_token_count: outputTokenCount } : {}),
-    image_count: isNonNegativeInteger(record.image_count) ? record.image_count : 0,
+    page_count: isNonNegativeInteger(record.page_count) ? record.page_count : 0,
     estimated_cost_paisa: isNonNegativeInteger(record.estimated_cost_paisa)
       ? record.estimated_cost_paisa
       : 0,
@@ -673,6 +911,102 @@ function normalizeRawPageNumbers(rawPageNumbers: unknown, pageCount: number): nu
   }
 
   return normalized.sort((a, b) => a - b);
+}
+
+function normalizeQuestionContextRegions(
+  rawRegions: unknown,
+  pageCount: number,
+): QuestionContextRegion[] {
+  if (!Array.isArray(rawRegions)) return [];
+
+  const normalized: QuestionContextRegion[] = [];
+  for (const rawRegion of rawRegions) {
+    if (!isRecord(rawRegion)) return [];
+
+    const pageNumber = rawRegion.page_number;
+    const kind = rawRegion.kind;
+    const label = trimmedString(rawRegion.label);
+    const clip = normalizePdfClipBox(rawRegion.clip);
+
+    if (
+      !isPositiveInteger(pageNumber) ||
+      pageNumber > pageCount ||
+      !isQuestionContextRegionKind(kind) ||
+      (rawRegion.clip !== undefined && clip === undefined)
+    ) {
+      return [];
+    }
+
+    normalized.push({
+      page_number: pageNumber,
+      kind,
+      ...(clip ? { clip } : {}),
+      ...(label ? { label } : {}),
+    });
+  }
+
+  return normalized;
+}
+
+function normalizePdfClipBox(rawClip: unknown): PdfClipBox | undefined {
+  if (rawClip === undefined) return undefined;
+  if (!isRecord(rawClip)) return undefined;
+
+  const { x0, y0, x1, y1 } = rawClip;
+  if (
+    !isFiniteNonNegativeNumber(x0) ||
+    !isFiniteNonNegativeNumber(y0) ||
+    !isFiniteNonNegativeNumber(x1) ||
+    !isFiniteNonNegativeNumber(y1) ||
+    x1 <= x0 ||
+    y1 <= y0
+  ) {
+    return undefined;
+  }
+
+  return { x0, y0, x1, y1 };
+}
+
+function cloneQuestionContextRegion(region: QuestionContextRegion): QuestionContextRegion {
+  return {
+    page_number: region.page_number,
+    kind: region.kind,
+    ...(region.clip ? { clip: { ...region.clip } } : {}),
+    ...(region.label ? { label: region.label } : {}),
+  };
+}
+
+function sameQuestionContextRegions(
+  left: QuestionContextRegion[],
+  right: QuestionContextRegion[],
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every((leftRegion, index) => {
+      const rightRegion = right[index];
+      return (
+        rightRegion !== undefined &&
+        leftRegion.page_number === rightRegion.page_number &&
+        leftRegion.kind === rightRegion.kind &&
+        leftRegion.label === rightRegion.label &&
+        samePdfClipBox(leftRegion.clip, rightRegion.clip)
+      );
+    })
+  );
+}
+
+function samePdfClipBox(left: PdfClipBox | undefined, right: PdfClipBox | undefined): boolean {
+  if (left === undefined || right === undefined) return left === right;
+  return left.x0 === right.x0 && left.y0 === right.y0 && left.x1 === right.x1 && left.y1 === right.y1;
+}
+
+function includesAllPageNumbers(container: number[], required: number[]): boolean {
+  const containerSet = new Set(container);
+  return required.every((pageNumber) => containerSet.has(pageNumber));
+}
+
+function sameNumberArray(left: number[], right: number[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
 function loaderErrorToExtractMaterialsError(error: unknown): ExtractMaterialsError {
@@ -701,6 +1035,11 @@ function isSafeRelativeStoragePath(value: string): boolean {
   return !value.split("/").some((segment) => segment === "..");
 }
 
+function isQuestionPaperContextStoragePath(value: string): boolean {
+  const segments = value.split("/");
+  return segments.includes("question-paper") && !segments.includes("mark-scheme");
+}
+
 function trimmedString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -709,8 +1048,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+function isQuestionContextRegionKind(value: unknown): value is QuestionContextRegionKind {
+  return value === "question" || value === "context_prelude" || value === "source_context";
+}
+
 function isPositiveInteger(value: unknown): value is number {
   return Number.isInteger(value) && typeof value === "number" && value > 0;
+}
+
+function isFiniteNonNegativeNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
 function isNonNegativeInteger(value: unknown): value is number {
@@ -721,6 +1068,14 @@ function isOptionalNonNegativeInteger(value: unknown): boolean {
   return value === undefined || isNonNegativeInteger(value);
 }
 
+function optionalPositiveInteger(value: unknown): number | undefined {
+  return isPositiveInteger(value) ? value : undefined;
+}
+
 function optionalNonNegativeInteger(value: unknown): number | undefined {
   return isNonNegativeInteger(value) ? value : undefined;
+}
+
+function isLowercaseSha256(value: string): boolean {
+  return /^[0-9a-f]{64}$/.test(value);
 }

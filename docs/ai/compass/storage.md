@@ -38,7 +38,7 @@ Answer-image buckets remain Block 25. Storage bucket policies are configured in 
 
 - `POST /api/v1/assignments/:id/upload-material` — mints signed upload URL via service role after RPC records path (Block 19).
 - Private buckets `assignment-question-papers`, `assignment-mark-schemes` (Block 19).
-- `packages/domain/src/assignments/index.ts` — `extractMaterials()` consumes QP/MS storage paths through an injected server-side PDF loader port (Block 20). The domain function never fetches Storage bytes directly.
+- `packages/domain/src/assignments/index.ts` — `extractMaterials()` consumes QP/MS storage paths through injected server-side OCR/loader ports and receives per-question mini-PDF descriptors from an injected QP-only cutter (Block 20). The domain function never fetches Storage bytes directly.
 - `packages/domain/src/storage/index.ts` — no verified domain symbols yet (placeholder).
 - `packages/integrations/src/storage/` — storage provider adapter (not yet implemented).
 
@@ -68,7 +68,7 @@ Answer-image buckets remain Block 25. Storage bucket policies are configured in 
 - **Pre-grading hash verification is mandatory** (Block 28, required before July 2026 launch). Before sending any file to the AI provider, the worker must: fetch bytes from Storage, compute SHA-256, compare against the stored hash. Mismatch = security event; do NOT proceed to grading.
 - **Signed download URL TTL is 2 minutes** for sensitive read surfaces (student answer evidence, mark schemes, admin evidence) — not the Supabase default 60 min. Block 19 assignment-material **upload** URLs use the SDK default upload-token TTL; do not shorten them to the download TTL class.
 - **Storage metadata rows are durable state**; byte access is always a separate authorization problem. Never use JSONB paths on a parent row for signed URL authorization — use the dedicated `answer_upload_images` or `self_practice_answer_images` tables.
-- **Block 20 extraction is path-in, loader-port-out.** `extractMaterials()` validates that paths are relative and non-URL, but ownership/prefix authorization and byte fetching stay with the future server-side storage loader. The loader must enforce private-byte access and the 30-page cap before AI extraction.
+- **Block 20 extraction is path-in, context-document-out.** `extractMaterials()` validates that input and derived paths are relative and non-URL, but ownership/prefix authorization, byte fetching, OCR, and PDF cutting stay with future server-side adapters. Per-question `context_document` PDFs are clipped from ordered `context_regions` in the question-paper PDF, including required embedded source-context regions, and should live under the existing question-paper material space (for example `question-paper/derived/...pdf`). Mark-scheme PDFs must never be cut into student-visible derived documents.
 - **Orphan cleanup** (`cleanup_orphan_storage` worker job type exists in `worker_jobs`) is planned for a later block. The job type is registered in the `worker_jobs.job_type` CHECK constraint now.
 
 ## common_modification_recipes
