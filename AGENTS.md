@@ -16,18 +16,16 @@ Cursor-specific behaviour is enforced by `.cursor/rules/bujhchi-blocks.mdc` (alw
 
 ## Current state
 
-- **Committed blocks:** 01–16 (through web/mobile login, teacher batch create, and join-code rotation).
-- **Block 17:** Student join + teacher accept/reject + enrollment events — complete locally, uncommitted. `POST /api/v1/enrollments/join`, `:id/accept`, `:id/reject`; migration `016_enrollment_join_respond_rpc.sql`; `apps/web/tests/enrollments.test.ts` (11) + full web suite (46). Opus-planned; Kimi review attempts through `opencode` timed out during final Codex audit.
-- **Block 18:** Enrollment backfill worker — complete locally, uncommitted. Migration `017_enrollment_backfill_rpc.sql`; `apps/worker` run-once backfill (`pnpm --filter apps-worker backfill:once`); `apps/worker/tests/enrollment-backfill.test.ts` (9). Opus-planned; Kimi review attempts through `opencode` timed out, but Docker-backed reset, worker tests, RLS regressions, typegen, and run-once validation are green locally.
-- **Block 19:** Assignment create + PDF upload — complete locally, uncommitted. `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`; migration `018_assignment_create_material.sql`; private buckets `assignment-question-papers` / `assignment-mark-schemes`; `apps/web/tests/assignments.test.ts` (8) + full web suite (54). Opus-planned; Kimi plan review via `opencode` timed out with no output; implementation validated locally (db reset, typegen, web tests, `rls:11`, `typecheck`, `check:docs`).
-- **Next:** Block 20 (Question extraction from PDF), 🔴 Rigorous.
+- **Committed blocks:** 01–20 (through question + mark scheme extraction contract). Blocks 17–19 were committed and pushed in `8ddf5b4 feat: complete blocks 17 through 19`; Block 20 is completed in the current block commit.
+- **Block 20:** Question + mark scheme extraction from PDFs — complete. Adds `extractMaterials()` in `packages/domain/src/assignments/` as a pure domain orchestrator with injected PDF loader, AI extraction, and audit ports; enforces the 30-page cap, model-output validation, mark-scheme alignment, safe error taxonomy, cost aggregation, and provider-call audit semantics. Kimi spec audit, liveness review, and critical safety review passed after fixes; Claude spec call was attempted but blocked by local session limit.
+- **Next:** Block 21 (Teacher confirms questions), 🟢 Lean.
 - **Launch targets:** July 23 2026 teacher beta · August 15 2026 student self-practice.
 
 Update this section after each accepted block. Don't let it go stale.
 
 ## Cursor handoff
 
-`docs/workflows/cursor-handoff-blocks-14-18.md` covers Blocks 17-18. Blocks 14–16 are complete and committed in the current block batch; do not rerun them.
+`docs/workflows/cursor-handoff-blocks-14-18.md` covers Blocks 17-18. Blocks 14–18 are complete and committed; do not rerun them.
 
 ## Repo shape
 

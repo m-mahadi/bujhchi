@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-01 @ block-19
+# Last updated: 2026-06-01 @ block-20
 # ---
 
 surfaces:
@@ -529,6 +529,24 @@ surfaces:
       - module: api:POST /api/v1/assignments/:id/upload-material
         critical: true
       - module: packages/domain assignments extractMaterials (Block 20)
+        critical: true
+
+  "@bujhchi/domain:extractMaterials":
+    status: stable
+    description: "Pure domain orchestrator for Block 20 question + mark-scheme extraction. Enforces 30-page cap, validates/aligned model output, aggregates cost, and requires injected AI-call audit recording; does not import DB/storage/provider clients."
+    defined_in: packages/domain/src/assignments/index.ts
+    consumers:
+      - module: packages/domain/tests/extract-materials.test.ts
+        fields_used: [ExtractMaterialsInput, ExtractMaterialsResult, ExtractMaterialsError, ExtractMaterialsDependencies]
+        critical: true
+      - module: web teacher question confirmation (Block 21)
+        fields_used: [questions, needs_review, pages_processed, estimated_cost_paisa]
+        critical: true
+      - module: assignment publish snapshots (Block 22)
+        fields_used: [questions.question_number, questions.question_text, questions.max_marks, questions.raw_page_numbers, questions.mark_scheme_text]
+        critical: true
+      - module: self-practice session parse (Block 42)
+        fields_used: [questions, needs_review, estimated_cost_paisa]
         critical: true
 
   # Web session pages (Block 14)

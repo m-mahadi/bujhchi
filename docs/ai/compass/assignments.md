@@ -3,11 +3,11 @@
 owner: Monir
 lifecycle: active
 blast_radius_unit: assignment authoring, publishing, and delivery snapshots
-last_verified: 2026-06-01 @ block-19
+last_verified: 2026-06-01 @ block-20
 
 ## purpose
 
-Owns reusable assignment content, delivery rules, frozen snapshots, deadlines, and assignment processing state transitions.
+Owns reusable assignment content, material extraction contracts, delivery rules, frozen snapshots, deadlines, and assignment processing state transitions.
 
 ## schema_tables
 
@@ -36,7 +36,7 @@ Key constraints:
 - `POST /api/v1/assignments/:id/upload-material` — teacher Bearer provision signed PDF upload URL + record path (Block 19).
 - `public.teacher_create_assignment(...)` — SECURITY DEFINER RPC; inserts draft row with NULL storage paths.
 - `public.teacher_record_assignment_material(...)` — SECURITY DEFINER RPC; records server-derived storage path after ownership + prefix checks.
-- `packages/domain/src/assignments/index.ts` — no verified domain symbols yet (placeholder).
+- `packages/domain/src/assignments/index.ts` — `extractMaterials()` pure domain orchestrator (Block 20). Takes assignment id + QP/MS storage paths plus injected PDF loader, question extractor, mark-scheme extractor, and AI-call audit recorder. Returns teacher-reviewable `ExtractMaterialsResult` with non-empty per-question `mark_scheme_text`.
 - DB tables in `003_assignments.sql` are the current stable surface.
 - Raw assignment tables remain admin-support visible only through authenticated RLS. Teacher/student assignment and delivery reads must use future sanitized API/RPC surfaces, not direct table access. Block 19 preserves hard-deny teacher SELECT on raw `assignments`.
 
@@ -63,6 +63,8 @@ Key constraints:
 - `packages/db/tests/smoke-08.mjs`
 - `packages/db/tests/rls-11.mjs`
 - `packages/domain/src/assignments/index.ts`
+- `packages/domain/tests/extract-materials.test.ts`
+- `docs/workflows/block-20-question-mark-scheme-extraction-mini-spec.md`
 - `design/11-database-schema.md` §3–4 Assignments and deliveries
 - `design/12-rls-design.md`
 
@@ -73,6 +75,9 @@ Key constraints:
 - **Block 11 enforces delivery immutability in the database.** Once a delivery exists, assignment content/question fields are blocked from mutation; after publish, `questions_snapshot` is immutable.
 - **Raw delivery rows are not the student/teacher API.** Block 11 intentionally grants normal users no direct `assignments`, `assignment_questions`, or `assignment_deliveries` access. Future blocks must expose sanitized views/RPCs deliberately.
 - **Mark scheme is separated into `delivery_grading_snapshot`** (in `005_processing.sql`) for column-level access control. Students must never see mark scheme text. Block 22 writes both snapshots atomically.
+- **`extractMaterials()` is pure domain orchestration.** It has zero DB/storage/provider imports and uses injected ports for PDF loading, AI extraction, and `ai_provider_calls` audit recording. Future adapters own Supabase Storage, PDF rendering, Vertex/Gemini calls, and DB writes.
+- **Block 20 enforces the material extraction contract before persistence.** Both PDFs are capped at 30 pages, model output is normalized and validated, each question must have aligned non-empty mark-scheme text, and invalid output fails closed with `ExtractMaterialsError` rather than returning partial extraction.
+- **Block 20 returns mark-scheme text only for teacher-review/worker flows.** It is not student-safe; Block 22 must continue writing question text/marks to `questions_snapshot` and mark schemes only to `delivery_grading_snapshot`.
 - **Class Diagnosis is a stable snapshot**, not a live query. `class_diagnosis_snapshot` is generated once after grading (Block 30) and stored. Admin regeneration (`admin_regenerate_class_diagnosis()`) must write the prior snapshot to `class_diagnosis_snapshot_history` first.
 - **`held` delivery status is derived** from the latest active `batch_processing_runs.status`. The two must be kept in sync; do not update one without the other.
 - **`private.lock_assignment_delivery(uuid)`** (migration 017) is the shared transaction-scoped advisory lock for any workflow mutating delivery participation. Block 18 backfill, Block 22 publish, and Block 26 close all acquire it in ascending delivery `id` order and re-check status/deadline after the lock.
@@ -82,6 +87,7 @@ Key constraints:
 
 - Check delivery snapshot rules before changing assignment editing behavior.
 - Keep assignment public surfaces separate from storage and grading adapters.
+- When wiring Block 21/22, persist `extractMaterials()` output through controlled server/worker code; do not write raw assignment tables from clients.
 - Update the consumer registry when stable delivery or assignment exports change.
 
 ## what_breaks_if_wrong

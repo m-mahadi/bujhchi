@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 19 complete locally; Block 20 is next (🔴 Rigorous)
+## Current position: Block 20 complete; Block 21 is next (🟢 Lean)
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–16 are committed; Blocks 17–19 are complete locally (uncommitted); Block 20 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–20 are committed; Block 21 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -69,11 +69,11 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 14 | Login + session (web) | 🟢 | ✅ | `/login`, `/teacher/home`, `/student/home`, `@supabase/ssr` session, `apps/web/tests/auth-login.test.ts` |
 | 15 | Login + session (Expo) | 🟢 | ✅ | Expo login, SecureStore session, `getAccessToken()`, dev-only scanner gate |
 | 16 | Batch create + join code | 🟡 | ✅ | `POST /api/v1/batches`, `POST /api/v1/batches/:id/regenerate-join-code`, `015_batch_join_code_rpc.sql`, `apps/web/tests/batches.test.ts` |
-| 17 | Student join + teacher accept/reject + enrollment events | 🟡 | 🏁 | `POST /api/v1/enrollments/join`, `:id/accept`, `:id/reject`, `016_enrollment_join_respond_rpc.sql`, `apps/web/tests/enrollments.test.ts` |
-| 18 | Enrollment backfill worker | 🟡 | 🏁 | `apps/worker` enrollment backfill run-once, `017_enrollment_backfill_rpc.sql`, `apps/worker/tests/enrollment-backfill.test.ts` |
-| 19 | Assignment create + PDF upload | 🟡 | 🏁 | `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`, `018_assignment_create_material.sql`, `apps/web/tests/assignments.test.ts` |
-| 20 | Question + mark scheme extraction from PDFs | 🔴 | ➡️ | `extractMaterials()` in `packages/domain/src/assignments/` |
-| 21 | Teacher confirms questions (web) | 🟢 | ⬜ | Question review screen + `POST /api/v1/assignments/:id/confirm-questions` |
+| 17 | Student join + teacher accept/reject + enrollment events | 🟡 | ✅ | `POST /api/v1/enrollments/join`, `:id/accept`, `:id/reject`, `016_enrollment_join_respond_rpc.sql`, `apps/web/tests/enrollments.test.ts` |
+| 18 | Enrollment backfill worker | 🟡 | ✅ | `apps/worker` enrollment backfill run-once, `017_enrollment_backfill_rpc.sql`, `apps/worker/tests/enrollment-backfill.test.ts` |
+| 19 | Assignment create + PDF upload | 🟡 | ✅ | `POST /api/v1/assignments`, `POST /api/v1/assignments/:id/upload-material`, `018_assignment_create_material.sql`, `apps/web/tests/assignments.test.ts` |
+| 20 | Question + mark scheme extraction from PDFs | 🔴 | ✅ | `extractMaterials()` pure domain contract + tests in `packages/domain/src/assignments/` |
+| 21 | Teacher confirms questions (web) | 🟢 | ➡️ | Question review screen + `POST /api/v1/assignments/:id/confirm-questions` |
 | 22 | Publish delivery + create submission slots | 🔴 | ⬜ | `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` |
 | 23 | Student dashboard + question view (mobile) | 🟢 | ⬜ | Expo screens: delivery list + question view |
 | 24 | Answer image capture (mobile) | 🟢 | ⬜ | Expo camera screen, reuses Block 03 scanner |

@@ -52,6 +52,8 @@ Live under `supabase/migrations/` at the repo root (NOT under `packages/db/supab
 | `017_enrollment_backfill_rpc.sql` | 18 | `lock_assignment_delivery()`, `delete_queue_message()`, `backfill_enrollment_submissions()` RPCs |
 | `018_assignment_create_material.sql` | 19 | Private buckets `assignment-question-papers` / `assignment-mark-schemes`; nullable assignment storage paths; `teacher_create_assignment()`, `teacher_record_assignment_material()` RPCs |
 
+Block 20 adds no migration. Question + mark scheme extraction lives in `packages/domain/src/assignments/index.ts` as a pure `extractMaterials()` contract with injected PDF/AI/audit ports.
+
 The full schema reference and per-table compass live at `docs/ai/block-status.md` and `docs/ai/compass/<module>.md`.
 
 ## Smoke tests

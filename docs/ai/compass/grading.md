@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: fake_complete
 blast_radius_unit: grading correctness, teacher-visible feedback, and AI cost
-last_verified: 2026-05-31 @ block-12
+last_verified: 2026-06-01 @ block-20
 
 ## purpose
 
@@ -36,6 +36,9 @@ Runtime package:
 
 Domain module (placeholder):
 - `packages/domain/src/grading/index.ts` — no verified symbols yet
+
+Paper extraction contract:
+- `packages/domain/src/assignments/index.ts` — `extractMaterials()` defines Block 20's AI-adjacent paper-structure extraction contract. It uses injected extractor ports and `MaterialExtractionAiCall` audit metadata with `feature: "paper_structure_extraction"`; no runtime provider adapter is implemented here.
 
 ## allowed_dependencies
 
@@ -75,6 +78,7 @@ Domain module (placeholder):
 - **Fakes must pass the same contract harness as real adapters.** Block 12 added reusable Grader and CreditChecker contract suites. Blocks 34 and 36 must run the same suites against real implementations.
 - **`fakeGrade` is deterministic and deliberately boring.** No random/time/provider/DB reads. Valid image input gets `floor(max_marks * 0.7)`, no images gets `blank`, and invalid max marks gets `system_failure`.
 - **Per-teacher feature flag for real grading** (Block 36). Roll out canary-style; the kill switch `AI_GRADING_KILL_SWITCH=true` routes all jobs to `dead_letter`.
+- **Block 20 paper extraction is not grading.** It does not call `grade()`, award marks, or create `grade_results`; it only extracts question structure and per-question mark-scheme text for teacher review. Its AI calls still need cost/audit tracking through `ai_provider_calls` via an injected recorder.
 
 ## common_modification_recipes
 
