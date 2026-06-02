@@ -3260,6 +3260,22 @@ export type Database = {
           vt: string
         }[]
       }
+      student_finalize_answer_upload: {
+        Args: { p_answer_upload_id: string; p_pages_uploaded: number }
+        Returns: {
+          answer_upload_id: string
+          status: string
+        }[]
+      }
+      student_initiate_answer_upload: {
+        Args: { p_page_count: number; p_submission_answer_id: string }
+        Returns: {
+          answer_upload_id: string
+          answer_upload_image_id: string
+          page_order: number
+          storage_path: string
+        }[]
+      }
       student_join_batch_by_code: {
         Args: { p_join_code: string }
         Returns: {

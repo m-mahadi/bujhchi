@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-06-02 @ block-22
+last_verified: 2026-06-02 @ block-25
 
 ## purpose
 
@@ -41,6 +41,7 @@ Key constraints on submissions:
 
 - `packages/domain/src/submissions/index.ts` — no verified domain symbols yet (placeholder).
 - `POST /api/v1/assignments/:id/deliver` — assignment publish surface that creates initial `not_started` submission and answer slots for active enrollments (Block 22).
+- `POST /api/v1/uploads/initiate` + `POST /api/v1/uploads/:id/finalize` — student Bearer two-step direct-to-Storage answer upload (Block 25). Backed by `student_initiate_answer_upload` / `student_finalize_answer_upload` RPCs (migration 021) and the private `answer-images` bucket. Server creates the rows and signs URLs; image bytes never pass through the server.
 - DB tables in `004_submissions.sql` and `005_processing.sql` are the current stable surface.
 - Block 11 RLS exposes only coarse owner-scoped raw rows: students/active-plan teachers can read `submissions` and safe `answer_uploads` columns; mixed-sensitive answer slots, raw images, raw grade results, internals, jobs, AI call rows, and upload diagnostic columns stay admin/service only.
 
@@ -78,7 +79,8 @@ Key constraints on submissions:
 - **`grade_results_internal` has no authenticated RLS.** It is service-role-only. Even the teacher cannot read `raw_model_output` or `confidence_score` through the API.
 - **Raw `grade_results` is admin-only in Block 11.** Students and teachers do not read the base table directly, even after release. Future result screens must use a sanitized read surface that excludes internal/provider evidence.
 - **Owner columns are database-enforced.** Block 11 triggers reject submissions, answers, uploads, images, and grade results whose denormalized `teacher_id`, `batch_id`, `student_id`, or `max_marks` drift from their parent rows.
-- **Answer image storage evidence is immutable.** `answer_upload_images.storage_path` and `sha256` cannot be changed after insert.
+- **Answer image storage evidence is immutable.** `answer_upload_images.storage_path` and `sha256` cannot be changed after insert. Block 25 sets `storage_path` once at `initiate` (the planned per-page object key) and never updates it.
+- **Block 25 upload is server-mediated, direct-to-Storage.** Students have no INSERT on `answer_uploads`/`answer_upload_images`; the `student_initiate_answer_upload` RPC (security definer, called with the student JWT) creates the rows after an ownership check, and the API mints signed upload URLs with the service role. Bytes go device→Storage; the bucket enforces the 2 MiB / JPEG-PNG cap. `initiate` supersedes the prior `is_current` upload so the single-current partial unique index holds (advisory lock serializes races).
 - **`answer_uploads` is column-limited for authenticated users.** Students/teachers can see owner/current/timestamp metadata, but not `outcome_type`, `outcome_message`, or `grading_error` through the raw table.
 - **`results_released_at` is enforced by a DB trigger**, not just application discipline. Inserting or updating with a non-null `results_released_at` when the parent submission is not `results_ready` will raise an exception. Once set, it is immutable.
 - **`batch_processing_runs` UNIQUE on `assignment_delivery_id` is a full unique**, not partial. Only one run ever per delivery. Retries (e.g., after `failed_system_error`) update the existing row in-place (`retry_count++`). A second insert for the same delivery will conflict.

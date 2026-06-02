@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-02 @ block-23
+# Last updated: 2026-06-02 @ block-25
 # ---
 
 surfaces:
@@ -591,6 +591,36 @@ surfaces:
       - module: future teacher delivery UI
         critical: true
       - module: future mobile/student delivery read surfaces (Block 23)
+        critical: true
+
+  "api:POST /api/v1/uploads/initiate":
+    status: stable
+    description: "Student Bearer-auth two-step answer upload, step 1 (Block 25). Idempotency-Key required. Verifies the caller owns the submission_answer; supersedes the current upload; creates answer_uploads + per-page answer_upload_images rows via student_initiate_answer_upload RPC; returns answer_upload_id + per-page short-lived signed upload URLs (answer-images bucket). page_count capped 1..10."
+    defined_in: apps/web/src/app/api/v1/uploads/initiate/route.ts
+    consumers:
+      - module: apps/web/tests/uploads.test.ts (authored by Codex, blinded)
+        critical: true
+      - module: apps/mobile answer upload (Block 25/24 CapturedAnswer → upload)
+        critical: true
+
+  "api:POST /api/v1/uploads/:id/finalize":
+    status: stable
+    description: "Student Bearer-auth two-step answer upload, step 2 (Block 25). Idempotency-Key required. Verifies the caller owns the answer_upload; via student_finalize_answer_upload RPC marks uploaded_at and flips the submission answer to 'uploaded'. Returns { answer_upload_id, status: 'uploaded' }."
+    defined_in: apps/web/src/app/api/v1/uploads/[id]/finalize/route.ts
+    consumers:
+      - module: apps/web/tests/uploads.test.ts (authored by Codex, blinded)
+        critical: true
+      - module: apps/mobile answer upload (Block 25)
+        critical: true
+
+  "db:student_initiate_answer_upload / student_finalize_answer_upload":
+    status: stable
+    description: "SECURITY DEFINER RPCs (migration 021). Initiate: ownership-checked supersede + create answer_uploads + answer_upload_images, returns rows to sign. Finalize: mark current upload uploaded + set submission_answers.status='uploaded' (idempotent). Storage: private answer-images bucket (JPEG/PNG, 2 MiB)."
+    defined_in: supabase/migrations/021_answer_upload.sql
+    consumers:
+      - module: api:POST /api/v1/uploads/initiate
+        critical: true
+      - module: api:POST /api/v1/uploads/:id/finalize
         critical: true
 
   "api:GET /api/v1/student/deliveries":

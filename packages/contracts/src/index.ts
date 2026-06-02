@@ -84,3 +84,16 @@ export type {
   StudentDeliveryListResponse,
   StudentDeliveryQuestion,
 } from "./student";
+export {
+  parseFinalizeUploadRequest,
+  parseInitiateUploadRequest,
+} from "./uploads";
+export type {
+  FinalizeUploadParseResult,
+  FinalizeUploadRequest,
+  FinalizeUploadResponse,
+  InitiateUploadParseResult,
+  InitiateUploadRequest,
+  InitiateUploadResponse,
+  InitiateUploadUrl,
+} from "./uploads";

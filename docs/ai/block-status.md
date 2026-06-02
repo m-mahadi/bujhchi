@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 24 validated (🏁, not committed); Block 25 is next
+## Current position: Block 25 validated (🏁, not committed); Block 26 is next
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–23 are committed (Block 23 = `9865289 block 23 done`); Block 24 (answer image capture, mobile) is validated locally and awaiting commit; Block 25 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–24 are committed (Block 24 = `847a9a6 block 24`); Block 25 (answer upload to storage, signed URLs) is validated locally and awaiting commit; Block 26 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -77,8 +77,8 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 22 | Publish delivery + create submission slots | 🔴 | ✅ | `020_assignment_deliver.sql`, `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` + slots |
 | 23 | Student dashboard + question view (mobile) | 🟢→🟡 | 🏁 | Sanitized `GET /api/v1/student/deliveries[/:id]`, Expo `StudentDashboardScreen` + `QuestionViewScreen`; escalated to Standard (added student read API) |
 | 24 | Answer image capture (mobile) | 🟢 | 🏁 | `AnswerCaptureScreen` (1-4 pages via Block 03 `DocumentScannerPort`, review/reorder/delete, 2 MB/page cap), `CapturedAnswer` in-memory; reached from Block 23 upload button |
-| 25 | Answer upload to storage (signed URLs) | 🟡 | ➡️ | `POST /api/v1/uploads/initiate`, `POST /api/v1/uploads/:id/finalize` |
-| 26 | Submit + reopen + deadline auto-submit worker | 🟡 | ⬜ | `POST /api/v1/submissions/:id/submit`, pg_cron auto-submit, `delivery_events` queue |
+| 25 | Answer upload to storage (signed URLs) | 🟡→🔴 | 🏁 | `POST /api/v1/uploads/initiate` + `/:id/finalize`, migration `021` (`answer-images` bucket + initiate/finalize RPCs); hybrid Standard+Rigorous — Codex authored blinded tests, Kimi reviewed |
+| 26 | Submit + reopen + deadline auto-submit worker | 🟡 | ➡️ | `POST /api/v1/submissions/:id/submit`, pg_cron auto-submit, `delivery_events` queue |
 | 27 | Processing worker (with adapters) | 🔴 | ⬜ | `ProcessingWorker` class, calls `enqueue_grading_job()` DB function |
 | 28 | Grading dispatch worker + release-when-done | 🔴 | ⬜ | `GradingWorker` class, writes `grade_results` + `grade_results_internal` |
 | 29 | Full Results screen (web) | 🟢 | ⬜ | Teacher web table: per-student-per-question marks |
@@ -146,6 +146,8 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `017_enrollment_backfill_rpc.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `018_assignment_create_material.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `019_assignment_confirm_questions.sql` | _(no tables — alters `assignment_questions`; see Functions, triggers, and queues below)_ |
+| `020_assignment_deliver.sql` | _(no tables — see Functions, triggers, and queues below)_ |
+| `021_answer_upload.sql` | _(no tables — `answer-images` storage bucket + RPCs; see Functions, triggers, and queues below)_ |
 
 This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
 
@@ -169,6 +171,7 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **018:** Assignment create + material upload (Block 19). Storage buckets: `assignment-question-papers`, `assignment-mark-schemes` (private, PDF-only, 20 MiB). Schema: `assignments.qp_storage_path` and `ms_storage_path` nullable until upload. Functions: `public.teacher_create_assignment(...)`, `public.teacher_record_assignment_material(...)`.
 - **019:** Teacher confirm questions (Block 21). Columns: `assignment_questions.question_text`, `assignment_questions.question_context` (JSONB). Function: `public.teacher_confirm_assignment_questions(uuid, jsonb)` — replaces question rows, sets `assignments.status = ready`, `extraction_status = confirmed`, `total_max_marks` from selected questions; re-derives per-question context from `draft_extraction` by `question_number` with draft-order fallback; maps API `mark_scheme_text` → `rubric_notes`.
 - **020:** Assignment publish delivery (Block 22). Function: `public.teacher_deliver_assignment(uuid, uuid, timestamptz)` — active-plan owning teacher publishes a ready+confirmed assignment to an active owned batch, writes student-safe object-form `questions_snapshot`, writes worker/teacher-only `delivery_grading_snapshot`, and creates `not_started` submissions + selected-question answer slots atomically. Trigger: `private.prevent_assignment_question_insert_delete_after_delivery()` blocks post-delivery `assignment_questions` insert/delete replacement.
+- **021:** Answer upload signed URLs (Block 25). Storage bucket: `answer-images` (private, JPEG/PNG, 2 MiB/object — no read policy so unauthenticated GET → 403). Functions: `public.student_initiate_answer_upload(uuid, integer)` — ownership-checked, supersedes the current upload, inserts a new `answer_uploads` + per-page `answer_upload_images` rows, returns rows to sign; `public.student_finalize_answer_upload(uuid, integer)` — marks the owned current upload `uploaded_at` and flips the parent `submission_answers.status` to `uploaded` (idempotent).
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger
