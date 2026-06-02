@@ -2,24 +2,25 @@
 
 You are working in `D:\bujhchi`, a teacher-led AI assessment platform for O/A-Level batches.
 
-Read `AGENTS.md` first. It is the shared agent entry point and remains the source of truth for current block state, tool roles, repo shape, and validation commands. This file only adapts those rules for Claude Code.
+Read `AGENTS.md` first. It is the shared agent entry point and remains the source of truth for current block state, tool roles, repo shape, and validation commands. This file adapts those rules for Claude Code.
+
+For block-shaped work, also use the project-local Claude skill:
+
+- `.claude/skills/bujhchi-block-workflow/SKILL.md`
+
+If Claude Code does not auto-load project skills, read that file manually before planning or editing.
 
 ## Current Baseline
 
-- Latest committed baseline: Blocks 01-25 complete (`19642df block 25 done`) plus follow-up upload lifecycle/docs hardening.
-- Blocks 01-25 are committed.
-- Block 21, "Teacher confirms questions (web)", is committed in `475ecb0`.
-- Block 22, "Publish delivery + create submission slots", is committed in `e0ea504`.
-- Block 23, "Student dashboard + question view (mobile)", is committed in `9865289`.
-- Block 24, "Answer image capture (mobile)", is committed in `847a9a6`.
-- Block 25, "Answer upload to storage (signed URLs)", is committed in `19642df` plus follow-up hardening.
-- Block 26, "Submit + reopen + deadline auto-submit worker" (🟡 Standard), is next.
-- Always run `git status --short` and `git log -1 --oneline` before planning or editing.
-- Never overwrite, revert, or "clean up" dirty files unless Monir explicitly asks. Treat them as active work from Cursor, Codex, or Monir.
+- Latest committed baseline: `9a2f893 block 26 done`.
+- Blocks 01-26 are committed.
+- Block 27, "Processing worker (with adapters)", is next and is Rigorous.
+- Always run `git pull origin main`, `git status --short --branch`, and `git log -1 --oneline` before planning or editing when Monir asks to start a block.
+- Never overwrite, revert, or clean up dirty files unless Monir explicitly asks. Treat them as active work from Cursor, Codex, Claude, or Monir.
 
 ## Load Order
 
-For any block-shaped work, read only the smallest useful set:
+For any block-shaped work, read the smallest useful set in this order:
 
 1. `AGENTS.md`
 2. `docs/ai/block-status.md`
@@ -36,42 +37,80 @@ Do not read `reference/` unless Monir explicitly asks to mine prototypes or past
 
 ## Claude's Role
 
-Claude is useful here as a planner, spec critic, careful implementer for explicitly delegated work, and recovery assistant. It is not the final approver.
+Claude is useful here as a planner, spec critic, carefully delegated implementer, and recovery assistant. It is not the final approver.
 
 Default role by block mode:
 
 | Mode | Default Claude role |
 |---|---|
-| Lean | Optional spec assistant or implementation helper only when Monir routes the work to Claude. |
-| Standard | Optional spec assistant or implementation helper; one OpenCode Kimi review is still required before acceptance. |
-| Rigorous | Opus writes contract/spec artifacts. Codex normally conducts and implements; if Codex is unavailable and Monir routes work to Claude, declare the process exception and preserve independent Kimi reviews. |
+| Lean | Optional spec assistant or implementation helper only when Monir routes the work to Claude. Cursor normally conducts. |
+| Standard | Optional spec assistant or implementation helper; OpenCode Kimi review is still required before acceptance. Cursor normally conducts. |
+| Rigorous | Claude Opus writes contract/spec artifacts. Codex normally conducts and implements. If Codex is unavailable and Monir routes implementation to Claude, declare the process exception and preserve independent Kimi reviews. |
 
 No one model should plan, implement, review, and approve the same block. If Claude writes the plan and also implements because Monir asks, get an independent review from Kimi or Cursor before claiming the work is acceptable.
+
+## Rigorous Block Ritual
+
+For Rigorous blocks, preserve role separation:
+
+1. Anchor repo state and dirty files.
+2. Define boundary: task, allowed paths, non-goals, validation commands, and stop conditions.
+3. Claude Opus writes the contract/spec pack only. No implementation code.
+4. OpenCode Kimi audits the spec before code starts.
+5. GLM writes hidden behavioral tests if Monir/Codex runs the full hidden-test path.
+6. Kimi audits hidden tests if hidden tests are used.
+7. Implement only from the locked contract and relevant compass docs.
+8. Kimi does Contract Review first.
+9. If Contract Review is clean, Kimi does Safety Review separately.
+10. Terminal/local CI is the only authority on pass/fail.
+11. Update docs and drift guards from the accepted diff.
+12. Monir approves.
+
+Never let Claude approve a block whose contract, implementation, or review it authored.
+
+## Delegation Rules
+
+- Opus: contract/spec pack, boundary shaping, ambiguity resolution.
+- Kimi: adversarial spec audit, implementation contract review, safety review.
+- GLM: hidden behavioral test authoring when the full Rigorous workflow is used.
+- Codex: conductor and blind implementer for Rigorous blocks.
+- Cursor: Lean/Standard conductor, Rigorous fallback, IDE/navigation/small fix loops.
+- Terminal/CI: validation authority.
+- Monir: final approval.
+
+Use PowerShell from `D:\bujhchi`. Prefer direct CLI calls when helper scripts are absent:
+
+```powershell
+claude -p --model opus "<planning prompt>"
+opencode run -m opencode-go/kimi-k2.6 "<review prompt>"
+opencode run -m opencode-go/glm-5.1 "<hidden-test prompt>"
+```
+
+Keep delegated prompts compact and source-grounded. Pass artifact files and findings, not another model's private reasoning.
 
 ## Block Discipline
 
 - One block per session unless Monir explicitly says otherwise.
 - Identify the block number and mode from `design/99999-build-order.md`.
-- If a mini-spec lists allowed paths, stay inside them.
-- Do not widen a Lean block into auth, RLS, payments, grading correctness, prompt security, migrations, or multi-service state. Stop and ask Monir whether to escalate.
+- If a mini-spec or Interface Contract lists allowed paths, stay inside them.
+- Stop on scope violations, forbidden dependencies, contract ambiguity, hidden-test leaks, unexpected auth/payment/RLS/grading/migration touches, or unexplained diff sprawl.
 - Do not publish assignments, create deliveries, charge credits, grade answers, expose mark schemes to students, or create submissions unless the active block explicitly requires it.
-- Never commit unless Monir explicitly says `commit`.
+- Never edit `reference/` unless Monir explicitly asks.
 
 ## Implementation Rules
 
-- Use PowerShell commands from `D:\bujhchi`.
 - Use `pnpm`, never `npm install`.
 - Use snake_case for SQL and JSON, kebab-case for URLs, ISO 8601 UTC timestamps, and integer paisa for money.
 - Apps orchestrate; packages decide.
-- Service-role Supabase clients and provider SDKs stay server-side. Never put secrets in UI code, tests, docs, or logs.
 - Shared API schemas live in `packages/contracts`.
-- Shared domain logic belongs in `packages/domain` when it is framework-independent.
+- Shared cross-package types live in `packages/types`.
 - DB row types come from `packages/db/src/types.ts`; regenerate with `pnpm db:types` after schema changes.
+- Service-role Supabase clients and provider SDKs stay server-side. Never put secrets in UI code, tests, docs, or logs.
 - Prefer small, local edits. Do not refactor unrelated code while completing a block.
 
 ## Validation
 
-Run the commands named by the mini-spec. If no mini-spec exists, use the narrowest relevant checks plus:
+Run the commands named by the mini-spec or contract. If no mini-spec exists, use the narrowest relevant checks plus:
 
 ```powershell
 pnpm typecheck
@@ -79,13 +118,14 @@ pnpm check:docs
 git diff --check
 ```
 
-For web API/UI work, usually also run:
+For worker changes, usually also run:
 
 ```powershell
-pnpm --filter apps-web test
+pnpm --filter apps-worker test
+pnpm --filter apps-worker typecheck
 ```
 
-For migrations, also run:
+For migrations or RPC changes, also run:
 
 ```powershell
 pnpm exec supabase db reset --workdir .
@@ -98,15 +138,19 @@ pnpm check:docs
 
 If Docker, local Supabase, device tests, paid keys, or provider credentials are unavailable, say exactly which validation was skipped and why.
 
-## Docs And Registry
+## Docs, Registry, And Drift
 
-After an accepted block, update only the docs that changed behavior actually affects:
+After an accepted block, update only docs affected by behavior actually implemented:
 
 - `AGENTS.md` current state
 - `docs/ai/block-status.md`
 - touched module compasses under `docs/ai/compass/`
 - `docs/ai/consumer-registry.yaml` for new or changed stable public surfaces
 - `packages/db/README.md` when migrations are added
+- package README files for changed packages when they would otherwise go stale
+- release-readiness docs for high-risk blocks
+
+Before claiming docs are correct, grep for the table, function, RPC, queue, exported type, or endpoint you are documenting. Run `pnpm check:docs` before acceptance.
 
 Do not document planned future behavior as if it exists.
 
@@ -121,13 +165,17 @@ Mode: <Lean | Standard | Rigorous>
 I will first anchor in repo state, read the relevant docs, define scope, then edit only after the boundary is clear.
 ```
 
-For read-only planning, do not edit files unless explicitly asked. For implementation, report:
+For implementation, report:
 
 - files changed
 - validation commands run
 - skipped checks and reasons
-- external review used, if any
+- external review used
 - docs/registry updates
 - whether a commit was made
+
+## Commit Discipline
+
+Never commit unless Monir explicitly asks. If Monir asks for a prep or block commit, stage only related files and use a concise block-shaped commit message.
 
 Monir is the final approver.

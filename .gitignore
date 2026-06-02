@@ -24,6 +24,12 @@ Thumbs.db
 
 # Local tool state
 .claude/
+!.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/bujhchi-block-workflow/
+!.claude/skills/bujhchi-block-workflow/SKILL.md
 .obsidian/
 .pi-ca-leash/
 supabase/.branches/
