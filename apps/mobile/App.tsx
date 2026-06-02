@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, StyleSheet, View } from "react-native";
 
+import type { CapturedAnswer } from "./src/lib/capture/types";
 import { AuthProvider, useAuth } from "./src/lib/auth/AuthProvider";
+import { AnswerCaptureScreen } from "./src/screens/AnswerCaptureScreen";
 import { LoginScreen } from "./src/screens/LoginScreen";
 import { QuestionViewScreen } from "./src/screens/QuestionViewScreen";
 import { ScannerDevScreen } from "./src/screens/ScannerDevScreen";
@@ -12,6 +14,7 @@ function AuthGate() {
   const { phase, role, notice, refresh, logout, clearNotice } = useAuth();
   const [showScannerDev, setShowScannerDev] = useState(false);
   const [openDeliveryId, setOpenDeliveryId] = useState<string | null>(null);
+  const [captureQuestion, setCaptureQuestion] = useState<string | null>(null);
 
   if (phase === "restoring") {
     return (
@@ -35,11 +38,30 @@ function AuthGate() {
     return <TeacherWrongSurfaceScreen onLogout={logout} />;
   }
 
+  if (openDeliveryId && captureQuestion) {
+    return (
+      <AnswerCaptureScreen
+        questionNumber={captureQuestion}
+        onCancel={() => setCaptureQuestion(null)}
+        onConfirm={(answer: CapturedAnswer) => {
+          setCaptureQuestion(null);
+          const count = answer.pages.length;
+          Alert.alert(
+            "Pages ready",
+            `${count} page${count > 1 ? "s" : ""} captured for Q${answer.question_number}. ` +
+              "Saving your answer to the server comes in the next step.",
+          );
+        }}
+      />
+    );
+  }
+
   if (openDeliveryId) {
     return (
       <QuestionViewScreen
         deliveryId={openDeliveryId}
         onBack={() => setOpenDeliveryId(null)}
+        onCapture={setCaptureQuestion}
       />
     );
   }

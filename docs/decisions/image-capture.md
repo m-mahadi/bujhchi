@@ -59,6 +59,15 @@ Block 24 should keep using `DocumentScannerPort`. It may add optional fields or 
 
 Expected Block 24 additions are upload integration, max-size enforcement, persisted submission state, and any final product error mapping.
 
+### Block 24 — delivered
+
+Block 24 added the student-facing capture screen (`apps/mobile/src/screens/AnswerCaptureScreen.tsx`), reached from the Block 23 question view's "Upload Answer for Q N" button. It keeps `DocumentScannerPort` unchanged and uses `scan({ maxPages: remaining })`.
+
+- **CapturedAnswer carries `uri`, not `Buffer`.** React Native has no in-memory Node `Buffer`; the scanner yields file URIs. Block 25 uploads directly from the URI to Storage (the server never holds bytes), so `CapturedAnswer.pages[]` carries `{ page_index, uri, file_size_bytes, width, height }` (`apps/mobile/src/lib/capture/types.ts`). This is the on-device realization of the build order's `CapturedAnswer` shape.
+- **Max-size enforcement added.** `MAX_PAGE_BYTES = 2 MB` per page (`TARGET_PAGE_BYTES = 1 MB` is a UI hint only). Pages over the cap are flagged and block Confirm until retaken. A reported size of `0` is treated as "unavailable" (some Android content URIs cannot be statted) and does not block confirm.
+- **Up to `MAX_PAGES = 4` pages.** Review, reorder (up/down), and delete are supported; "retake" = delete then add. Pure page logic lives in `apps/mobile/src/lib/capture/pages.ts` and is unit-tested (`apps/mobile/tests/capture.test.ts`).
+- **No upload.** Confirm produces an in-memory `CapturedAnswer` handed to a callback; persisting/uploading is Block 25.
+
 ## Physical-device findings
 
 Prebuild completed successfully on this machine:

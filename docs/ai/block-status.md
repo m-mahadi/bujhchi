@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 23 validated (🏁, not committed); Block 24 is next
+## Current position: Block 24 validated (🏁, not committed); Block 25 is next
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–22 are committed (latest baseline `e0ea504 block 22 done`); Block 23 (student dashboard + question view, mobile) is validated locally and awaiting commit; Block 24 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–23 are committed (Block 23 = `9865289 block 23 done`); Block 24 (answer image capture, mobile) is validated locally and awaiting commit; Block 25 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -76,8 +76,8 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 21 | Teacher confirms questions (web) | 🟢 | ✅ | `019_assignment_confirm_questions.sql`, review UI `/teacher/assignments/:id/review`, confirm + question-review + material-read-urls APIs |
 | 22 | Publish delivery + create submission slots | 🔴 | ✅ | `020_assignment_deliver.sql`, `POST /api/v1/assignments/:id/deliver`, creates `delivery_grading_snapshot` + slots |
 | 23 | Student dashboard + question view (mobile) | 🟢→🟡 | 🏁 | Sanitized `GET /api/v1/student/deliveries[/:id]`, Expo `StudentDashboardScreen` + `QuestionViewScreen`; escalated to Standard (added student read API) |
-| 24 | Answer image capture (mobile) | 🟢 | ➡️ | Expo camera screen, reuses Block 03 scanner |
-| 25 | Answer upload to storage (signed URLs) | 🟡 | ⬜ | `POST /api/v1/uploads/initiate`, `POST /api/v1/uploads/:id/finalize` |
+| 24 | Answer image capture (mobile) | 🟢 | 🏁 | `AnswerCaptureScreen` (1-4 pages via Block 03 `DocumentScannerPort`, review/reorder/delete, 2 MB/page cap), `CapturedAnswer` in-memory; reached from Block 23 upload button |
+| 25 | Answer upload to storage (signed URLs) | 🟡 | ➡️ | `POST /api/v1/uploads/initiate`, `POST /api/v1/uploads/:id/finalize` |
 | 26 | Submit + reopen + deadline auto-submit worker | 🟡 | ⬜ | `POST /api/v1/submissions/:id/submit`, pg_cron auto-submit, `delivery_events` queue |
 | 27 | Processing worker (with adapters) | 🔴 | ⬜ | `ProcessingWorker` class, calls `enqueue_grading_job()` DB function |
 | 28 | Grading dispatch worker + release-when-done | 🔴 | ⬜ | `GradingWorker` class, writes `grade_results` + `grade_results_internal` |

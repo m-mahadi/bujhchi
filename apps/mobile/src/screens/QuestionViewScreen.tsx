@@ -16,6 +16,7 @@ import { colors, radius, spacing } from "../theme/tokens";
 type QuestionViewScreenProps = {
   deliveryId: string;
   onBack: () => void;
+  onCapture: (questionNumber: string) => void;
 };
 
 type LoadState =
@@ -23,7 +24,7 @@ type LoadState =
   | { phase: "error"; message: string }
   | { phase: "ready"; detail: StudentDeliveryDetailResponse };
 
-export function QuestionViewScreen({ deliveryId, onBack }: QuestionViewScreenProps) {
+export function QuestionViewScreen({ deliveryId, onBack, onCapture }: QuestionViewScreenProps) {
   const [state, setState] = useState<LoadState>({ phase: "loading" });
 
   const load = useCallback(async () => {
@@ -92,15 +93,15 @@ export function QuestionViewScreen({ deliveryId, onBack }: QuestionViewScreenPro
                 <Text style={styles.marksChip}>{item.max_marks} marks</Text>
               </View>
               <Text style={styles.questionText}>{item.question_text}</Text>
-              <View
+              <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ disabled: true }}
-                style={styles.uploadButton}
+                onPress={() => onCapture(item.question_number)}
+                style={({ pressed }) => [styles.uploadButton, pressed && styles.pressed]}
               >
                 <Text style={styles.uploadButtonText}>
                   Upload Answer for Q{item.question_number}
                 </Text>
-              </View>
+              </Pressable>
             </View>
           )}
         />
@@ -220,18 +221,17 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     alignItems: "center",
-    borderColor: colors.hairlineStrong,
+    borderColor: colors.accent,
     borderRadius: radius.row,
     borderStyle: "dashed",
     borderWidth: 1.5,
     justifyContent: "center",
     minHeight: 44,
-    opacity: 0.6,
   },
   uploadButtonText: {
-    color: colors.ink3,
+    color: colors.accent,
     fontSize: 14,
-    fontWeight: "500",
+    fontWeight: "600",
   },
   pressed: {
     opacity: 0.8,
