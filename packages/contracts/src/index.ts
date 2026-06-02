@@ -89,6 +89,10 @@ export {
   parseInitiateUploadRequest,
 } from "./uploads";
 export type {
+  ReopenSubmissionResponse,
+  SubmitSubmissionResponse,
+} from "./submissions";
+export type {
   FinalizeUploadParseResult,
   FinalizeUploadRequest,
   FinalizeUploadResponse,

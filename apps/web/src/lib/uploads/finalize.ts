@@ -127,12 +127,20 @@ async function handleFinalizeUploadRequest(
 }
 
 function mapFinalizeRpcError(message: string): {
-  code: "FORBIDDEN" | "VALIDATION_FAILED" | "INTERNAL_ERROR";
+  code: "FORBIDDEN" | "VALIDATION_FAILED" | "UPLOAD_WINDOW_CLOSED" | "INTERNAL_ERROR";
   message: string;
   status: number;
 } {
   if (/answer upload not found|student is not authorized/i.test(message)) {
     return { code: "FORBIDDEN", message: "You cannot finalize this upload.", status: 403 };
+  }
+  // Block 26: finalize past the post-close grace window.
+  if (/upload window closed/i.test(message)) {
+    return {
+      code: "UPLOAD_WINDOW_CLOSED",
+      message: "The upload window for this assignment has closed.",
+      status: 409,
+    };
   }
   if (/out of range/i.test(message)) {
     return { code: "VALIDATION_FAILED", message: "pages_uploaded is out of range.", status: 400 };

@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-02 @ block-25
+# Last updated: 2026-06-02 @ block-26
 # ---
 
 surfaces:
@@ -211,8 +211,8 @@ surfaces:
 
   "db:student_can_mutate_submission_answer":
     status: stable
-    description: "Private Postgres RLS helper reserved for upload/finalize flows. Requires current active student ownership and unlocked submission status."
-    defined_in: supabase/migrations/012_rls_submissions_processing.sql
+    description: "Private Postgres RLS helper reserved for upload replacement flows. Requires current active student ownership, unlocked editable submission status, and an open parent delivery (Block 26 tightened the deadline check)."
+    defined_in: supabase/migrations/012_rls_submissions_processing.sql, supabase/migrations/022_submission_lifecycle.sql
     consumers:
       - module: future upload/finalize endpoints
         critical: true
@@ -593,9 +593,49 @@ surfaces:
       - module: future mobile/student delivery read surfaces (Block 23)
         critical: true
 
+  "api:POST /api/v1/submissions/:id/submit":
+    status: stable
+    description: "Student Bearer-auth submit (Block 26). Idempotency-Key required. Owner-only; open delivery only (status=published AND deadline>now). not_started/in_progress -> submitted (submitted_at=now); idempotent if already submitted. Errors: FORBIDDEN, DELIVERY_CLOSED, plus standard idempotency/rate codes."
+    defined_in: apps/web/src/app/api/v1/submissions/[id]/submit/route.ts
+    consumers:
+      - module: apps/web/tests/submissions.test.ts (authored by Codex, blinded)
+        critical: true
+      - module: apps/mobile submit action (Block 26)
+        critical: true
+
+  "api:POST /api/v1/submissions/:id/reopen":
+    status: stable
+    description: "Student Bearer-auth reopen (Block 26). Idempotency-Key required. Owner-only; allowed only when currently submitted AND delivery open; submitted -> in_progress, reopen_count++, submitted_at=null. Error REOPEN_NOT_ALLOWED otherwise."
+    defined_in: apps/web/src/app/api/v1/submissions/[id]/reopen/route.ts
+    consumers:
+      - module: apps/web/tests/submissions.test.ts (authored by Codex, blinded)
+        critical: true
+      - module: apps/mobile reopen action (Block 26)
+        critical: true
+
+  "db:auto_close_overdue_deliveries":
+    status: stable
+    description: "SECURITY DEFINER service-role RPC + pg_cron job 'auto-close-overdue-deliveries' (every minute, migration 022). Uses the shared delivery lock. Closes published deliveries past deadline: in_progress->submitted (auto_submitted_at), not_started->missed_not_submitted, delivery->closed, and enqueues a delivery_closed event {event_type, delivery_id, teacher_id, closed_at} to the delivery_events pgmq queue."
+    defined_in: supabase/migrations/022_submission_lifecycle.sql
+    consumers:
+      - module: pgmq:delivery_events queue (Block 27 consumes)
+        critical: true
+      - module: apps/web/tests/submissions.test.ts
+        critical: true
+
+  "db:student_submit_submission / student_reopen_submission":
+    status: stable
+    description: "SECURITY DEFINER RPCs (migration 022). Owner-checked submit/reopen of a submission against an open delivery, using the shared delivery lock. Called with the student JWT by the submit/reopen API routes."
+    defined_in: supabase/migrations/022_submission_lifecycle.sql
+    consumers:
+      - module: api:POST /api/v1/submissions/:id/submit
+        critical: true
+      - module: api:POST /api/v1/submissions/:id/reopen
+        critical: true
+
   "api:POST /api/v1/uploads/initiate":
     status: stable
-    description: "Student Bearer-auth two-step answer upload, step 1 (Block 25). Idempotency-Key required. Verifies the caller owns and can mutate the submission_answer; supersedes the current upload; resets the answer status until the new upload finalizes; creates answer_uploads + per-page answer_upload_images rows via student_initiate_answer_upload RPC; returns answer_upload_id + per-page Supabase signed upload URLs (answer-images bucket; SDK-managed upload-token lifetime). page_count capped 1..10."
+    description: "Student Bearer-auth two-step answer upload, step 1 (Block 25, deadline-gated by Block 26). Idempotency-Key required. Verifies the caller owns and can mutate the submission_answer while the delivery is open; supersedes the current upload; resets the answer status until the new upload finalizes; creates answer_uploads + per-page answer_upload_images rows via student_initiate_answer_upload RPC; returns answer_upload_id + per-page Supabase signed upload URLs (answer-images bucket; SDK-managed upload-token lifetime). page_count capped 1..10. After close/deadline returns UPLOAD_WINDOW_CLOSED and creates no rows."
     defined_in: apps/web/src/app/api/v1/uploads/initiate/route.ts
     consumers:
       - module: apps/web/tests/uploads.test.ts (authored by Codex, blinded)
@@ -605,7 +645,7 @@ surfaces:
 
   "api:POST /api/v1/uploads/:id/finalize":
     status: stable
-    description: "Student Bearer-auth two-step answer upload, step 2 (Block 25). Idempotency-Key required. Verifies the caller owns the current answer_upload; superseded uploads return FORBIDDEN. Via student_finalize_answer_upload RPC marks uploaded_at and flips the submission answer to 'uploaded'. Returns { answer_upload_id, status: 'uploaded' }."
+    description: "Student Bearer-auth two-step answer upload, step 2 (Block 25, deadline-grace extended by Block 26). Idempotency-Key required. Verifies the caller owns the current answer_upload; superseded uploads return FORBIDDEN. Via student_finalize_answer_upload RPC marks uploaded_at, flips the submission answer to 'uploaded', bumps open not_started submissions to in_progress, and accepts already-initiated uploads within the 60s post-auto-close grace. Returns { answer_upload_id, status: 'uploaded' }."
     defined_in: apps/web/src/app/api/v1/uploads/[id]/finalize/route.ts
     consumers:
       - module: apps/web/tests/uploads.test.ts (authored by Codex, blinded)
@@ -615,8 +655,8 @@ surfaces:
 
   "db:student_initiate_answer_upload / student_finalize_answer_upload":
     status: stable
-    description: "SECURITY DEFINER RPCs (migration 021). Initiate: ownership/mutability-checked supersede + reset answer status + create answer_uploads + answer_upload_images, returns rows to sign. Finalize: only the owned current upload can be marked uploaded; then sets submission_answers.status='uploaded' (idempotent). Storage: private answer-images bucket (JPEG/PNG, 2 MiB)."
-    defined_in: supabase/migrations/021_answer_upload.sql
+    description: "SECURITY DEFINER RPCs (migrations 021/022). Initiate: ownership/open-window checked supersede + reset answer status + create answer_uploads + answer_upload_images, returns rows to sign, using the shared delivery lock. Finalize: only the owned current upload can be marked uploaded; then sets submission_answers.status='uploaded' (idempotent), bumps not_started submissions to in_progress, and supports the 60s post-auto-close grace for already-initiated uploads. Storage: private answer-images bucket (JPEG/PNG, 2 MiB)."
+    defined_in: supabase/migrations/021_answer_upload.sql, supabase/migrations/022_submission_lifecycle.sql
     consumers:
       - module: api:POST /api/v1/uploads/initiate
         critical: true

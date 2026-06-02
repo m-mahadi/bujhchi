@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Blocks 01–25 committed; Block 26 is next
+## Current position: Block 26 validated (🏁, not committed); Block 27 is next
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–25 are committed; Block 25 is `19642df block 25 done` plus follow-up upload lifecycle/docs hardening; Block 26 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–25 are committed; Block 26 (submit/reopen + deadline auto-close worker) is validated locally and awaiting commit; Block 27 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -78,8 +78,8 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 23 | Student dashboard + question view (mobile) | 🟢→🟡 | ✅ | Sanitized `GET /api/v1/student/deliveries[/:id]`, Expo `StudentDashboardScreen` + `QuestionViewScreen`; escalated to Standard (added student read API) |
 | 24 | Answer image capture (mobile) | 🟢 | ✅ | `AnswerCaptureScreen` (1-4 pages via Block 03 `DocumentScannerPort`, review/reorder/delete, 2 MB/page cap), `CapturedAnswer` in-memory; reached from Block 23 upload button |
 | 25 | Answer upload to storage (signed URLs) | 🟡→🔴 | ✅ | `POST /api/v1/uploads/initiate` + `/:id/finalize`, migration `021` (`answer-images` bucket + initiate/finalize RPCs); current-upload finalize only |
-| 26 | Submit + reopen + deadline auto-submit worker | 🟡 | ➡️ | `POST /api/v1/submissions/:id/submit`, pg_cron auto-submit, `delivery_events` queue |
-| 27 | Processing worker (with adapters) | 🔴 | ⬜ | `ProcessingWorker` class, calls `enqueue_grading_job()` DB function |
+| 26 | Submit + reopen + deadline auto-submit worker | 🟡→🔴 | 🏁 | `POST /api/v1/submissions/:id/{submit,reopen}`, migration `022` (submit/reopen RPCs, shared delivery locks, deadline-gated upload initiate, `auto_close_overdue_deliveries` pg_cron, finalize 60s grace + `late_arrival` + in_progress bump, `delivery_events` enqueue); hybrid Standard+Rigorous — Codex authored blinded tests + Kimi review |
+| 27 | Processing worker (with adapters) | 🔴 | ➡️ | `ProcessingWorker` class, calls `enqueue_grading_job()` DB function |
 | 28 | Grading dispatch worker + release-when-done | 🔴 | ⬜ | `GradingWorker` class, writes `grade_results` + `grade_results_internal` |
 | 29 | Full Results screen (web) | 🟢 | ⬜ | Teacher web table: per-student-per-question marks |
 | 30 | Class Diagnosis generation + screen | 🟡 | ⬜ | `generateClassDiagnosis()`, web screen reads `class_diagnosis_snapshot` |
@@ -148,6 +148,7 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `019_assignment_confirm_questions.sql` | _(no tables — alters `assignment_questions`; see Functions, triggers, and queues below)_ |
 | `020_assignment_deliver.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `021_answer_upload.sql` | _(no tables — `answer-images` storage bucket + RPCs; see Functions, triggers, and queues below)_ |
+| `022_submission_lifecycle.sql` | _(no tables — adds `answer_uploads.late_arrival`; submit/reopen/auto-close functions; tightens upload deadline locking; see Functions, triggers, and queues below)_ |
 
 This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
 
@@ -172,6 +173,7 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **019:** Teacher confirm questions (Block 21). Columns: `assignment_questions.question_text`, `assignment_questions.question_context` (JSONB). Function: `public.teacher_confirm_assignment_questions(uuid, jsonb)` — replaces question rows, sets `assignments.status = ready`, `extraction_status = confirmed`, `total_max_marks` from selected questions; re-derives per-question context from `draft_extraction` by `question_number` with draft-order fallback; maps API `mark_scheme_text` → `rubric_notes`.
 - **020:** Assignment publish delivery (Block 22). Function: `public.teacher_deliver_assignment(uuid, uuid, timestamptz)` — active-plan owning teacher publishes a ready+confirmed assignment to an active owned batch, writes student-safe object-form `questions_snapshot`, writes worker/teacher-only `delivery_grading_snapshot`, and creates `not_started` submissions + selected-question answer slots atomically. Trigger: `private.prevent_assignment_question_insert_delete_after_delivery()` blocks post-delivery `assignment_questions` insert/delete replacement.
 - **021:** Answer upload signed URLs (Block 25). Storage bucket: `answer-images` (private, JPEG/PNG, 2 MiB/object — no read policy so unauthenticated GET → 403). Functions: `public.student_initiate_answer_upload(uuid, integer)` — ownership/mutability-checked, supersedes the current upload, resets the answer to `not_started`, inserts a new `answer_uploads` + per-page `answer_upload_images` rows, returns rows to sign; `public.student_finalize_answer_upload(uuid, integer)` — only finalizes the owned current upload, marks `uploaded_at`, and flips the parent `submission_answers.status` to `uploaded` (idempotent).
+- **022:** Submission lifecycle (Block 26). Column: `answer_uploads.late_arrival`. Functions: `public.student_submit_submission(uuid)` (owner submits an open-delivery submission; idempotent), `public.student_reopen_submission(uuid)` (owner reopens a submitted submission while the delivery is open; reopen_count++), `public.auto_close_overdue_deliveries()` (pg_cron every minute — closes published deliveries past deadline, auto-submits `in_progress`, marks `not_started` missed, enqueues `delivery_closed` events to the `delivery_events` queue). Replaces upload RPC behavior to require the shared delivery lock, reject new `student_initiate_answer_upload` calls after close/deadline, and add finalize's 60s post-close grace (`late_arrival`) plus the `not_started`→`in_progress` bump. pg_cron job: `auto-close-overdue-deliveries`.
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

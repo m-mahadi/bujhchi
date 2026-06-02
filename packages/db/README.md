@@ -54,8 +54,9 @@ Live under `supabase/migrations/` at the repo root (NOT under `packages/db/supab
 | `019_assignment_confirm_questions.sql` | 21 | `assignment_questions.question_text`, `question_context`; `teacher_confirm_assignment_questions()` RPC |
 | `020_assignment_deliver.sql` | 22 | `teacher_deliver_assignment()` RPC; post-delivery `assignment_questions` insert/delete guard |
 | `021_answer_upload.sql` | 25 | Private bucket `answer-images`; `student_initiate_answer_upload()`, `student_finalize_answer_upload()` RPCs |
+| `022_submission_lifecycle.sql` | 26 | `answer_uploads.late_arrival`; submit/reopen RPCs; upload deadline locking; deadline auto-close cron/RPC |
 
-Block 20 adds no migration. Block 21 alters `assignment_questions` only (no new tables). Block 22 adds no tables; it publishes through an RPC and closes the post-delivery question replacement gap with a trigger. Block 25 adds no tables; it adds the private answer-image bucket and upload RPCs. Question + mark scheme extraction lives in `packages/domain/src/assignments/index.ts` as a pure `extractMaterials()` contract with injected PDF/AI/audit ports.
+Block 20 adds no migration. Block 21 alters `assignment_questions` only (no new tables). Block 22 adds no tables; it publishes through an RPC and closes the post-delivery question replacement gap with a trigger. Block 25 adds no tables; it adds the private answer-image bucket and upload RPCs. Block 26 adds no tables; it adds `answer_uploads.late_arrival`, tightens upload deadline behavior, and adds submission lifecycle RPCs plus auto-close. Question + mark scheme extraction lives in `packages/domain/src/assignments/index.ts` as a pure `extractMaterials()` contract with injected PDF/AI/audit ports.
 
 The full schema reference and per-table compass live at `docs/ai/block-status.md` and `docs/ai/compass/<module>.md`.
 
@@ -93,3 +94,4 @@ Seed a local fixture chain with:
 - Block 18 adds `private.lock_assignment_delivery()`, `public.delete_queue_message()`, and `public.backfill_enrollment_submissions()` for late-join submission slot backfill consumed by `apps/worker`.
 - Block 22 adds `public.teacher_deliver_assignment()` for atomic publish: it creates one published delivery, one grading snapshot, `not_started` submissions for active enrollments, and selected-question answer slots. It uses a publish-time assignment/batch advisory lock before the delivery id exists; `private.lock_assignment_delivery()` remains the post-publish per-delivery lock for backfill/close workflows.
 - Block 25 adds `public.student_initiate_answer_upload()` and `public.student_finalize_answer_upload()` plus the private `answer-images` bucket. Initiate creates/supersedes DB rows and returns paths to sign; finalize only accepts the owned current upload and marks the parent answer `uploaded`.
+- Block 26 adds `public.student_submit_submission()`, `public.student_reopen_submission()`, and `public.auto_close_overdue_deliveries()`. It also replaces upload RPC behavior so initiate is open-window-only, submit/reopen/finalize/auto-close use `private.lock_assignment_delivery()`, and finalize has a 60-second post-auto-close grace for already-initiated uploads.

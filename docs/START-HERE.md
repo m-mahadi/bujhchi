@@ -22,15 +22,16 @@ Do not read `reference/` unless Monir explicitly asks to mine prototypes or past
 
 ## Current State
 
-- Blocks 01-25 are committed.
+- Blocks 01-25 are committed; Block 26 is validated locally and awaiting commit.
 - Last committed baseline when this page was refreshed: Block 25 complete (`19642df block 25 done`) plus follow-up upload lifecycle/docs hardening.
 - Block 21, `Teacher confirms questions (web)`, is committed in `475ecb0`.
 - Block 22, `Publish delivery + create submission slots`, is committed in `e0ea504`.
 - Block 23, `Student dashboard + question view (mobile)`, is committed in `9865289`.
 - Block 24, `Answer image capture (mobile)`, is committed in `847a9a6`.
 - Block 25, `Answer upload to storage (signed URLs)`, is committed in `19642df` plus follow-up hardening.
-- Block 26, `Submit + reopen + deadline auto-submit worker` (🟡 Standard), is next.
-- Committed migrations run through `021_answer_upload.sql`.
+- Block 26, `Submit + reopen + deadline auto-submit worker` (🟡→🔴), adds submission submit/reopen, deadline auto-close, upload deadline locking, and the finalize grace window.
+- Block 27, `Processing worker (with adapters)` (🔴 Rigorous), is next.
+- Migrations run through `022_submission_lifecycle.sql` in the current worktree; committed migrations run through `021_answer_upload.sql`.
 
 ## Repo Shape
 

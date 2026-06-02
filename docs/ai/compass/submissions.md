@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-06-02 @ block-25
+last_verified: 2026-06-02 @ block-26
 
 ## purpose
 
@@ -41,7 +41,8 @@ Key constraints on submissions:
 
 - `packages/domain/src/submissions/index.ts` — no verified domain symbols yet (placeholder).
 - `POST /api/v1/assignments/:id/deliver` — assignment publish surface that creates initial `not_started` submission and answer slots for active enrollments (Block 22).
-- `POST /api/v1/uploads/initiate` + `POST /api/v1/uploads/:id/finalize` — student Bearer two-step direct-to-Storage answer upload (Block 25). Backed by `student_initiate_answer_upload` / `student_finalize_answer_upload` RPCs (migration 021) and the private `answer-images` bucket. Server creates the rows and signs URLs; image bytes never pass through the server.
+- `POST /api/v1/uploads/initiate` + `POST /api/v1/uploads/:id/finalize` — student Bearer two-step direct-to-Storage answer upload (Block 25, deadline-gated by Block 26). Backed by `student_initiate_answer_upload` / `student_finalize_answer_upload` RPCs (migrations 021/022) and the private `answer-images` bucket. Server creates the rows and signs URLs; image bytes never pass through the server.
+- `POST /api/v1/submissions/:id/submit` + `POST /api/v1/submissions/:id/reopen` — student Bearer submit/reopen (Block 26). Backed by `student_submit_submission` / `student_reopen_submission` RPCs (migration 022). `auto_close_overdue_deliveries()` (pg_cron, migration 022) closes overdue published deliveries, auto-submits/marks-missed, and enqueues `delivery_closed` to `delivery_events`.
 - DB tables in `004_submissions.sql` and `005_processing.sql` are the current stable surface.
 - Block 11 RLS exposes only coarse owner-scoped raw rows: students/active-plan teachers can read `submissions` and safe `answer_uploads` columns; mixed-sensitive answer slots, raw images, raw grade results, internals, jobs, AI call rows, and upload diagnostic columns stay admin/service only.
 
@@ -84,6 +85,9 @@ Key constraints on submissions:
 - **Raw `grade_results` is admin-only in Block 11.** Students and teachers do not read the base table directly, even after release. Future result screens must use a sanitized read surface that excludes internal/provider evidence.
 - **Owner columns are database-enforced.** Block 11 triggers reject submissions, answers, uploads, images, and grade results whose denormalized `teacher_id`, `batch_id`, `student_id`, or `max_marks` drift from their parent rows.
 - **Answer image storage evidence is immutable.** `answer_upload_images.storage_path` and `sha256` cannot be changed after insert. Block 25 sets `storage_path` once at `initiate` (the planned per-page object key) and never updates it.
+- **Block 26 submission state machine.** `finalize` bumps `not_started`→`in_progress` (a student with uploaded work). `submit` (open delivery) → `submitted`; `reopen` (open delivery, currently submitted) → `in_progress` + `reopen_count++`. `auto_close_overdue_deliveries()` closes overdue published deliveries: `in_progress`→`submitted` (`auto_submitted_at`), `not_started`→`missed_not_submitted`. So a student who uploaded but never hit submit is auto-submitted (not marked missed) — that's why finalize must set `in_progress`.
+- **Block 26 upload deadline locking.** `submit`, `reopen`, `student_initiate_answer_upload`, `student_finalize_answer_upload`, and `auto_close_overdue_deliveries()` use `private.lock_assignment_delivery()` before mutating deadline-sensitive state. `initiate` is open-window-only (`published` and `deadline > now()`), so it cannot mint fresh signed upload URLs after close/deadline.
+- **Block 26 finalize grace window.** A finalize within 60s after auto-close still lands if the upload was already initiated and the submission was `in_progress` at close (now `submitted` + `auto_submitted_at`); the upload is flagged `answer_uploads.late_arrival = true` and the submission stays `submitted`. Past 60s, or for a `missed_not_submitted` submission, finalize returns 409 `UPLOAD_WINDOW_CLOSED`. This prevents losing work uploaded at the boundary while the cron fires without allowing new post-close initiate calls.
 - **Block 25 upload is server-mediated, direct-to-Storage.** Students have no INSERT on `answer_uploads`/`answer_upload_images`; the `student_initiate_answer_upload` RPC (security definer, called with the student JWT) creates the rows after an ownership/mutability check, and the API mints signed upload URLs with the service role. Bytes go device/test client→Storage; the bucket enforces the 2 MiB / JPEG-PNG cap. `initiate` supersedes the prior `is_current` upload so the single-current partial unique index holds (advisory lock serializes races).
 - **Only the current upload can be finalized.** If a later `initiate` supersedes an upload, finalizing the old upload returns `FORBIDDEN`. Replacement initiate resets `submission_answers.status` to `not_started`; finalize of the new current upload sets it back to `uploaded`.
 - **`answer_uploads` is column-limited for authenticated users.** Students/teachers can see owner/current/timestamp metadata, but not `outcome_type`, `outcome_message`, or `grading_error` through the raw table.

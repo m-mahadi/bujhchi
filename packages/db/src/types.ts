@@ -1461,6 +1461,7 @@ export type Database = {
           grading_error: Json | null
           id: string
           is_current: boolean
+          late_arrival: boolean
           outcome_message: string | null
           outcome_type: string | null
           student_id: string
@@ -1475,6 +1476,7 @@ export type Database = {
           grading_error?: Json | null
           id?: string
           is_current?: boolean
+          late_arrival?: boolean
           outcome_message?: string | null
           outcome_type?: string | null
           student_id: string
@@ -1489,6 +1491,7 @@ export type Database = {
           grading_error?: Json | null
           id?: string
           is_current?: boolean
+          late_arrival?: boolean
           outcome_message?: string | null
           outcome_type?: string | null
           student_id?: string
@@ -3185,6 +3188,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_close_overdue_deliveries: { Args: never; Returns: number }
       backfill_enrollment_submissions: {
         Args: { p_enrollment_id: string }
         Returns: {
@@ -3284,6 +3288,22 @@ export type Database = {
           outcome: string
           status: string
           teacher_name: string
+        }[]
+      }
+      student_reopen_submission: {
+        Args: { p_submission_id: string }
+        Returns: {
+          reopen_count: number
+          status: string
+          submission_id: string
+        }[]
+      }
+      student_submit_submission: {
+        Args: { p_submission_id: string }
+        Returns: {
+          status: string
+          submission_id: string
+          submitted_at: string
         }[]
       }
       teacher_confirm_assignment_questions: {
