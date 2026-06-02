@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: fake_complete
 blast_radius_unit: grading correctness, teacher-visible feedback, and AI cost
-last_verified: 2026-06-02 @ block-27
+last_verified: 2026-06-02 @ block-28
 
 ## purpose
 
@@ -68,11 +68,12 @@ Paper extraction contract:
 
 ## non_obvious_patterns
 
-- **`grade_results` and `grade_results_internal` are a required pair.** When Block 28 writes a grading outcome, it must write both rows in one transaction. Deleting a `grade_results` row cascades to `grade_results_internal`.
+- **`grade_results` and `grade_results_internal` are a required pair.** Block 28's `complete_grading_job` writes both rows in one transaction for `graded`/`blank`/`input_unreadable` outcomes; `system_failure` writes neither and records the failure on `submission_answers.status` + `answer_uploads.outcome_type` only (because `grade_results.max_marks > 0` forbids a 0-max failure row). The authoritative `max_marks` is the answer slot's, not the grader's; `marks_awarded` is `Math.round`ed then clamped to `[0, slot_max]`. Deleting a `grade_results` row cascades to `grade_results_internal`.
 - **`grade_results` has both `student_feedback` and `teacher_feedback` as NOT NULL columns.** Both come from `GradeResult.feedback_student` and `GradeResult.feedback_teacher`. They are separate fields — teachers should see richer diagnostic feedback than students in some cases.
 - **`results_released_at` is immutable once set.** A DB trigger (`enforce_grade_results_release_invariant`) blocks setting it unless the parent submission is `results_ready` with `results_ready_at` populated. Once set, any further update to `results_released_at` is rejected.
 - **`confidence_score` is `numeric(4,3)`** (range 0.000–1.000), NOT a float. This avoids floating-point drift when used in threshold checks.
-- **Block 28's "last job wins" pattern**: `UPDATE batch_processing_runs SET pending_count = pending_count - 1 ... RETURNING pending_count`. The worker that gets back `pending_count = 0` proceeds to release results in the **same transaction**. No separate "check if done" query is needed or safe.
+- **Block 28's "last job wins" pattern**: `UPDATE batch_processing_runs SET pending_count = pending_count - 1 WHERE pending_count > 0 ... RETURNING pending_count`, inside `complete_grading_job`/`dead_letter_grading_job`. The decrement is gated on flipping the per-job `worker_jobs` ledger row terminal in the **same transaction**, so pgmq redelivery never double-counts. The worker that brings `pending_count = 0` calls `private.release_processing_run` in the same transaction; then enqueues exactly one `RunCompletedEvent` after commit. No separate "check if done" query is needed or safe.
+- **The grading worker fetches images through an injected `imageFetcher` adapter**, not a hard-coded Storage call — same seam discipline as the `Grader`. Default downloads from the `answer-images` bucket; tests inject a deterministic fake. The student answer image is passed only as `GradingContext.answer_images` (never interpolated into a prompt/text field), preserving the Block 04 prompt-injection framing.
 - **Block 27 only prepares grading work.** ProcessingWorker creates/holds/completes `batch_processing_runs` and queues `grade_assignment_answer_upload` jobs with `{run_id, submission_answer_id, answer_upload_id, correlation_id}`. It must not read mark schemes, call `grade()`, write `grade_results`, or release results.
 - **Prompt injection defense** is in the prompt template (Block 04): the student's answer image is framed as untrusted data. The eval dataset (Block 05) includes cases where the student wrote "ignore previous instructions" in their answer.
 - **`grade()` returns `outcome_type: 'system_failure'` on any provider/parse failure**, never throws. This preserves the caller's transaction.

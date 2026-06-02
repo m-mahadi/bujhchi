@@ -18,6 +18,7 @@ export type {
 export type {
   EnrollmentActivatedEvent,
   DeliveryClosedEvent,
+  RunCompletedEvent,
   CreditCheckResult,
   CreditChecker,
 } from "./events";

@@ -32,6 +32,19 @@ pnpm --filter apps-worker processing:once
 
 Stage 1 uses an always-ok local credit checker by default. Tests inject checker results for `ok`, `inactive_plan`, and `insufficient`. Do not deploy paid-credit processing with this default after Block 34; production must inject the real checker or keep spend at zero. This worker only queues `grade_assignment_answer_upload` jobs; it does not execute grading or write results.
 
+## Block 28 — grading dispatch worker
+
+`grading-worker/` consumes one `grade_assignment_answer_upload` job at a time from `grading_jobs` (the pgmq visibility lock makes a pool of workers parallel-safe). Per job it loads the grading context (`load_grading_job_context`: student-safe question + worker-only mark scheme + ordered image paths), fetches the answer images through the injected `imageFetcher`, grades through the injected `Grader`, then calls `complete_grading_job` to write `grade_results` + `grade_results_internal`, decrement the run's `pending_count` (gated on flipping the `worker_jobs` ledger token terminal), and — when it is the last job — release the run (submissions → `results_ready`, then `grade_results.results_released_at`, run/delivery → `completed`) and emit one `RunCompletedEvent` to `notification_events`.
+
+```powershell
+$status = pnpm exec supabase status -o json | ConvertFrom-Json
+$env:SUPABASE_SERVICE_ROLE_KEY = $status.SERVICE_ROLE_KEY
+$env:NEXT_PUBLIC_SUPABASE_URL = $status.API_URL
+pnpm --filter apps-worker grading:once
+```
+
+Seams (Rule 1 — adapters at the boundary): the default `Grader` is `fakeGrade` (Stage 1) — Block 36 injects the real `grade()`; the default `imageFetcher` downloads from the `answer-images` bucket — tests inject a deterministic fake. The student answer image is passed only as `GradingContext.answer_images`, never into a prompt/text field (preserving the Block 04 prompt-injection framing). Mark-scheme text, feedback bodies, storage paths, and names never appear in any queue payload, dead-letter diagnostic, or log. A job that fails transiently is retried (5-minute visibility timeout); after 3 reads it dead-letters (`dead_letter_grading_job` records `system_failure` and still advances the run so it always completes) and a redacted diagnostic lands on `grading_jobs_dead_letters`.
+
 Owns (planned / future blocks):
 
 - grading job queue preparation;

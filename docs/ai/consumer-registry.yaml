@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-02 @ block-27
+# Last updated: 2026-06-02 @ block-28
 # ---
 
 surfaces:
@@ -917,8 +917,8 @@ surfaces:
 
   "db:start_batch_processing_run":
     status: stable
-    description: "SECURITY DEFINER RPC (Block 27). Service-only atomic start/hold/complete path for closed deliveries: enforces the 60s close grace, reuses the delivery lock, creates/reuses one batch_processing_runs row per delivery, syncs assignment_deliveries.status, locks submitted submissions when processing starts, and calls enqueue_grading_job() once per current uploaded answer."
-    defined_in: supabase/migrations/023_processing_worker.sql
+    description: "SECURITY DEFINER RPC (Block 27; CREATE OR REPLACEd in Block 28 migration 024). Service-only atomic start/hold/complete path for closed deliveries: enforces the 60s close grace, reuses the delivery lock, creates/reuses one batch_processing_runs row per delivery, syncs assignment_deliveries.status, locks submitted submissions when processing starts, and calls enqueue_grading_job() once per current uploaded answer. Block 28 forward-fix: the zero-upload completed branch now calls release_processing_run() (submissions->results_ready) and enqueue_run_completed_event(); all other behavior unchanged."
+    defined_in: supabase/migrations/023_processing_worker.sql (CREATE OR REPLACE in 024_grading_worker.sql)
     consumers:
       - module: apps/worker ProcessingWorker handler
         critical: true
@@ -933,6 +933,64 @@ surfaces:
       - module: apps/worker ProcessingWorker run-once
         critical: true
 
+  # ── Grading dispatch worker (Block 28) ───────────────────────────────────
+
+  "db:load_grading_job_context":
+    status: stable
+    description: "SECURITY DEFINER service-role RPC (Block 28). For one grading job returns the student-safe question text + max marks (from questions_snapshot, both object and bare-array shapes) and worker-only mark_scheme_text (from delivery_grading_snapshot) plus ordered answer image storage paths and owner ids. actionable=false for stale jobs (run not processing, answer not current/uploaded); raises SNAPSHOT_QUESTION_NOT_FOUND (P2804) when the question is absent. Mark scheme never enters a queue payload or log."
+    defined_in: supabase/migrations/024_grading_worker.sql
+    consumers:
+      - module: apps/worker GradingWorker handler
+        critical: true
+
+  "db:complete_grading_job":
+    status: stable
+    description: "SECURITY DEFINER service-role RPC (Block 28). Atomic per-job write path: persists grade_results + grade_results_internal for graded/blank/input_unreadable (slot max_marks authoritative; marks clamped), records system_failure on the answer only, marks the worker_jobs ledger row terminal, decrements batch_processing_runs.pending_count gated on that ledger flip, and releases the run (via release_processing_run) when it was the last job. Idempotent under pgmq redelivery. Returns run_completed + delivery/teacher/completed_at for the event."
+    defined_in: supabase/migrations/024_grading_worker.sql
+    consumers:
+      - module: apps/worker GradingWorker handler
+        critical: true
+      - module: apps/worker/tests/grading-worker.test.ts
+        critical: true
+
+  "db:dead_letter_grading_job":
+    status: stable
+    description: "SECURITY DEFINER service-role RPC (Block 28). Terminal dead-letter for a poisoned grading job: records system_failure on the answer, marks the worker_jobs ledger row dead_letter, decrements pending_count, and releases the run if last — so one broken job never strands a run. Idempotent on already-terminal answers."
+    defined_in: supabase/migrations/024_grading_worker.sql
+    consumers:
+      - module: apps/worker GradingWorker run-once
+        critical: true
+
+  "db:release_processing_run":
+    status: stable
+    description: "private SECURITY DEFINER helper (Block 28). Shared release path: submissions locked_for_processing -> results_ready (results_ready_at) BEFORE grade_results.results_released_at (the 004 invariant requires that order), then run + delivery -> completed. Called by complete_grading_job, dead_letter_grading_job, and the start_batch_processing_run zero-upload branch."
+    defined_in: supabase/migrations/024_grading_worker.sql
+    consumers:
+      - module: db:complete_grading_job
+        critical: true
+      - module: db:dead_letter_grading_job
+        critical: true
+      - module: db:start_batch_processing_run (zero-upload branch)
+        critical: true
+
+  "db:enqueue_run_completed_event":
+    status: stable
+    description: "SECURITY DEFINER service-role RPC (Block 28). Sends a RunCompletedEvent {run_id, delivery_id, teacher_id, completed_at} to pgmq:notification_events. Called post-commit by the grading worker and inline by the start_batch_processing_run zero-upload branch."
+    defined_in: supabase/migrations/024_grading_worker.sql
+    consumers:
+      - module: apps/worker GradingWorker run-once
+        critical: true
+      - module: db:start_batch_processing_run (zero-upload branch)
+        critical: true
+
+  "db:enqueue_grading_job_dead_letter":
+    status: stable
+    description: "SECURITY DEFINER service-role RPC (Block 28). Sends a redacted diagnostic (ids + stable code only) to pgmq:grading_jobs_dead_letters."
+    defined_in: supabase/migrations/024_grading_worker.sql
+    consumers:
+      - module: apps/worker GradingWorker run-once
+        critical: true
+
   "worker:enrollment-backfill-run-once":
     status: stable
     description: "Run-once drain of enrollment_events: read_queue_once → backfill_enrollment_submissions → delete_queue_message. No daemon."
@@ -945,6 +1003,14 @@ surfaces:
     status: stable
     description: "Run-once drain of delivery_events: read_queue_once -> handle DeliveryClosedEvent -> start_batch_processing_run -> delete_queue_message. Defers during the Block 26 late-finalize grace and dead-letters retryable failures after the read threshold."
     defined_in: apps/worker/src/processing-worker/run-once.ts
+    consumers:
+      - module: ops/cron (future)
+        critical: false
+
+  "worker:grading-worker-run-once":
+    status: stable
+    description: "Run-once drain of grading_jobs (Block 28): read_queue_once(VT=300) -> handleGradingJob (load_grading_job_context -> imageFetcher -> grader -> complete_grading_job) -> emit RunCompletedEvent on release -> delete_queue_message. Dead-letters retryable failures after MAX_READ_CT=3 via dead_letter_grading_job + enqueue_grading_job_dead_letter. Injected Grader (default fakeGrade) and imageFetcher (default answer-images download) seams."
+    defined_in: apps/worker/src/grading-worker/run-once.ts
     consumers:
       - module: ops/cron (future)
         critical: false
@@ -973,13 +1039,35 @@ surfaces:
       - module: ops/support tooling (future)
         critical: false
 
+  "pgmq:grading_jobs_dead_letters":
+    status: stable
+    description: "Queue for compact GradingWorker failure diagnostics (ids + stable code only, no grader output/paths/names) after retryable grading_jobs exceed the read threshold. Created by Block 28."
+    defined_in: supabase/migrations/024_grading_worker.sql
+    consumers:
+      - module: ops/support tooling (future)
+        critical: false
+
   "pgmq:notification_events":
     status: stable
-    description: "Queue for RunCompletedEvent (and held-run events). Published post-commit by Block 28, consumed by Block 38 (notification worker)."
+    description: "Queue for RunCompletedEvent {run_id, delivery_id, teacher_id, completed_at}. Published post-commit by Block 28 (grading worker on release, and the start_batch_processing_run zero-upload branch), consumed by Block 30 (class diagnosis) and Block 38 (notification worker)."
     defined_in: supabase/migrations/008_queue.sql
     consumers:
       - module: apps/worker NotificationWorker (Block 38)
         critical: true
+      - module: class diagnosis generator (Block 30)
+        critical: false
+
+  "@bujhchi/types:RunCompletedEvent":
+    status: stable
+    description: "RunCompletedEvent { run_id, delivery_id, teacher_id, completed_at }. Emitted to pgmq:notification_events when a processing run is released (Block 28). IDs only — no marks, names, feedback, or mark schemes."
+    defined_in: packages/types/src/events.ts
+    consumers:
+      - module: apps/worker GradingWorker run-once (producer, Block 28)
+        critical: true
+      - module: apps/worker NotificationWorker (Block 38, consumer)
+        critical: true
+      - module: class diagnosis generator (Block 30, consumer)
+        critical: false
 
   # ── Grading fakes (Block 12) ──────────────────────────────────────────────
 

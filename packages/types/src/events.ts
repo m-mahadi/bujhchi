@@ -11,6 +11,13 @@ export interface DeliveryClosedEvent {
   closed_at: string;
 }
 
+export interface RunCompletedEvent {
+  run_id: string;
+  delivery_id: string;
+  teacher_id: string;
+  completed_at: string;
+}
+
 export type CreditCheckResult = "ok" | "inactive_plan" | "insufficient";
 
 export type CreditChecker = (

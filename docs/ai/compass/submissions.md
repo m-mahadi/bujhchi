@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-06-02 @ block-27
+last_verified: 2026-06-02 @ block-28
 
 ## purpose
 
@@ -97,7 +97,7 @@ Key constraints on submissions:
 - **`answer_uploads` is column-limited for authenticated users.** Students/teachers can see owner/current/timestamp metadata, but not `outcome_type`, `outcome_message`, or `grading_error` through the raw table.
 - **`results_released_at` is enforced by a DB trigger**, not just application discipline. Inserting or updating with a non-null `results_released_at` when the parent submission is not `results_ready` will raise an exception. Once set, it is immutable.
 - **`batch_processing_runs` UNIQUE on `assignment_delivery_id` is a full unique**, not partial. Only one run ever per delivery. Retries (e.g., after `failed_system_error`) update the existing row in-place (`retry_count++`). A second insert for the same delivery will conflict.
-- **`pending_count`** on `batch_processing_runs` is the atomic counter Block 28 decrements. When it reaches 0, the winning worker releases all results in the same transaction.
+- **`pending_count`** on `batch_processing_runs` is the atomic counter Block 28 decrements (`complete_grading_job`/`dead_letter_grading_job`). The decrement is gated on flipping the per-job `worker_jobs` ledger row terminal in the same transaction, so pgmq redelivery never double-counts. When it reaches 0, the winning worker (`WHERE pending_count > 0`) calls `private.release_processing_run` in the same transaction: submissions `locked_for_processing → results_ready` **first**, then `grade_results.results_released_at` (the 004 trigger requires that order). Block 28 owns this `locked_for_processing → results_ready` transition; a poisoned job dead-letters (records `system_failure`) but still decrements, so a run always completes.
 - **Credit spend and PGMQ enqueue are one transaction** via `enqueue_grading_job()`. The function inserts the `worker_jobs` ledger row first (with idempotency key), then spends credits, then calls `pgmq.send()`. If any step fails, the entire transaction rolls back.
 - **Block 27 start is one transaction.** `start_batch_processing_run()` holds the delivery lock, re-counts current uploaded answers, creates the run, syncs delivery status (`processing`/`held`/`completed`), locks all `submitted` submissions when processing is allowed, and calls `enqueue_grading_job()` once per current uploaded answer. Duplicate delivery events return the existing run and enqueue no duplicates.
 - **`delivery_grading_snapshot.per_question`** must be a JSON array of `{question_number, mark_scheme_text}`. `schema_version = 1` is required. Block 28's grading worker reads this to build the `GradingContext`.

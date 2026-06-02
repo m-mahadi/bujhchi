@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: notification fanout, recipient privacy, and support visibility
-last_verified: 2026-05-31 @ block-11
+last_verified: 2026-06-02 @ block-28
 
 ## purpose
 
@@ -61,7 +61,7 @@ PGMQ queues (in `supabase/migrations/008_queue.sql`):
 - **Push tokens are direct owner-scoped client state.** Active users may insert/update/delete only rows where `user_id = auth.uid()`; spoofing another user id is blocked by RLS.
 - **Notification payload sanitization is not optional.** The Expo push payload (Block 38) must be equally sanitized — only event type and IDs.
 - **`notifications` rows are durable product state**, not ephemeral transport records. A notification row records that the event happened and who should see it; the push delivery adapter is a separate concern.
-- **Block 28 enqueues `RunCompletedEvent` post-commit**, not inside the grading transaction. If the enqueue fails, a recovery sweep re-enqueues based on `batch_processing_runs` rows with `status = 'completed'` and no matching notification record.
+- **Block 28 enqueues `RunCompletedEvent` post-commit**, not inside the grading transaction. If the enqueue fails, the run is already committed as `completed`; Block 28 documents this event-loss window and Block 38 should add a recovery sweep or dedupe key before notification consumers are live.
 
 ## common_modification_recipes
 

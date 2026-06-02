@@ -1,0 +1,85 @@
+import type { Grader } from "@bujhchi/types";
+
+import type { ServiceClient } from "../lib/supabase.js";
+
+export const GRADING_JOBS_QUEUE = "grading_jobs";
+export const NOTIFICATION_EVENTS_QUEUE = "notification_events";
+export const GRADING_JOBS_DEAD_LETTERS_QUEUE = "grading_jobs_dead_letters";
+export const VT = 300;
+export const MAX_READ_CT = 3;
+export const MAX_MESSAGES_PER_RUN = 1000;
+export const ANSWER_IMAGES_BUCKET = "answer-images";
+export const GRADING_PROMPT_VERSION = "block-28-stage-1";
+export const GRADING_MODEL_ID = "fake-grade";
+
+export interface AnswerImageRef {
+  page_order: number;
+  storage_path: string;
+}
+
+export type AnswerImageFetcher = (images: AnswerImageRef[]) => Promise<Buffer[]>;
+
+export interface GradingWorkerDeps {
+  supabase: ServiceClient;
+  grader: Grader;
+  imageFetcher: AnswerImageFetcher;
+  now?: () => Date;
+}
+
+export interface GradingJobPayload {
+  run_id: string;
+  submission_answer_id: string;
+  answer_upload_id: string;
+  correlation_id?: string | null;
+  worker_job_id?: string;
+  job_type?: string;
+}
+
+export type GradingFailureCode =
+  | "MALFORMED_JOB"
+  | "GRADING_RUN_NOT_FOUND"
+  | "INVALID_GRADE_OUTCOME"
+  | "WORKER_JOB_NOT_FOUND"
+  | "SNAPSHOT_QUESTION_NOT_FOUND"
+  | "IMAGE_FETCH_FAILED"
+  | "GRADER_UNAVAILABLE"
+  | "TRANSIENT_DB_ERROR"
+  | "COMPLETE_GRADING_JOB_FAILED";
+
+export interface GradingWorkerSuccess {
+  kind: "success";
+  outcome:
+    | "graded_written"
+    | "failure_recorded"
+    | "already_completed"
+    | "not_actionable";
+  run_completed: boolean;
+  run_id: string;
+  answer_upload_id: string;
+  submission_answer_id: string;
+  correlation_id: string | null;
+  delivery_id?: string;
+  teacher_id?: string;
+  completed_at?: string | null;
+}
+
+export interface GradingWorkerFailure {
+  kind: "failure";
+  code: GradingFailureCode;
+  retryable: boolean;
+  run_id?: string;
+  answer_upload_id?: string;
+  submission_answer_id?: string;
+  correlation_id: string | null;
+  message?: string;
+}
+
+export type GradingWorkerResult = GradingWorkerSuccess | GradingWorkerFailure;
+
+export interface GradingWorkerRunOnceSummary {
+  messages_read: number;
+  messages_acked: number;
+  messages_failed: number;
+  messages_dead_lettered: number;
+  runs_completed: number;
+}

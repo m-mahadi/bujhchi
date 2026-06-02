@@ -134,6 +134,7 @@ async function cleanup(): Promise<void> {
   await drainQueue(DELIVERY_EVENTS_QUEUE).catch(() => undefined);
   await drainQueue(GRADING_JOBS_QUEUE).catch(() => undefined);
   await drainQueue(PROCESSING_WORKER_DEAD_LETTERS_QUEUE).catch(() => undefined);
+  await drainQueue("notification_events").catch(() => undefined);
 
   for (const deliveryId of createdDeliveryIds) {
     await cleanupDelivery(deliveryId);
@@ -326,6 +327,7 @@ describe("processing worker", () => {
     await drainQueue(DELIVERY_EVENTS_QUEUE).catch(() => undefined);
     await drainQueue(GRADING_JOBS_QUEUE).catch(() => undefined);
     await drainQueue(PROCESSING_WORKER_DEAD_LETTERS_QUEUE).catch(() => undefined);
+    await drainQueue("notification_events").catch(() => undefined);
   });
 
   afterEach(async () => {
@@ -598,13 +600,23 @@ describe("processing worker", () => {
     });
     expect(await countWorkerJobs(delivery.id)).toBe(0);
 
+    // Block 28 forward-fix: a zero-upload run releases its submissions to
+    // results_ready instead of stranding them at locked_for_processing.
     const submission = await service
       .from("submissions")
-      .select("status, locked_at")
+      .select("status, locked_at, results_ready_at")
       .eq("id", submissionId)
       .single();
-    expect(submission.data?.status).toBe("locked_for_processing");
-    expect(submission.data?.locked_at).toBeTruthy();
+    expect(submission.data?.status).toBe("results_ready");
+    expect(submission.data?.results_ready_at).toBeTruthy();
+
+    const completedEvent = await service.rpc("pop_queue_once", {
+      p_queue_name: "notification_events",
+    });
+    expect(completedEvent.data?.[0]?.message).toMatchObject({
+      delivery_id: delivery.id,
+      teacher_id: delivery.teacher_id,
+    });
   });
 
   it.each([

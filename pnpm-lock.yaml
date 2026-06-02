@@ -121,6 +121,9 @@ importers:
       '@bujhchi/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@bujhchi/grading':
+        specifier: workspace:*
+        version: link:../../packages/grading
       '@bujhchi/types':
         specifier: workspace:*
         version: link:../../packages/types

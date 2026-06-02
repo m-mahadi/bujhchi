@@ -7,10 +7,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "backfill:once": "tsx src/enrollment-backfill/run-once.ts",
-    "processing:once": "tsx src/processing-worker/run-once.ts"
+    "processing:once": "tsx src/processing-worker/run-once.ts",
+    "grading:once": "tsx src/grading-worker/run-once.ts"
   },
   "dependencies": {
     "@bujhchi/db": "workspace:*",
+    "@bujhchi/grading": "workspace:*",
     "@bujhchi/types": "workspace:*",
     "@supabase/supabase-js": "^2.106.2"
   },

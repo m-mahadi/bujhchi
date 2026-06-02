@@ -3199,6 +3199,34 @@ export type Database = {
           submissions_existing: number
         }[]
       }
+      complete_grading_job: {
+        Args: {
+          p_answer_upload_id: string
+          p_confidence_score: number
+          p_correlation_id?: string
+          p_marks_awarded: number
+          p_model_id: string
+          p_outcome_type: string
+          p_prompt_version: string
+          p_raw_model_output: Json
+          p_run_id: string
+          p_student_feedback: string
+          p_submission_answer_id: string
+          p_subpart_breakdown: Json
+          p_tags: Json
+          p_teacher_feedback: string
+        }
+        Returns: {
+          assignment_delivery_id: string
+          completed_at: string
+          grade_results_written: number
+          outcome: string
+          pending_count: number
+          run_completed: boolean
+          run_status: string
+          teacher_id: string
+        }[]
+      }
       create_signup_identity: {
         Args: {
           p_auth_user_id: string
@@ -3210,6 +3238,24 @@ export type Database = {
           email: string
           profile_id: string
           role: string
+        }[]
+      }
+      dead_letter_grading_job: {
+        Args: {
+          p_answer_upload_id: string
+          p_correlation_id?: string
+          p_reason?: string
+          p_run_id: string
+          p_submission_answer_id: string
+        }
+        Returns: {
+          assignment_delivery_id: string
+          completed_at: string
+          outcome: string
+          pending_count: number
+          run_completed: boolean
+          run_status: string
+          teacher_id: string
         }[]
       }
       delete_queue_message: {
@@ -3240,13 +3286,40 @@ export type Database = {
           worker_job_id: string
         }[]
       }
+      enqueue_grading_job_dead_letter: {
+        Args: { p_message: Json }
+        Returns: number
+      }
       enqueue_processing_worker_dead_letter: {
+        Args: { p_message: Json }
+        Returns: number
+      }
+      enqueue_run_completed_event: {
         Args: { p_message: Json }
         Returns: number
       }
       jsonb_has_only_keys: {
         Args: { p_allowed_keys: string[]; p_payload: Json }
         Returns: boolean
+      }
+      load_grading_job_context: {
+        Args: {
+          p_answer_upload_id: string
+          p_run_id: string
+          p_submission_answer_id: string
+        }
+        Returns: {
+          actionable: boolean
+          batch_id: string
+          image_paths: Json
+          mark_scheme_text: string
+          question_max_marks: number
+          question_number: string
+          question_text: string
+          slot_max_marks: number
+          student_id: string
+          teacher_id: string
+        }[]
       }
       pop_queue_once: {
         Args: { p_queue_name: string }

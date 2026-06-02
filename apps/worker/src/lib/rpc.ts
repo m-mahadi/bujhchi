@@ -20,6 +20,40 @@ type StartBatchProcessingRunRow = {
   created: boolean;
 };
 
+type LoadGradingJobContextRow = {
+  actionable: boolean;
+  question_number: string | null;
+  question_text: string | null;
+  question_max_marks: number | null;
+  mark_scheme_text: string | null;
+  slot_max_marks: number | null;
+  teacher_id: string | null;
+  student_id: string | null;
+  batch_id: string | null;
+  image_paths: { page_order: number; storage_path: string }[] | null;
+};
+
+type CompleteGradingJobRow = {
+  outcome: string;
+  run_status: string;
+  pending_count: number;
+  run_completed: boolean;
+  assignment_delivery_id: string;
+  teacher_id: string;
+  completed_at: string | null;
+  grade_results_written: number;
+};
+
+type DeadLetterGradingJobRow = {
+  outcome: string;
+  run_status: string;
+  pending_count: number;
+  run_completed: boolean;
+  assignment_delivery_id: string;
+  teacher_id: string;
+  completed_at: string | null;
+};
+
 type WorkerRpcClient = SupabaseClient<Database> & {
   rpc(
     fn: "backfill_enrollment_submissions",
@@ -41,6 +75,51 @@ type WorkerRpcClient = SupabaseClient<Database> & {
   ): Promise<{ data: StartBatchProcessingRunRow[] | null; error: { message: string; code?: string } | null }>;
   rpc(
     fn: "enqueue_processing_worker_dead_letter",
+    args: { p_message: Json },
+  ): Promise<{ data: number | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "load_grading_job_context",
+    args: {
+      p_run_id: string;
+      p_answer_upload_id: string;
+      p_submission_answer_id: string;
+    },
+  ): Promise<{ data: LoadGradingJobContextRow[] | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "complete_grading_job",
+    args: {
+      p_run_id: string;
+      p_answer_upload_id: string;
+      p_submission_answer_id: string;
+      p_outcome_type: string;
+      p_marks_awarded: number;
+      p_student_feedback: string;
+      p_teacher_feedback: string;
+      p_tags: Json;
+      p_subpart_breakdown: Json;
+      p_raw_model_output: Json;
+      p_confidence_score: number | null;
+      p_prompt_version: string;
+      p_model_id: string;
+      p_correlation_id?: string | null;
+    },
+  ): Promise<{ data: CompleteGradingJobRow[] | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "dead_letter_grading_job",
+    args: {
+      p_run_id: string;
+      p_answer_upload_id: string;
+      p_submission_answer_id: string;
+      p_reason?: string | null;
+      p_correlation_id?: string | null;
+    },
+  ): Promise<{ data: DeadLetterGradingJobRow[] | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "enqueue_run_completed_event",
+    args: { p_message: Json },
+  ): Promise<{ data: number | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "enqueue_grading_job_dead_letter",
     args: { p_message: Json },
   ): Promise<{ data: number | null; error: { message: string; code?: string } | null }>;
 };
