@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: active
 blast_radius_unit: signed URL access, upload ownership, and file cleanup safety
-last_verified: 2026-06-02 @ block-21
+last_verified: 2026-06-02 @ block-25
 
 ## purpose
 
@@ -32,13 +32,28 @@ teachers/{teacher_id}/assignments/{assignment_id}/question-paper/{file_id}.pdf
 teachers/{teacher_id}/assignments/{assignment_id}/mark-scheme/{file_id}.pdf
 ```
 
-Answer-image buckets remain Block 25. Storage bucket policies are configured in migration `018` and Supabase config; no separate storage RLS policies for assignment materials in V1.
+**Block 25 bucket** (private, no anon/authenticated read policy):
+
+| Bucket | Purpose | MIME | Size limit |
+|--------|---------|------|------------|
+| `answer-images` | Student handwritten answer image uploads | `image/jpeg`, `image/png` | 2 MiB |
+
+Answer-image object keys are created by `student_initiate_answer_upload`:
+
+```text
+students/{student_id}/answers/{submission_answer_id}/{answer_upload_id}/{page_order}
+```
+
+Storage bucket configuration for answer images lives in migration `021_answer_upload.sql`. Assignment-material buckets remain migration `018`.
 
 ## public_surface
 
 - `POST /api/v1/assignments/:id/upload-material` — mints signed upload URL via service role after RPC records path (Block 19).
 - `GET /api/v1/assignments/:id/material-read-urls` — mints 120s signed **download** URLs for QP + MS after active-plan and teacher-ownership checks (Block 21). Teacher review UI should refresh before expiry.
+- `POST /api/v1/uploads/initiate` — creates answer upload/image rows and mints per-page signed upload URLs for the private `answer-images` bucket (Block 25).
+- `POST /api/v1/uploads/:id/finalize` — marks the owned current answer upload complete; it does not create read URLs (Block 25).
 - Private buckets `assignment-question-papers`, `assignment-mark-schemes` (Block 19).
+- Private bucket `answer-images` (Block 25).
 - `packages/domain/src/assignments/index.ts` — `extractMaterials()` consumes QP/MS storage paths through injected server-side OCR/loader ports and receives per-question mini-PDF descriptors from an injected QP-only cutter (Block 20). The domain function never fetches Storage bytes directly.
 - `packages/domain/src/storage/index.ts` — no verified domain symbols yet (placeholder).
 - `packages/integrations/src/storage/` — storage provider adapter (not yet implemented).
@@ -59,7 +74,9 @@ Answer-image buckets remain Block 25. Storage bucket policies are configured in 
 - `packages/domain/src/storage/index.ts`
 - `packages/integrations/src/storage/` (adapter, planned)
 - `supabase/migrations/018_assignment_create_material.sql`
+- `supabase/migrations/021_answer_upload.sql`
 - `apps/web/src/lib/assignments/storage.ts`
+- `apps/web/src/lib/uploads/storage.ts`
 - `design/11-database-schema.md` — `answer_upload_images`, `assignments` storage columns
 - `design/12-rls-design.md` — signed URL rules, path conventions, storage policies
 

@@ -55,10 +55,16 @@ begin
       using errcode = '22023';
   end if;
 
+  if not private.student_can_mutate_submission_answer(p_submission_answer_id) then
+    raise exception 'submission answer not found'
+      using errcode = 'P0002';
+  end if;
+
   select *
     into v_answer
     from public.submission_answers
-   where public.submission_answers.id = p_submission_answer_id;
+   where public.submission_answers.id = p_submission_answer_id
+   for update;
 
   if v_answer.id is null or v_answer.student_id <> v_student_id then
     raise exception 'submission answer not found'
@@ -89,6 +95,12 @@ begin
     true
   )
   returning id into v_upload_id;
+
+  -- A replacement upload is not complete until the new current upload is
+  -- finalized; avoid leaving stale "uploaded" status from the superseded row.
+  update public.submission_answers
+     set status = 'not_started'
+   where public.submission_answers.id = p_submission_answer_id;
 
   for i in 1..p_page_count loop
     v_path := 'students/' || v_answer.student_id::text
@@ -158,6 +170,22 @@ begin
       using errcode = 'P0002';
   end if;
 
+  perform pg_advisory_xact_lock(170742115, hashtext(v_upload.submission_answer_id::text));
+
+  select *
+    into v_upload
+    from public.answer_uploads
+   where public.answer_uploads.id = p_answer_upload_id
+   for update;
+
+  if v_upload.id is null
+     or v_upload.student_id <> v_student_id
+     or v_upload.is_current is not true
+     or not private.student_can_mutate_submission_answer(v_upload.submission_answer_id) then
+    raise exception 'answer upload not found'
+      using errcode = 'P0002';
+  end if;
+
   select count(*)
     into v_image_count
     from public.answer_upload_images
@@ -169,7 +197,7 @@ begin
   end if;
 
   update public.answer_uploads
-     set uploaded_at = now()
+     set uploaded_at = coalesce(public.answer_uploads.uploaded_at, now())
    where public.answer_uploads.id = p_answer_upload_id;
 
   update public.submission_answers

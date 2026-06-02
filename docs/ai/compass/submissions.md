@@ -64,9 +64,13 @@ Key constraints on submissions:
 - `supabase/migrations/008_queue.sql` (`enqueue_grading_job()` function)
 - `supabase/migrations/017_enrollment_backfill_rpc.sql`
 - `supabase/migrations/020_assignment_deliver.sql`
+- `supabase/migrations/021_answer_upload.sql`
 - `apps/worker/src/enrollment-backfill/`
 - `apps/worker/tests/enrollment-backfill.test.ts`
 - `apps/web/src/lib/assignments/deliver.ts`
+- `apps/web/src/lib/uploads/initiate.ts`
+- `apps/web/src/lib/uploads/finalize.ts`
+- `apps/web/tests/uploads.test.ts`
 - `apps/web/tests/assignments.test.ts`
 - `packages/db/tests/smoke-09.mjs` (35 steps; proves all critical constraints)
 - `packages/db/tests/rls-11.mjs`
@@ -80,7 +84,8 @@ Key constraints on submissions:
 - **Raw `grade_results` is admin-only in Block 11.** Students and teachers do not read the base table directly, even after release. Future result screens must use a sanitized read surface that excludes internal/provider evidence.
 - **Owner columns are database-enforced.** Block 11 triggers reject submissions, answers, uploads, images, and grade results whose denormalized `teacher_id`, `batch_id`, `student_id`, or `max_marks` drift from their parent rows.
 - **Answer image storage evidence is immutable.** `answer_upload_images.storage_path` and `sha256` cannot be changed after insert. Block 25 sets `storage_path` once at `initiate` (the planned per-page object key) and never updates it.
-- **Block 25 upload is server-mediated, direct-to-Storage.** Students have no INSERT on `answer_uploads`/`answer_upload_images`; the `student_initiate_answer_upload` RPC (security definer, called with the student JWT) creates the rows after an ownership check, and the API mints signed upload URLs with the service role. Bytes go device→Storage; the bucket enforces the 2 MiB / JPEG-PNG cap. `initiate` supersedes the prior `is_current` upload so the single-current partial unique index holds (advisory lock serializes races).
+- **Block 25 upload is server-mediated, direct-to-Storage.** Students have no INSERT on `answer_uploads`/`answer_upload_images`; the `student_initiate_answer_upload` RPC (security definer, called with the student JWT) creates the rows after an ownership/mutability check, and the API mints signed upload URLs with the service role. Bytes go device/test client→Storage; the bucket enforces the 2 MiB / JPEG-PNG cap. `initiate` supersedes the prior `is_current` upload so the single-current partial unique index holds (advisory lock serializes races).
+- **Only the current upload can be finalized.** If a later `initiate` supersedes an upload, finalizing the old upload returns `FORBIDDEN`. Replacement initiate resets `submission_answers.status` to `not_started`; finalize of the new current upload sets it back to `uploaded`.
 - **`answer_uploads` is column-limited for authenticated users.** Students/teachers can see owner/current/timestamp metadata, but not `outcome_type`, `outcome_message`, or `grading_error` through the raw table.
 - **`results_released_at` is enforced by a DB trigger**, not just application discipline. Inserting or updating with a non-null `results_released_at` when the parent submission is not `results_ready` will raise an exception. Once set, it is immutable.
 - **`batch_processing_runs` UNIQUE on `assignment_delivery_id` is a full unique**, not partial. Only one run ever per delivery. Retries (e.g., after `failed_system_error`) update the existing row in-place (`retry_count++`). A second insert for the same delivery will conflict.

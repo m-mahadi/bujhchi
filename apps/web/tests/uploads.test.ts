@@ -364,6 +364,76 @@ describe("answer upload signed URL API", () => {
     expect(uploads?.filter((upload) => upload.is_current)).toHaveLength(1);
   });
 
+  it("rejects finalize for a superseded upload", async () => {
+    const fixture = await createDeliveredAnswerFixture();
+    const first = await expectInitiateOk(
+      await postInitiate(fixture.student.token, {
+        submission_answer_id: fixture.submissionAnswerId,
+        page_count: 1,
+      }),
+    );
+    await expectInitiateOk(
+      await postInitiate(fixture.student.token, {
+        submission_answer_id: fixture.submissionAnswerId,
+        page_count: 1,
+      }),
+    );
+
+    const response = await postFinalize(fixture.student.token, first.answer_upload_id, {
+      answer_upload_id: first.answer_upload_id,
+      pages_uploaded: 1,
+    });
+
+    await expectApiError(response, 403, "FORBIDDEN");
+    await expect(getSubmissionAnswerStatus(fixture.submissionAnswerId)).resolves.toBe(
+      "not_started",
+    );
+  });
+
+  it("resets uploaded answer status when a replacement upload is initiated", async () => {
+    const fixture = await createDeliveredAnswerFixture();
+    const first = await expectInitiateOk(
+      await postInitiate(fixture.student.token, {
+        submission_answer_id: fixture.submissionAnswerId,
+        page_count: 1,
+      }),
+    );
+
+    await expectApiOk(
+      await postFinalize(fixture.student.token, first.answer_upload_id, {
+        answer_upload_id: first.answer_upload_id,
+        pages_uploaded: 1,
+      }),
+    );
+    await expect(getSubmissionAnswerStatus(fixture.submissionAnswerId)).resolves.toBe("uploaded");
+
+    const second = await expectInitiateOk(
+      await postInitiate(fixture.student.token, {
+        submission_answer_id: fixture.submissionAnswerId,
+        page_count: 1,
+      }),
+    );
+    await expect(getSubmissionAnswerStatus(fixture.submissionAnswerId)).resolves.toBe(
+      "not_started",
+    );
+
+    await expectApiError(
+      await postFinalize(fixture.student.token, first.answer_upload_id, {
+        answer_upload_id: first.answer_upload_id,
+        pages_uploaded: 1,
+      }),
+      403,
+      "FORBIDDEN",
+    );
+    await expectApiOk(
+      await postFinalize(fixture.student.token, second.answer_upload_id, {
+        answer_upload_id: second.answer_upload_id,
+        pages_uploaded: 1,
+      }),
+    );
+    await expect(getSubmissionAnswerStatus(fixture.submissionAnswerId)).resolves.toBe("uploaded");
+  });
+
   it("enforces storage size limits, accepts a small image, and keeps objects private", async () => {
     const fixture = await createDeliveredAnswerFixture();
     const initiateBody = await expectInitiateOk(
@@ -784,6 +854,11 @@ async function expectApiError(response: Response, status: number, code: string) 
   });
 }
 
+async function expectApiOk(response: Response) {
+  expect(response.status).toBe(200);
+  return readJson(response);
+}
+
 async function readJson(response: Response) {
   const text = await response.text();
   return text ? JSON.parse(text) : null;
@@ -796,6 +871,16 @@ async function countAnswerUploads(submissionAnswerId: string) {
     .eq("submission_answer_id", submissionAnswerId);
   expect(error).toBeNull();
   return count ?? 0;
+}
+
+async function getSubmissionAnswerStatus(submissionAnswerId: string) {
+  const { data, error } = await service
+    .from("submission_answers")
+    .select("status")
+    .eq("id", submissionAnswerId)
+    .single();
+  expect(error).toBeNull();
+  return data?.status ?? null;
 }
 
 async function uploadSmallImages(uploadUrls: InitiateUploadUrl[]) {

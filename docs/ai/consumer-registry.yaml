@@ -595,28 +595,38 @@ surfaces:
 
   "api:POST /api/v1/uploads/initiate":
     status: stable
-    description: "Student Bearer-auth two-step answer upload, step 1 (Block 25). Idempotency-Key required. Verifies the caller owns the submission_answer; supersedes the current upload; creates answer_uploads + per-page answer_upload_images rows via student_initiate_answer_upload RPC; returns answer_upload_id + per-page short-lived signed upload URLs (answer-images bucket). page_count capped 1..10."
+    description: "Student Bearer-auth two-step answer upload, step 1 (Block 25). Idempotency-Key required. Verifies the caller owns and can mutate the submission_answer; supersedes the current upload; resets the answer status until the new upload finalizes; creates answer_uploads + per-page answer_upload_images rows via student_initiate_answer_upload RPC; returns answer_upload_id + per-page Supabase signed upload URLs (answer-images bucket; SDK-managed upload-token lifetime). page_count capped 1..10."
     defined_in: apps/web/src/app/api/v1/uploads/initiate/route.ts
     consumers:
       - module: apps/web/tests/uploads.test.ts (authored by Codex, blinded)
         critical: true
-      - module: apps/mobile answer upload (Block 25/24 CapturedAnswer → upload)
+      - module: future apps/mobile answer upload integration (captures already produce CapturedAnswer)
         critical: true
 
   "api:POST /api/v1/uploads/:id/finalize":
     status: stable
-    description: "Student Bearer-auth two-step answer upload, step 2 (Block 25). Idempotency-Key required. Verifies the caller owns the answer_upload; via student_finalize_answer_upload RPC marks uploaded_at and flips the submission answer to 'uploaded'. Returns { answer_upload_id, status: 'uploaded' }."
+    description: "Student Bearer-auth two-step answer upload, step 2 (Block 25). Idempotency-Key required. Verifies the caller owns the current answer_upload; superseded uploads return FORBIDDEN. Via student_finalize_answer_upload RPC marks uploaded_at and flips the submission answer to 'uploaded'. Returns { answer_upload_id, status: 'uploaded' }."
     defined_in: apps/web/src/app/api/v1/uploads/[id]/finalize/route.ts
     consumers:
       - module: apps/web/tests/uploads.test.ts (authored by Codex, blinded)
         critical: true
-      - module: apps/mobile answer upload (Block 25)
+      - module: future apps/mobile answer upload integration
         critical: true
 
   "db:student_initiate_answer_upload / student_finalize_answer_upload":
     status: stable
-    description: "SECURITY DEFINER RPCs (migration 021). Initiate: ownership-checked supersede + create answer_uploads + answer_upload_images, returns rows to sign. Finalize: mark current upload uploaded + set submission_answers.status='uploaded' (idempotent). Storage: private answer-images bucket (JPEG/PNG, 2 MiB)."
+    description: "SECURITY DEFINER RPCs (migration 021). Initiate: ownership/mutability-checked supersede + reset answer status + create answer_uploads + answer_upload_images, returns rows to sign. Finalize: only the owned current upload can be marked uploaded; then sets submission_answers.status='uploaded' (idempotent). Storage: private answer-images bucket (JPEG/PNG, 2 MiB)."
     defined_in: supabase/migrations/021_answer_upload.sql
+    consumers:
+      - module: api:POST /api/v1/uploads/initiate
+        critical: true
+      - module: api:POST /api/v1/uploads/:id/finalize
+        critical: true
+
+  "contracts:parseInitiateUploadRequest / parseFinalizeUploadRequest":
+    status: stable
+    description: "Zod parsers and response types for Block 25 answer upload APIs. Initiate validates submission_answer_id UUID and page_count 1..10; finalize validates answer_upload_id UUID and pages_uploaded 1..10 before RPC-enforced ownership/current-upload checks."
+    defined_in: packages/contracts/src/uploads.ts
     consumers:
       - module: api:POST /api/v1/uploads/initiate
         critical: true

@@ -53,8 +53,9 @@ Live under `supabase/migrations/` at the repo root (NOT under `packages/db/supab
 | `018_assignment_create_material.sql` | 19 | Private buckets `assignment-question-papers` / `assignment-mark-schemes`; nullable assignment storage paths; `teacher_create_assignment()`, `teacher_record_assignment_material()` RPCs |
 | `019_assignment_confirm_questions.sql` | 21 | `assignment_questions.question_text`, `question_context`; `teacher_confirm_assignment_questions()` RPC |
 | `020_assignment_deliver.sql` | 22 | `teacher_deliver_assignment()` RPC; post-delivery `assignment_questions` insert/delete guard |
+| `021_answer_upload.sql` | 25 | Private bucket `answer-images`; `student_initiate_answer_upload()`, `student_finalize_answer_upload()` RPCs |
 
-Block 20 adds no migration. Block 21 alters `assignment_questions` only (no new tables). Block 22 adds no tables; it publishes through an RPC and closes the post-delivery question replacement gap with a trigger. Question + mark scheme extraction lives in `packages/domain/src/assignments/index.ts` as a pure `extractMaterials()` contract with injected PDF/AI/audit ports.
+Block 20 adds no migration. Block 21 alters `assignment_questions` only (no new tables). Block 22 adds no tables; it publishes through an RPC and closes the post-delivery question replacement gap with a trigger. Block 25 adds no tables; it adds the private answer-image bucket and upload RPCs. Question + mark scheme extraction lives in `packages/domain/src/assignments/index.ts` as a pure `extractMaterials()` contract with injected PDF/AI/audit ports.
 
 The full schema reference and per-table compass live at `docs/ai/block-status.md` and `docs/ai/compass/<module>.md`.
 
@@ -91,3 +92,4 @@ Seed a local fixture chain with:
 - Block 17 adds `public.student_join_batch_by_code()` and `public.teacher_respond_to_enrollment()` for join/accept/reject with atomic `enrollment_events` enqueue on accept.
 - Block 18 adds `private.lock_assignment_delivery()`, `public.delete_queue_message()`, and `public.backfill_enrollment_submissions()` for late-join submission slot backfill consumed by `apps/worker`.
 - Block 22 adds `public.teacher_deliver_assignment()` for atomic publish: it creates one published delivery, one grading snapshot, `not_started` submissions for active enrollments, and selected-question answer slots. It uses a publish-time assignment/batch advisory lock before the delivery id exists; `private.lock_assignment_delivery()` remains the post-publish per-delivery lock for backfill/close workflows.
+- Block 25 adds `public.student_initiate_answer_upload()` and `public.student_finalize_answer_upload()` plus the private `answer-images` bucket. Initiate creates/supersedes DB rows and returns paths to sign; finalize only accepts the owned current upload and marks the parent answer `uploaded`.

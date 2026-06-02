@@ -6,11 +6,14 @@ Read `AGENTS.md` first. It is the shared agent entry point and remains the sourc
 
 ## Current Baseline
 
-- Latest committed baseline: `e0ea504 block 22 done`.
-- Blocks 01-22 are committed.
+- Latest committed baseline: Blocks 01-25 complete (`19642df block 25 done`) plus follow-up upload lifecycle/docs hardening.
+- Blocks 01-25 are committed.
 - Block 21, "Teacher confirms questions (web)", is committed in `475ecb0`.
 - Block 22, "Publish delivery + create submission slots", is committed in `e0ea504`.
-- Block 23, "Student dashboard + question view (mobile)" (🟢 Lean), is next.
+- Block 23, "Student dashboard + question view (mobile)", is committed in `9865289`.
+- Block 24, "Answer image capture (mobile)", is committed in `847a9a6`.
+- Block 25, "Answer upload to storage (signed URLs)", is committed in `19642df` plus follow-up hardening.
+- Block 26, "Submit + reopen + deadline auto-submit worker" (🟡 Standard), is next.
 - Always run `git status --short` and `git log -1 --oneline` before planning or editing.
 - Never overwrite, revert, or "clean up" dirty files unless Monir explicitly asks. Treat them as active work from Cursor, Codex, or Monir.
 

@@ -7,7 +7,7 @@ last_planned: 2026-06-02
 status: contract (drives Codex blinded tests + Opus implementation)
 
 > Two-step, direct-to-Storage upload. The server never holds image bytes: it verifies ownership,
-> creates the DB rows, and hands back short-lived signed upload URLs the device PUTs to directly.
+> creates the DB rows, and hands back Supabase signed upload URLs the device/test client PUTs to directly.
 > This block does NOT submit, grade, expose read URLs, or gate on deadlines (those are Blocks 26/28/31).
 
 ---
@@ -33,7 +33,7 @@ New **private** bucket `answer-images` (migration `021`):
   - Inserts one `answer_uploads` row (`is_current = true`) with owner columns copied from the answer.
   - Inserts `page_count` `answer_upload_images` rows: `page_order` 1..page_count, `storage_path` = the per-page key above, owner columns copied from the answer. (`file_size_bytes` left NULL — real size is enforced by the bucket at upload time.)
   - Returns one row per page: `(answer_upload_id, answer_upload_image_id, page_order, storage_path)`.
-- **Then (service role):** create a signed upload URL for each `storage_path` in `answer-images` (target TTL ≈ 2 minutes; uses `createSignedUploadUrl`). If any fails → 500 `STORAGE_UPLOAD_URL_FAILED`.
+- **Then (service role):** create a signed upload URL for each `storage_path` in `answer-images` using `createSignedUploadUrl`. The installed Supabase JS API exposes no per-call TTL override for signed upload URLs, so this block uses the SDK-managed upload-token lifetime; keep the bucket private and revisit custom hard-2-minute upload TTL before launch if still required. If signing fails → 500 `STORAGE_UPLOAD_URL_FAILED`.
 - **200 response:**
   ```ts
   { answer_upload_id: string,
@@ -46,7 +46,7 @@ New **private** bucket `answer-images` (migration `021`):
 - **Auth:** Bearer **student**; `Idempotency-Key` required.
 - `pages_uploaded` must be an integer `≥ 1` and `≤` the number of images created for that upload, else 400 `VALIDATION_FAILED`.
 - **Ownership:** the `answer_upload` must belong to the caller (`answer_uploads.student_id == auth student`). Not owned/non-existent → 403 `FORBIDDEN`. A different student → 403.
-- **Effect (atomic RPC `public.student_finalize_answer_upload(p_answer_upload_id uuid, p_pages_uploaded int)`):** sets `answer_uploads.uploaded_at = now()` and the parent `submission_answers.status = 'uploaded'`. Idempotent — finalizing again returns the same success.
+- **Effect (atomic RPC `public.student_finalize_answer_upload(p_answer_upload_id uuid, p_pages_uploaded int)`):** accepts only the owned current upload, sets `answer_uploads.uploaded_at` once, and sets the parent `submission_answers.status = 'uploaded'`. Idempotent for the current upload — finalizing again returns the same success. If a later initiate superseded the upload, finalizing the old upload returns 403.
 - **200 response:** `{ answer_upload_id: string, status: 'uploaded' }`.
 
 ## 3. Error codes (all responses use the standard `{ error: { code, message, request_id } }` body)
@@ -72,7 +72,7 @@ New **private** bucket `answer-images` (migration `021`):
 5. PUT a >2 MB buffer to a returned signed upload URL → rejected at the Storage layer (bucket `file_size_limit`); a small JPEG/PNG succeeds.
 6. Owner `finalize` → 200 `{ status: 'uploaded' }`; `submission_answers.status == 'uploaded'`; `answer_uploads.uploaded_at` set.
 7. `initiate` without `Idempotency-Key` → 400 `IDEMPOTENCY_KEY_REQUIRED`. Same key + identical body replays the same 200; same key + different body → 422.
-8. Re-`initiate` for the same `submission_answer` supersedes the prior upload (prior `is_current` flips to false; exactly one current remains).
+8. Re-`initiate` for the same `submission_answer` supersedes the prior upload (prior `is_current` flips to false; exactly one current remains), resets the answer status to `not_started`, and prevents the old upload from being finalized.
 
 ## 5. Out of scope (do NOT build here)
 
