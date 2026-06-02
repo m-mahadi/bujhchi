@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: active
 blast_radius_unit: assignment authoring, publishing, and delivery snapshots
-last_verified: 2026-06-02 @ block-23
+last_verified: 2026-06-02 @ block-27
 
 ## purpose
 
@@ -100,10 +100,11 @@ Key constraints:
 - **Block 20 returns mark-scheme text only for teacher-review/worker flows.** It is not student-safe; Block 22 must keep question-paper context documents separate from mark schemes and write mark schemes only to `delivery_grading_snapshot`.
 - **Class Diagnosis is a stable snapshot**, not a live query. `class_diagnosis_snapshot` is generated once after grading (Block 30) and stored. Admin regeneration (`admin_regenerate_class_diagnosis()`) must write the prior snapshot to `class_diagnosis_snapshot_history` first.
 - **`held` delivery status is derived** from the latest active `batch_processing_runs.status`. The two must be kept in sync; do not update one without the other.
+- **Block 27 owns `closed -> processing|held|completed`.** `start_batch_processing_run()` updates `assignment_deliveries.status` in the same transaction as the processing run. `processing` means grading jobs were queued, `held` means credit policy blocked queueing, and `completed` is the zero-upload terminal path. Block 28 owns the later `processing -> completed` release path for real grading results.
 - **Block 22 uses a separate publish lock before a delivery id exists.** `teacher_deliver_assignment` uses `pg_advisory_xact_lock(170742114, hashtext(assignment_id || ':' || batch_id))` to serialize duplicate publish for one assignment/batch. After the delivery exists, Block 18 backfill and future close workflows use `private.lock_assignment_delivery(uuid)` for per-delivery participation changes.
 - **`questions_snapshot` may be a legacy top-level JSON array or Block 22 `{schema_version, questions, total_max_marks}`.** Block 18 normalizes both when backfilling late-join submission slots.
 - **Block 22 writes object-form snapshots only.** New deliveries use `schema_version = 1`, selected questions only, ordered by `display_order`, and `total_max_marks` recomputed from selected rows.
-- **Publishing does not start processing.** Block 22 creates no `batch_processing_runs`, queue messages, grading jobs, notifications, storage URLs, or student read surface.
+- **Publishing does not start processing.** Block 22 creates no `batch_processing_runs`, queue messages, grading jobs, notifications, storage URLs, or student read surface. Processing begins only after Block 26 closes the delivery, emits `delivery_events`, and Block 27's grace-window guard has elapsed.
 
 ## common_modification_recipes
 

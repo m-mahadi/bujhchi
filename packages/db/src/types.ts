@@ -3240,6 +3240,10 @@ export type Database = {
           worker_job_id: string
         }[]
       }
+      enqueue_processing_worker_dead_letter: {
+        Args: { p_message: Json }
+        Returns: number
+      }
       jsonb_has_only_keys: {
         Args: { p_allowed_keys: string[]; p_payload: Json }
         Returns: boolean
@@ -3262,6 +3266,25 @@ export type Database = {
           msg_id: number
           read_ct: number
           vt: string
+        }[]
+      }
+      start_batch_processing_run: {
+        Args: {
+          p_assignment_delivery_id: string
+          p_correlation_id?: string
+          p_credit_lot_id?: string
+          p_credit_outcome: string
+          p_credit_spend_per_answer?: number
+        }
+        Returns: {
+          assignment_delivery_id: string
+          created: boolean
+          delivery_status: string
+          jobs_enqueued: number
+          required_credit_count: number
+          run_id: string
+          run_status: string
+          submitted_answer_count: number
         }[]
       }
       student_finalize_answer_upload: {

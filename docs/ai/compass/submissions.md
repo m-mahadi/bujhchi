@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-06-02 @ block-26
+last_verified: 2026-06-02 @ block-27
 
 ## purpose
 
@@ -66,8 +66,11 @@ Key constraints on submissions:
 - `supabase/migrations/017_enrollment_backfill_rpc.sql`
 - `supabase/migrations/020_assignment_deliver.sql`
 - `supabase/migrations/021_answer_upload.sql`
+- `supabase/migrations/023_processing_worker.sql`
 - `apps/worker/src/enrollment-backfill/`
+- `apps/worker/src/processing-worker/`
 - `apps/worker/tests/enrollment-backfill.test.ts`
+- `apps/worker/tests/processing-worker.test.ts`
 - `apps/web/src/lib/assignments/deliver.ts`
 - `apps/web/src/lib/uploads/initiate.ts`
 - `apps/web/src/lib/uploads/finalize.ts`
@@ -88,6 +91,7 @@ Key constraints on submissions:
 - **Block 26 submission state machine.** `finalize` bumps `not_started`→`in_progress` (a student with uploaded work). `submit` (open delivery) → `submitted`; `reopen` (open delivery, currently submitted) → `in_progress` + `reopen_count++`. `auto_close_overdue_deliveries()` closes overdue published deliveries: `in_progress`→`submitted` (`auto_submitted_at`), `not_started`→`missed_not_submitted`. So a student who uploaded but never hit submit is auto-submitted (not marked missed) — that's why finalize must set `in_progress`.
 - **Block 26 upload deadline locking.** `submit`, `reopen`, `student_initiate_answer_upload`, `student_finalize_answer_upload`, and `auto_close_overdue_deliveries()` use `private.lock_assignment_delivery()` before mutating deadline-sensitive state. `initiate` is open-window-only (`published` and `deadline > now()`), so it cannot mint fresh signed upload URLs after close/deadline.
 - **Block 26 finalize grace window.** A finalize within 60s after auto-close still lands if the upload was already initiated and the submission was `in_progress` at close (now `submitted` + `auto_submitted_at`); the upload is flagged `answer_uploads.late_arrival = true` and the submission stays `submitted`. Past 60s, or for a `missed_not_submitted` submission, finalize returns 409 `UPLOAD_WINDOW_CLOSED`. This prevents losing work uploaded at the boundary while the cron fires without allowing new post-close initiate calls.
+- **Block 27 processing start is after the finalize grace.** ProcessingWorker and `start_batch_processing_run()` both refuse to mutate state while `assignment_deliveries.closed_at + 60 seconds > now()`. This preserves Block 26's late-finalize path before `submitted` rows are locked.
 - **Block 25 upload is server-mediated, direct-to-Storage.** Students have no INSERT on `answer_uploads`/`answer_upload_images`; the `student_initiate_answer_upload` RPC (security definer, called with the student JWT) creates the rows after an ownership/mutability check, and the API mints signed upload URLs with the service role. Bytes go device/test client→Storage; the bucket enforces the 2 MiB / JPEG-PNG cap. `initiate` supersedes the prior `is_current` upload so the single-current partial unique index holds (advisory lock serializes races).
 - **Only the current upload can be finalized.** If a later `initiate` supersedes an upload, finalizing the old upload returns `FORBIDDEN`. Replacement initiate resets `submission_answers.status` to `not_started`; finalize of the new current upload sets it back to `uploaded`.
 - **`answer_uploads` is column-limited for authenticated users.** Students/teachers can see owner/current/timestamp metadata, but not `outcome_type`, `outcome_message`, or `grading_error` through the raw table.
@@ -95,13 +99,14 @@ Key constraints on submissions:
 - **`batch_processing_runs` UNIQUE on `assignment_delivery_id` is a full unique**, not partial. Only one run ever per delivery. Retries (e.g., after `failed_system_error`) update the existing row in-place (`retry_count++`). A second insert for the same delivery will conflict.
 - **`pending_count`** on `batch_processing_runs` is the atomic counter Block 28 decrements. When it reaches 0, the winning worker releases all results in the same transaction.
 - **Credit spend and PGMQ enqueue are one transaction** via `enqueue_grading_job()`. The function inserts the `worker_jobs` ledger row first (with idempotency key), then spends credits, then calls `pgmq.send()`. If any step fails, the entire transaction rolls back.
+- **Block 27 start is one transaction.** `start_batch_processing_run()` holds the delivery lock, re-counts current uploaded answers, creates the run, syncs delivery status (`processing`/`held`/`completed`), locks all `submitted` submissions when processing is allowed, and calls `enqueue_grading_job()` once per current uploaded answer. Duplicate delivery events return the existing run and enqueue no duplicates.
 - **`delivery_grading_snapshot.per_question`** must be a JSON array of `{question_number, mark_scheme_text}`. `schema_version = 1` is required. Block 28's grading worker reads this to build the `GradingContext`.
 - **`input_unreadable` consumes a teacher credit; `system_failure` does not.** This affects credit reconciliation logic in Block 27/28.
 - **Late-join backfill creates empty slots.** Block 18 inserts `submissions.status = 'not_started'` and `submission_answers.status = 'not_started'` for accepted students on already-published deliveries. Idempotent via `UNIQUE(student_id, assignment_delivery_id)` + `UNIQUE(submission_id, assignment_question_id)` + `ON CONFLICT DO NOTHING`.
 - **`submission_answers.assignment_question_id` and `max_marks` come from `assignment_questions` during backfill.** The delivery `questions_snapshot` supplies only the `question_number` list (legacy array or Block 22 `{questions:[…]}` object).
 - **Publish creates the initial empty slots.** Block 22 inserts one `submissions.status = 'not_started'` row for each publish-time `enrollments.status = 'active'` row in the target batch, then inserts one `submission_answers.status = 'not_started'` row per selected assignment question.
 - **Answer slots are selected-question-only.** Block 22 excludes unselected `assignment_questions`, copies `submission_answers.max_marks` from each selected row, and validates per-submission answer counts before commit.
-- **Publish does not create a processing run.** `batch_processing_runs`, `worker_jobs`, grading jobs, credit spend, and delivery queue messages remain future Block 26-28 behavior.
+- **Publish does not create a processing run.** Block 22 only publishes the delivery and slots. Block 26 later closes overdue deliveries and enqueues `delivery_events`; Block 27 consumes those events and creates or holds processing runs after the 60s grace. Block 28 is still required to execute grading and release results.
 
 ## common_modification_recipes
 

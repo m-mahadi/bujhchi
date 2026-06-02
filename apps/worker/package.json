@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "backfill:once": "tsx src/enrollment-backfill/run-once.ts"
+    "backfill:once": "tsx src/enrollment-backfill/run-once.ts",
+    "processing:once": "tsx src/processing-worker/run-once.ts"
   },
   "dependencies": {
     "@bujhchi/db": "workspace:*",

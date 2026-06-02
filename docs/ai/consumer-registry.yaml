@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-02 @ block-26
+# Last updated: 2026-06-02 @ block-27
 # ---
 
 surfaces:
@@ -912,11 +912,39 @@ surfaces:
     consumers:
       - module: apps/worker enrollment backfill run-once
         critical: true
+      - module: apps/worker ProcessingWorker run-once
+        critical: true
+
+  "db:start_batch_processing_run":
+    status: stable
+    description: "SECURITY DEFINER RPC (Block 27). Service-only atomic start/hold/complete path for closed deliveries: enforces the 60s close grace, reuses the delivery lock, creates/reuses one batch_processing_runs row per delivery, syncs assignment_deliveries.status, locks submitted submissions when processing starts, and calls enqueue_grading_job() once per current uploaded answer."
+    defined_in: supabase/migrations/023_processing_worker.sql
+    consumers:
+      - module: apps/worker ProcessingWorker handler
+        critical: true
+      - module: apps/worker/tests/processing-worker.test.ts
+        critical: true
+
+  "db:enqueue_processing_worker_dead_letter":
+    status: stable
+    description: "SECURITY DEFINER RPC (Block 27). Sends compact ProcessingWorker diagnostics to pgmq:processing_worker_dead_letters."
+    defined_in: supabase/migrations/023_processing_worker.sql
+    consumers:
+      - module: apps/worker ProcessingWorker run-once
+        critical: true
 
   "worker:enrollment-backfill-run-once":
     status: stable
     description: "Run-once drain of enrollment_events: read_queue_once → backfill_enrollment_submissions → delete_queue_message. No daemon."
     defined_in: apps/worker/src/enrollment-backfill/run-once.ts
+    consumers:
+      - module: ops/cron (future)
+        critical: false
+
+  "worker:processing-worker-run-once":
+    status: stable
+    description: "Run-once drain of delivery_events: read_queue_once -> handle DeliveryClosedEvent -> start_batch_processing_run -> delete_queue_message. Defers during the Block 26 late-finalize grace and dead-letters retryable failures after the read threshold."
+    defined_in: apps/worker/src/processing-worker/run-once.ts
     consumers:
       - module: ops/cron (future)
         critical: false
@@ -936,6 +964,14 @@ surfaces:
     consumers:
       - module: apps/worker GradingWorker (Block 28)
         critical: true
+
+  "pgmq:processing_worker_dead_letters":
+    status: stable
+    description: "Queue for compact ProcessingWorker failure diagnostics after retryable delivery_events exceed the read threshold. Created by Block 27."
+    defined_in: supabase/migrations/023_processing_worker.sql
+    consumers:
+      - module: ops/support tooling (future)
+        critical: false
 
   "pgmq:notification_events":
     status: stable
@@ -959,12 +995,12 @@ surfaces:
 
   "@bujhchi/grading:alwaysOkCreditChecker":
     status: stable
-    description: "Fake CreditChecker that always returns 'ok'. Used in Stage 1 before real credit checking (Block 34)."
+    description: "Fake CreditChecker that always returns 'ok'. Available for Stage 1 callers before real credit checking (Block 34); apps/worker's default run-once checker is equivalent and tests inject this seam."
     defined_in: packages/grading/src/fake-credit.ts
     consumers:
       - module: packages/grading/tests/contracts/credit-checker-contract.ts
         critical: true
-      - module: apps/worker ProcessingWorker (Block 27, Stage 1)
+      - module: apps/worker ProcessingWorker callers/tests (Block 27, injectable seam)
         critical: true
 
   # ── Planned surfaces (reserved; not yet built) ────────────────────────────

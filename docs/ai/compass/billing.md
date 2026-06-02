@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: plans, credits, purchases, refunds, and teacher entitlement state
-last_verified: 2026-05-31 @ block-11
+last_verified: 2026-06-02 @ block-27
 
 ## purpose
 
@@ -67,6 +67,7 @@ Key constraints:
 - **Block 11 blocks all client writes to raw payment tables.** No authenticated client, including admin JWT clients, can directly insert a paid purchase order. Payment creation/fulfillment remains service/API-owned.
 - **Webhook idempotency key must be derived AFTER signature validation**, not before. Deriving the key before validation would allow forged webhooks to pollute the `payment_webhook_events` dedup table and potentially block real callbacks.
 - **`enqueue_grading_job()` is the only correct path for credit spend at grading time.** It atomically: (1) inserts `worker_jobs` ledger row, (2) verifies plan active with `SELECT FOR UPDATE` on `teacher_plan_periods`, (3) decrements `credit_lots.remaining_amount`, (4) inserts `credit_transactions` spend row, (5) calls `pgmq.send()`. The idempotency key prevents double-spend on replay.
+- **Block 27 uses the credit seam with zero spend.** ProcessingWorker calls an injected `CreditChecker` and passes `p_credit_spend_per_answer = 0`, `p_credit_lot_id = null` into `start_batch_processing_run()` in Stage 1. That RPC still routes job enqueue through `enqueue_grading_job()`, but no `credit_transactions` spend rows are created until Block 34 supplies real lot/spend semantics.
 - **`fulfillments.paper_pack_id` has no FK** until the `paper_packs` table is created in Block 41 (AUG-15). The check constraint still enforces non-null when `fulfillment_type = 'paper_pack'`.
 - **Admin-granted plan periods do not require `purchase_order_id`** (nullable on `teacher_plan_periods`). But they still need a matching `credit_lot` with `origin = 'admin_granted'`.
 

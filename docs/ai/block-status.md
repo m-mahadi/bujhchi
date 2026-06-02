@@ -13,9 +13,9 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 26 committed (✅); Block 27 is next
+## Current position: Block 27 complete (🏁); Block 28 is next
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–26 are committed; Block 26 (submit/reopen + deadline auto-close worker) is committed in `9a2f893 block 26 done`; Block 27 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–26 are committed; Block 26 (submit/reopen + deadline auto-close worker) is committed in `9a2f893 block 26 done`; Block 27 (processing worker with adapters) is complete in the current working tree pending commit; Block 28 is next.
 
 ## Payment strategy (load-bearing decision)
 
@@ -79,8 +79,8 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 24 | Answer image capture (mobile) | 🟢 | ✅ | `AnswerCaptureScreen` (1-4 pages via Block 03 `DocumentScannerPort`, review/reorder/delete, 2 MB/page cap), `CapturedAnswer` in-memory; reached from Block 23 upload button |
 | 25 | Answer upload to storage (signed URLs) | 🟡→🔴 | ✅ | `POST /api/v1/uploads/initiate` + `/:id/finalize`, migration `021` (`answer-images` bucket + initiate/finalize RPCs); current-upload finalize only |
 | 26 | Submit + reopen + deadline auto-submit worker | 🟡→🔴 | ✅ | `POST /api/v1/submissions/:id/{submit,reopen}`, migration `022` (submit/reopen RPCs, shared delivery locks, deadline-gated upload initiate, `auto_close_overdue_deliveries` pg_cron, finalize 60s grace + `late_arrival` + in_progress bump, `delivery_events` enqueue); hybrid Standard+Rigorous — Codex authored blinded tests + Kimi review; committed in `9a2f893 block 26 done` |
-| 27 | Processing worker (with adapters) | 🔴 | ➡️ | `ProcessingWorker` class, calls `enqueue_grading_job()` DB function |
-| 28 | Grading dispatch worker + release-when-done | 🔴 | ⬜ | `GradingWorker` class, writes `grade_results` + `grade_results_internal` |
+| 27 | Processing worker (with adapters) | 🔴 | 🏁 | `apps/worker` ProcessingWorker run-once, migration `023` (`start_batch_processing_run`, dead-letter queue), idempotent runs/holds + grading job enqueue; no grading execution |
+| 28 | Grading dispatch worker + release-when-done | 🔴 | ➡️ | `GradingWorker` class, writes `grade_results` + `grade_results_internal` |
 | 29 | Full Results screen (web) | 🟢 | ⬜ | Teacher web table: per-student-per-question marks |
 | 30 | Class Diagnosis generation + screen | 🟡 | ⬜ | `generateClassDiagnosis()`, web screen reads `class_diagnosis_snapshot` |
 | 31 | Student Progress + answer evidence viewer | 🟡 | ⬜ | `GET /api/v1/evidence/answer-images/:id` (signed URL), progress screen |
@@ -149,6 +149,7 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `020_assignment_deliver.sql` | _(no tables — see Functions, triggers, and queues below)_ |
 | `021_answer_upload.sql` | _(no tables — `answer-images` storage bucket + RPCs; see Functions, triggers, and queues below)_ |
 | `022_submission_lifecycle.sql` | _(no tables — adds `answer_uploads.late_arrival`; submit/reopen/auto-close functions; tightens upload deadline locking; see Functions, triggers, and queues below)_ |
+| `023_processing_worker.sql` | _(no tables — `start_batch_processing_run`, processing-worker dead-letter queue/RPC; see Functions, triggers, and queues below)_ |
 
 This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
 
@@ -174,6 +175,7 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **020:** Assignment publish delivery (Block 22). Function: `public.teacher_deliver_assignment(uuid, uuid, timestamptz)` — active-plan owning teacher publishes a ready+confirmed assignment to an active owned batch, writes student-safe object-form `questions_snapshot`, writes worker/teacher-only `delivery_grading_snapshot`, and creates `not_started` submissions + selected-question answer slots atomically. Trigger: `private.prevent_assignment_question_insert_delete_after_delivery()` blocks post-delivery `assignment_questions` insert/delete replacement.
 - **021:** Answer upload signed URLs (Block 25). Storage bucket: `answer-images` (private, JPEG/PNG, 2 MiB/object — no read policy so unauthenticated GET → 403). Functions: `public.student_initiate_answer_upload(uuid, integer)` — ownership/mutability-checked, supersedes the current upload, resets the answer to `not_started`, inserts a new `answer_uploads` + per-page `answer_upload_images` rows, returns rows to sign; `public.student_finalize_answer_upload(uuid, integer)` — only finalizes the owned current upload, marks `uploaded_at`, and flips the parent `submission_answers.status` to `uploaded` (idempotent).
 - **022:** Submission lifecycle (Block 26). Column: `answer_uploads.late_arrival`. Functions: `public.student_submit_submission(uuid)` (owner submits an open-delivery submission; idempotent), `public.student_reopen_submission(uuid)` (owner reopens a submitted submission while the delivery is open; reopen_count++), `public.auto_close_overdue_deliveries()` (pg_cron every minute — closes published deliveries past deadline, auto-submits `in_progress`, marks `not_started` missed, enqueues `delivery_closed` events to the `delivery_events` queue). Replaces upload RPC behavior to require the shared delivery lock, reject new `student_initiate_answer_upload` calls after close/deadline, and add finalize's 60s post-close grace (`late_arrival`) plus the `not_started`→`in_progress` bump. pg_cron job: `auto-close-overdue-deliveries`.
+- **023:** Processing worker (Block 27). Functions: `public.start_batch_processing_run(uuid, text, text, integer, uuid)` (service-only atomic start/hold/complete path for closed deliveries; reuses `private.lock_assignment_delivery`, enforces the Block 26 60s grace, locks `submitted` submissions when processing starts, and calls `enqueue_grading_job()` once per current uploaded answer) and `public.enqueue_processing_worker_dead_letter(jsonb)` (service-only PGMQ dead-letter enqueue). Queue: `processing_worker_dead_letters`.
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

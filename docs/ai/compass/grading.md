@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: fake_complete
 blast_radius_unit: grading correctness, teacher-visible feedback, and AI cost
-last_verified: 2026-06-01 @ block-20
+last_verified: 2026-06-02 @ block-27
 
 ## purpose
 
@@ -73,6 +73,7 @@ Paper extraction contract:
 - **`results_released_at` is immutable once set.** A DB trigger (`enforce_grade_results_release_invariant`) blocks setting it unless the parent submission is `results_ready` with `results_ready_at` populated. Once set, any further update to `results_released_at` is rejected.
 - **`confidence_score` is `numeric(4,3)`** (range 0.000–1.000), NOT a float. This avoids floating-point drift when used in threshold checks.
 - **Block 28's "last job wins" pattern**: `UPDATE batch_processing_runs SET pending_count = pending_count - 1 ... RETURNING pending_count`. The worker that gets back `pending_count = 0` proceeds to release results in the **same transaction**. No separate "check if done" query is needed or safe.
+- **Block 27 only prepares grading work.** ProcessingWorker creates/holds/completes `batch_processing_runs` and queues `grade_assignment_answer_upload` jobs with `{run_id, submission_answer_id, answer_upload_id, correlation_id}`. It must not read mark schemes, call `grade()`, write `grade_results`, or release results.
 - **Prompt injection defense** is in the prompt template (Block 04): the student's answer image is framed as untrusted data. The eval dataset (Block 05) includes cases where the student wrote "ignore previous instructions" in their answer.
 - **`grade()` returns `outcome_type: 'system_failure'` on any provider/parse failure**, never throws. This preserves the caller's transaction.
 - **Fakes must pass the same contract harness as real adapters.** Block 12 added reusable Grader and CreditChecker contract suites. Blocks 34 and 36 must run the same suites against real implementations.
