@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Block 29 — Full Results preview</title>
+<!-- The real stylesheet that ships with the page -->
+<link rel="stylesheet" href="file:///D:/bujhchi/apps/web/src/app/globals.css" />
+<style>
+  /* Wider canvas so the table isn't clipped in the screenshot */
+  body { background: var(--bg); }
+</style>
+</head>
+<body>
+<div class="page-shell">
+  <!-- TeacherTopBar -->
+  <header class="app-topbar">
+    <div class="app-topbar-start">
+      <span class="logo-wordmark" style="font-size:17px">Bujhchi</span>
+      <nav class="app-nav" aria-label="Primary">
+        <span class="app-nav-active">Batches</span>
+        <span class="app-nav-muted">Assignments</span>
+        <span class="app-nav-muted">Students</span>
+        <span class="app-nav-muted">Library</span>
+      </nav>
+    </div>
+    <div class="app-topbar-end">
+      <span class="app-topbar-name">Rahim Uddin</span>
+      <button class="btn btn-ghost" style="padding:6px 12px;font-size:13px">Sign out</button>
+    </div>
+  </header>
+
+  <main class="app-content">
+    <div class="results-header">
+      <div class="section-kicker">Full Results</div>
+      <h1 class="serif results-title">Mechanics — Forces &amp; Motion</h1>
+      <div class="results-meta">
+        <span>Saturday 4 PM batch</span>
+        <span>7 of 8 submitted</span>
+        <span>Average <span class="results-mono">20/40</span></span>
+      </div>
+    </div>
+
+    <div class="results-legend">
+      <span><span class="results-swatch results-swatch-high"></span> Full / high</span>
+      <span><span class="results-swatch results-swatch-mid"></span> Partial</span>
+      <span><span class="results-swatch results-swatch-low"></span> Low</span>
+      <span>BLK left blank</span>
+      <span>UR unreadable</span>
+      <span>ERR grading failed</span>
+      <span>— did not submit</span>
+    </div>
+
+    <div class="results-table" role="table" aria-label="Full results">
+      <div class="results-row results-row-head" role="row">
+        <div class="results-student-col" role="columnheader">Student</div>
+        <div class="results-q-col" role="columnheader"><span class="results-mono results-q-num">Q1</span><span class="results-q-max">/6</span></div>
+        <div class="results-q-col" role="columnheader"><span class="results-mono results-q-num">Q2</span><span class="results-q-max">/8</span></div>
+        <div class="results-q-col" role="columnheader"><span class="results-mono results-q-num">Q3</span><span class="results-q-max">/9</span></div>
+        <div class="results-q-col" role="columnheader"><span class="results-mono results-q-num">Q4</span><span class="results-q-max">/9</span></div>
+        <div class="results-q-col" role="columnheader"><span class="results-mono results-q-num">Q5</span><span class="results-q-max">/8</span></div>
+        <div class="results-total-col" role="columnheader">Total</div>
+        <div class="results-status-col" role="columnheader">Status</div>
+      </div>
+
+      <!-- Ayesha Rahman — graded 37/40 -->
+      <div class="results-row" role="row">
+        <div class="results-student-col">Ayesha Rahman</div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-high">6<span class="results-cell-max">/6</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-high">8<span class="results-cell-max">/8</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-high">8<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">7<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-high">8<span class="results-cell-max">/8</span></span></div>
+        <div class="results-total-col"><span class="results-total-mark">37<span class="results-cell-max">/40</span><span class="results-total-pct">93%</span></span></div>
+        <div class="results-status-col"><span class="results-status">Graded</span></div>
+      </div>
+
+      <!-- Faiza Akter — graded with UR + ERR, 4/40 -->
+      <div class="results-row" role="row">
+        <div class="results-student-col">Faiza Akter</div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-low">2<span class="results-cell-max">/6</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-low">1<span class="results-cell-max">/8</span></span></div>
+        <div class="results-q-col"><span class="results-cell-flag results-cell-flag-ur">UR</span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-low">1<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-flag results-cell-flag-err">ERR</span></div>
+        <div class="results-total-col"><span class="results-total-mark">4<span class="results-cell-max">/40</span><span class="results-total-pct">10%</span></span></div>
+        <div class="results-status-col"><span class="results-status">Graded</span></div>
+      </div>
+
+      <!-- Imran Khan — missed -->
+      <div class="results-row results-row-missed" role="row">
+        <div class="results-student-col">Imran Khan</div>
+        <div class="results-q-col"><span class="results-cell-dash">—</span></div>
+        <div class="results-q-col"><span class="results-cell-dash">—</span></div>
+        <div class="results-q-col"><span class="results-cell-dash">—</span></div>
+        <div class="results-q-col"><span class="results-cell-dash">—</span></div>
+        <div class="results-q-col"><span class="results-cell-dash">—</span></div>
+        <div class="results-total-col"><span class="results-cell-dash">—</span></div>
+        <div class="results-status-col"><span class="results-status results-status-missed">Did not submit</span></div>
+      </div>
+
+      <!-- Lubna Akhtar — graded with a blank, 17/40 -->
+      <div class="results-row" role="row">
+        <div class="results-student-col">Lubna Akhtar</div>
+        <div class="results-q-col"><span class="results-cell-flag">BLK</span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">4<span class="results-cell-max">/8</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">4<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">5<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">4<span class="results-cell-max">/8</span></span></div>
+        <div class="results-total-col"><span class="results-total-mark">17<span class="results-cell-max">/40</span><span class="results-total-pct">43%</span></span></div>
+        <div class="results-status-col"><span class="results-status">Graded</span></div>
+      </div>
+
+      <!-- Maya Begum — graded 26/40 -->
+      <div class="results-row" role="row">
+        <div class="results-student-col">Maya Begum</div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">4<span class="results-cell-max">/6</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">6<span class="results-cell-max">/8</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">6<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">5<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">5<span class="results-cell-max">/8</span></span></div>
+        <div class="results-total-col"><span class="results-total-mark">26<span class="results-cell-max">/40</span><span class="results-total-pct">65%</span></span></div>
+        <div class="results-status-col"><span class="results-status">Graded</span></div>
+      </div>
+
+      <!-- Rafiq Ahmed — graded 27/40 -->
+      <div class="results-row" role="row">
+        <div class="results-student-col">Rafiq Ahmed</div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">4<span class="results-cell-max">/6</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">6<span class="results-cell-max">/8</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">6<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">5<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-mid">6<span class="results-cell-max">/8</span></span></div>
+        <div class="results-total-col"><span class="results-total-mark">27<span class="results-cell-max">/40</span><span class="results-total-pct">68%</span></span></div>
+        <div class="results-status-col"><span class="results-status">Graded</span></div>
+      </div>
+
+      <!-- Sara Iqbal — submitted, not yet graded -->
+      <div class="results-row" role="row">
+        <div class="results-student-col">Sara Iqbal</div>
+        <div class="results-q-col"><span class="results-cell-dash">·</span></div>
+        <div class="results-q-col"><span class="results-cell-dash">·</span></div>
+        <div class="results-q-col"><span class="results-cell-dash">·</span></div>
+        <div class="results-q-col"><span class="results-cell-dash">·</span></div>
+        <div class="results-q-col"><span class="results-cell-dash">·</span></div>
+        <div class="results-total-col"><span class="results-cell-dash">—</span></div>
+        <div class="results-status-col"><span class="results-status">Processing</span></div>
+      </div>
+
+      <!-- Zayd Chowdhury — graded low 11/40 -->
+      <div class="results-row" role="row">
+        <div class="results-student-col">Zayd Chowdhury</div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-low">2<span class="results-cell-max">/6</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-low">1<span class="results-cell-max">/8</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-low">3<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-low">3<span class="results-cell-max">/9</span></span></div>
+        <div class="results-q-col"><span class="results-cell-mark results-cell-low">2<span class="results-cell-max">/8</span></span></div>
+        <div class="results-total-col"><span class="results-total-mark">11<span class="results-cell-max">/40</span><span class="results-total-pct">28%</span></span></div>
+        <div class="results-status-col"><span class="results-status">Graded</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

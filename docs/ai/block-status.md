@@ -13,7 +13,7 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 28 committed (✅); Block 29 is next
+## Current position: Block 29 validated (🏁, not committed); Block 30 is next
 
 Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–28 are committed; Block 26 in `9a2f893 block 26 done`; Block 27 (processing worker with adapters) in `3905faa block 27`; Block 28 (grading dispatch worker + release-when-done) is committed in the Block 28 commit; Block 29 is next.
 
@@ -81,8 +81,8 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 26 | Submit + reopen + deadline auto-submit worker | 🟡→🔴 | ✅ | `POST /api/v1/submissions/:id/{submit,reopen}`, migration `022` (submit/reopen RPCs, shared delivery locks, deadline-gated upload initiate, `auto_close_overdue_deliveries` pg_cron, finalize 60s grace + `late_arrival` + in_progress bump, `delivery_events` enqueue); hybrid Standard+Rigorous — Codex authored blinded tests + Kimi review; committed in `9a2f893 block 26 done` |
 | 27 | Processing worker (with adapters) | 🔴 | ✅ | `apps/worker` ProcessingWorker run-once, migration `023` (`start_batch_processing_run`, dead-letter queue), idempotent runs/holds + grading job enqueue; no grading execution. Committed `3905faa block 27` |
 | 28 | Grading dispatch worker + release-when-done | 🔴 | ✅ | `apps/worker` `grading-worker/` run-once (injected `Grader`+`imageFetcher`), migration `024` (`load_grading_job_context`, `complete_grading_job`, `dead_letter_grading_job`, `release_processing_run`, `enqueue_run_completed_event`, `grading_jobs_dead_letters`); writes `grade_results` + `grade_results_internal`, atomic last-job release, `RunCompletedEvent` to `notification_events`; forward-fixed Block 27 zero-upload release. Committed in the Block 28 commit |
-| 29 | Full Results screen (web) | 🟢 | ➡️ | Teacher web table: per-student-per-question marks |
-| 30 | Class Diagnosis generation + screen | 🟡 | ⬜ | `generateClassDiagnosis()`, web screen reads `class_diagnosis_snapshot` |
+| 29 | Full Results screen (web) | 🟢 | 🏁 | Teacher page `/teacher/deliveries/[id]/results`: per-student-per-question marks grid. Loader `lib/teacher/full-results.ts` (service client + `teacher_id` ownership → `forbidden()`/403); reads `submission_answers` (never `grade_results`/`rubric_notes`). `app/forbidden.tsx` + `experimental.authInterrupts`. Not committed |
+| 30 | Class Diagnosis generation + screen | 🟡 | ➡️ | `generateClassDiagnosis()`, web screen reads `class_diagnosis_snapshot` |
 | 31 | Student Progress + answer evidence viewer | 🟡 | ⬜ | `GET /api/v1/evidence/answer-images/:id` (signed URL), progress screen |
 
 ---
