@@ -24,6 +24,11 @@ This file is the short repo map for agent-assisted work.
 - `packages/shared`: cross-cutting utilities with no product ownership.
 - `packages/ui`: shared presentation components only when reuse is real.
 
+## Design & UI
+
+- `design/`: product + architecture source of truth (product definition, scope, roles, journeys, domain model, state machines, RLS, schema, workflows). `design/08-visual-direction-notes.md` is the directional "why / feeling" for the UI.
+- `ui/`: the **realized design system** — `tokens*.css` plus per-screen mockups (`screens-*.jsx`). Source of truth for what screens look like. Read the matching mockup before building any `ui` block; implement against `ui/tokens.css` (mirrored by `apps/web/src/app/globals.css` and `apps/mobile/src/theme/tokens.ts`). See `ui/README.md`. (`ui/uploads/*.md` are tool-ingested copies of `design/*.md` — not authoritative.)
+
 ## Reference
 
 - `reference/prototypes`: old prototype code and UI experiments.

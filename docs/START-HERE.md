@@ -17,21 +17,18 @@ Read these files first:
 9. `docs/ai/compass/<module>.md` - per-module compass for whichever module you are about to touch.
 10. `docs/ai/consumer-registry.yaml` - stable public surfaces and their consumers.
 11. `docs/workflows/block-XX-*-mini-spec.md` - the spec for the block you are working on, if it exists.
+12. `ui/` - for a `ui` / `logic+ui` block only: the realized design system (mockups + tokens). Read the matching `ui/screens-*.jsx` and build against `ui/tokens.css`. See `ui/README.md`.
 
 Do not read `reference/` unless Monir explicitly asks to mine prototypes or past papers.
 
 ## Current State
 
-- Blocks 01-25 are committed; Block 26 is validated locally and awaiting commit.
-- Last committed baseline when this page was refreshed: Block 25 complete (`19642df block 25 done`) plus follow-up upload lifecycle/docs hardening.
-- Block 21, `Teacher confirms questions (web)`, is committed in `475ecb0`.
-- Block 22, `Publish delivery + create submission slots`, is committed in `e0ea504`.
-- Block 23, `Student dashboard + question view (mobile)`, is committed in `9865289`.
-- Block 24, `Answer image capture (mobile)`, is committed in `847a9a6`.
-- Block 25, `Answer upload to storage (signed URLs)`, is committed in `19642df` plus follow-up hardening.
-- Block 26, `Submit + reopen + deadline auto-submit worker` (🟡→🔴), adds submission submit/reopen, deadline auto-close, upload deadline locking, and the finalize grace window.
-- Block 27, `Processing worker (with adapters)` (🔴 Rigorous), is next.
-- Migrations run through `022_submission_lifecycle.sql` in the current worktree; committed migrations run through `021_answer_upload.sql`.
+Block status is **not duplicated here** — hardcoded block numbers drift and go stale. Read the canonical sources at session start:
+
+- `docs/ai/block-status.md` — which of the 44 blocks are committed (✅), validated-but-uncommitted (🏁), or next (➡️), plus the schema reference.
+- `AGENTS.md` → "Current state" — the detailed per-block log with commit hashes.
+- `git log -1 --oneline` and `git status --short --branch` — the ground truth for what is actually committed vs. dirty.
+- `packages/db/README.md` — the current migration list.
 
 ## Repo Shape
 

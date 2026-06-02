@@ -12,6 +12,7 @@
   "dependencies": {
     "@bujhchi/contracts": "workspace:*",
     "@bujhchi/db": "workspace:*",
+    "@bujhchi/integrations": "workspace:*",
     "@bujhchi/shared": "workspace:*",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.106.2",

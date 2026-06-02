@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { forbidden, notFound, redirect } from "next/navigation";
 
 import { TeacherTopBar } from "../../../../../components/teacher-top-bar";
@@ -25,7 +26,7 @@ function rowStatusLabel(row: ResultRow): string {
   }
 }
 
-function Cell({ cell }: { cell: ResultCell }) {
+function CellContent({ cell }: { cell: ResultCell }) {
   switch (cell.kind) {
     case "graded": {
       const pct = cell.max > 0 ? cell.awarded / cell.max : 0;
@@ -48,6 +49,18 @@ function Cell({ cell }: { cell: ResultCell }) {
     default:
       return <span className="results-cell-dash">·</span>;
   }
+}
+
+function Cell({ cell }: { cell: ResultCell }) {
+  // Resolved answers link to the evidence viewer (Block 31); pending/missed don't.
+  if ("answer_id" in cell) {
+    return (
+      <Link className="results-cell-link" href={`/teacher/answers/${cell.answer_id}/evidence`}>
+        <CellContent cell={cell} />
+      </Link>
+    );
+  }
+  return <CellContent cell={cell} />;
 }
 
 export default async function FullResultsPage({ params }: PageProps) {

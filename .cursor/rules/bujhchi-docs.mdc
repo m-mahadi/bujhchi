@@ -48,8 +48,8 @@ For every accepted block, update these files in order:
 - Shared TS types live only in `@bujhchi/types`. DB row types live only in `@bujhchi/db`. Never duplicate.
 - A compass file's `lifecycle` must match reality: if the migration is in `supabase/migrations/`, lifecycle is at least `schema_complete`. If runtime code calling it exists, lifecycle is `active`.
 - `consumer-registry.yaml` entries must reference files that exist. Planned surfaces use `status: planned` and `defined_in: <path> (Block XX)`.
-- `docs/ai/block-status.md` rows and `AGENTS.md` current state must agree on which blocks are committed vs. complete-uncommitted.
-- Never claim a table exists in a migration file without grepping the file first. `class_diagnosis_snapshot_history` does not exist in current migrations; it was deferred out of Block 08 and not picked up in Block 09. Add it before Block 30.
+- **Volatile block state lives in exactly two places**: `docs/ai/block-status.md` (canonical: committed ✅ / validated-uncommitted 🏁 / next ➡️) and `AGENTS.md` "Current state" (detailed per-block log). They must agree. Entry docs — `README.md`, `docs/START-HERE.md`, `CLAUDE.md`, and `.cursor/rules/*` — must **point** to those two, never restate block numbers / "next block" / "committed through N". Restated numbers have repeatedly gone stale; `git log -1 --oneline` is the ground truth.
+- Never claim a table exists in a migration file without grepping the file first (`grep -n "create table public.<name>" supabase/migrations/*.sql`). The Class Diagnosis snapshot (Block 30) is stored on the existing `assignment_deliveries.class_diagnosis_snapshot` JSONB column — there is no separate history table.
 
 ## Drift prevention
 
@@ -85,8 +85,8 @@ CI runs the same chain on every PR. Running it locally first is required because
 When a block lands, verify these entry-point files before declaring done:
 
 - `AGENTS.md` "Current state" - block list must match `git log`.
-- `README.md` "Where to start" pointer list - block names visible.
-- `docs/START-HERE.md` - no stale phase-language such as "first real coding pass".
+- `docs/ai/block-status.md` - the canonical status table and "Current position" line updated to match `git log`.
+- `README.md` / `docs/START-HERE.md` / `CLAUDE.md` - confirm they still only *point* to the canonical status (no restated block numbers / "Block N is next" that can drift), and carry no stale phase-language.
 - `docs/ai/block-status.md` - row updated; schema reference updated if migrations were added.
 - `docs/ai/module-compass.md` - check only if a new module appeared.
 - `docs/ai/compass/<each-changed-module>.md` - `last_verified`, `lifecycle`, and `schema_tables`.

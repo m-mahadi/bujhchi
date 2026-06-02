@@ -13,25 +13,25 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Block 29 validated (🏁, not committed); Block 30 is next
+## Current position: Blocks 30–32 validated (🏁, not committed); Block 33 is next
 
-Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–28 are committed; Block 26 in `9a2f893 block 26 done`; Block 27 (processing worker with adapters) in `3905faa block 27`; Block 28 (grading dispatch worker + release-when-done) is committed in the Block 28 commit; Block 29 is next.
+Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–29 are committed; Block 29 (Full Results web) in `383e549 block 29`; Blocks 30 (Class Diagnosis), 31 (Student Progress + answer evidence viewer), and 32 (Purchase order + SSLCOMMERZ checkout init) are validated but **not yet committed** (all in the working tree); Block 33 (webhook receiver + fulfillment) is next. Block 32 was built against a provider-adapter interface + hermetic fake (the **live** SSLCOMMERZ subscription is still deferred — see payment strategy below).
 
 ## Payment strategy (load-bearing decision)
 
-**SSLCOMMERZ integration is deferred until after beta proves product-market fit.** During beta, all teacher credits are granted manually by admin via Block 35's `POST /api/v1/admin/credit-grants`. The schema already supports this path (`payment_attempts.provider = 'admin_manual'`, `credit_lots.origin = 'admin_granted'`).
+**The LIVE SSLCOMMERZ subscription is deferred until after beta proves product-market fit**, but the payment *plumbing* is being built now behind a provider-adapter seam. During beta, all teacher credits are still granted manually by admin via Block 35's `POST /api/v1/admin/credit-grants`. The schema supports this path (`payment_attempts.provider = 'admin_manual'`, `credit_lots.origin = 'admin_granted'`).
 
-This shifts the block order:
+Updated stance (2026-06-03):
 
-- **Block 32** (SSLCOMMERZ checkout init) — 🔚 deferred to absolute last block
-- **Block 33** (SSLCOMMERZ webhook + fulfillment) — 🔚 deferred to absolute last block
-- **Block 34** (credit grant + spend) — still required; `grantCredits()` works with `admin_granted` origin
-- **Block 35** (admin grant + top-up UI) — admin grant becomes the **primary path during beta**; top-up UI hidden behind "Contact us"
-- **Block 41** (paper pack purchase) — already AUG-15 scope; defer with 32/33
+- **Block 32** (Purchase order + SSLCOMMERZ checkout init) — **BUILT** (🏁 validated-uncommitted). Order creation + checkout-session init run against a `SslcommerzGateway` interface in `packages/integrations/src/payments/`. A deterministic **fake** backs all tests; the **real** adapter (`sslcommerz.ts`) is coded but env-gated (`SSLCZ_STORE_ID`/`SSLCZ_STORE_PASSWD`) and unexercised until a subscription exists. `getSslcommerzGateway()` auto-selects the fake whenever credentials are absent (CI/dev/beta).
+- **Block 33** (SSLCOMMERZ webhook + fulfillment) — next; will also add the `purchase_orders.status → 'paid'` service-role-only guard trigger (deferred here because Block 33 is the only code that performs that transition).
+- **Block 34** (credit grant + spend) — still required; `grantCredits()` works with `admin_granted` origin.
+- **Block 35** (admin grant + top-up UI) — admin grant is the **primary path during beta**; top-up UI hidden behind "Contact us".
+- **Block 41** (paper pack purchase) — already AUG-15 scope; reuses Block 32's endpoints.
 
-During beta, the teacher CTA for "Buy credits" must NOT link to SSLCOMMERZ. Show a "Beta — contact us" message instead. Manual grant happens via admin dashboard or direct RPC.
+During beta, the teacher CTA for "Buy credits" must NOT link to a live SSLCOMMERZ page (no subscription wired). Show a "Beta — contact us" message; manual grant happens via admin dashboard or direct RPC.
 
-When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block with a full review pass and sandbox concurrency test. The append-only ledgers (`credit_transactions`, `payment_refunds`) and webhook idempotency (`payment_webhook_events.UNIQUE(provider, idempotency_key)`) catch most issues, but real money paths need real load testing.
+When the live subscription is finally wired in: set the `SSLCZ_*` env vars (no code change needed beyond that), then run the sandbox concurrency test against the real endpoint. The append-only ledgers (`credit_transactions`, `payment_refunds`) and webhook idempotency (`payment_webhook_events.UNIQUE(provider, idempotency_key)`) catch most issues, but real money paths need real load testing.
 
 ---
 
@@ -81,9 +81,9 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 | 26 | Submit + reopen + deadline auto-submit worker | 🟡→🔴 | ✅ | `POST /api/v1/submissions/:id/{submit,reopen}`, migration `022` (submit/reopen RPCs, shared delivery locks, deadline-gated upload initiate, `auto_close_overdue_deliveries` pg_cron, finalize 60s grace + `late_arrival` + in_progress bump, `delivery_events` enqueue); hybrid Standard+Rigorous — Codex authored blinded tests + Kimi review; committed in `9a2f893 block 26 done` |
 | 27 | Processing worker (with adapters) | 🔴 | ✅ | `apps/worker` ProcessingWorker run-once, migration `023` (`start_batch_processing_run`, dead-letter queue), idempotent runs/holds + grading job enqueue; no grading execution. Committed `3905faa block 27` |
 | 28 | Grading dispatch worker + release-when-done | 🔴 | ✅ | `apps/worker` `grading-worker/` run-once (injected `Grader`+`imageFetcher`), migration `024` (`load_grading_job_context`, `complete_grading_job`, `dead_letter_grading_job`, `release_processing_run`, `enqueue_run_completed_event`, `grading_jobs_dead_letters`); writes `grade_results` + `grade_results_internal`, atomic last-job release, `RunCompletedEvent` to `notification_events`; forward-fixed Block 27 zero-upload release. Committed in the Block 28 commit |
-| 29 | Full Results screen (web) | 🟢 | 🏁 | Teacher page `/teacher/deliveries/[id]/results`: per-student-per-question marks grid. Loader `lib/teacher/full-results.ts` (service client + `teacher_id` ownership → `forbidden()`/403); reads `submission_answers` (never `grade_results`/`rubric_notes`). `app/forbidden.tsx` + `experimental.authInterrupts`. Not committed |
-| 30 | Class Diagnosis generation + screen | 🟡 | ➡️ | `generateClassDiagnosis()`, web screen reads `class_diagnosis_snapshot` |
-| 31 | Student Progress + answer evidence viewer | 🟡 | ⬜ | `GET /api/v1/evidence/answer-images/:id` (signed URL), progress screen |
+| 29 | Full Results screen (web) | 🟢 | ✅ | Teacher page `/teacher/deliveries/[id]/results`: per-student-per-question marks grid. Loader `lib/teacher/full-results.ts` (service client + `teacher_id` ownership → `forbidden()`/403); reads `submission_answers` (never `grade_results`/`rubric_notes`). `app/forbidden.tsx` + `experimental.authInterrupts`. Committed `383e549` |
+| 30 | Class Diagnosis generation + screen | 🟡 | 🏁 | Pure `domain.grading.generateClassDiagnosis()`; `notification-worker` consumes `RunCompletedEvent` from `notification_events`, persists `assignment_deliveries.class_diagnosis_snapshot` (idempotent, no migration); web screen `/teacher/deliveries/[id]/diagnosis` reads stored snapshot only. `ClassDiagnosis` in `packages/types`. Not committed |
+| 31 | Student Progress + answer evidence viewer | 🟡 | 🏁 | `GET /api/v1/evidence/answer-images/:id` (120s signed URL; teacher-owner or uploading-student → else 403/404); Student Progress page `/teacher/students/[id]/batches/[id]`; evidence viewer `/teacher/answers/[id]/evidence` (images + teacher_feedback); Full Results cells link to it. No migration. Not committed |
 
 ---
 
@@ -91,7 +91,7 @@ When SSLCOMMERZ is finally wired in: treat it as a single 🔴 Rigorous block wi
 
 | # | Name | Mode | Status | Key output |
 |---|------|------|--------|-----------|
-| 32 | Purchase order + SSLCOMMERZ checkout init | 🔴 | ⬜ | `POST /api/v1/payments/orders`, checkout session |
+| 32 | Purchase order + SSLCOMMERZ checkout init | 🔴 | 🏁 | `POST /api/v1/payments/orders`, `POST /api/v1/payments/orders/:id/checkout-sessions`; price-book v1; `SslcommerzGateway` adapter + fake (live provider env-gated) |
 | 33 | Webhook receiver + fulfillment | 🔴 | ⬜ | `POST /api/v1/webhooks/sslcommerz`, fulfillment transaction |
 | 34 | Credit lot grant + spend (real creditChecker) | 🔴 | ⬜ | `packages/credits/src/index.ts` — `grantCredits()`, `spendCredits()`, `realCreditChecker` |
 | 35 | Teacher top-up UI + admin refund/grant | 🔴 | ⬜ | Top-up web+Expo screens, `POST /api/v1/admin/refunds`, `POST /api/v1/admin/credit-grants` |

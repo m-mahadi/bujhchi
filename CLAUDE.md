@@ -12,10 +12,8 @@ If Claude Code does not auto-load project skills, read that file manually before
 
 ## Current Baseline
 
-- Latest committed baseline: `9a2f893 block 26 done`.
-- Blocks 01-26 are committed.
-- Block 27, "Processing worker (with adapters)", is next and is Rigorous.
-- Always run `git pull origin main`, `git status --short --branch`, and `git log -1 --oneline` before planning or editing when Monir asks to start a block.
+- **This file does not restate which block is current** — that drifts and goes stale. The canonical source is `docs/ai/block-status.md` (which blocks are committed ✅ / validated-uncommitted 🏁 / next ➡️); the detailed per-block log with commit hashes is `AGENTS.md` → "Current state". Read both at session start.
+- Always run `git pull origin main`, `git status --short --branch`, and `git log -1 --oneline` before planning or editing when Monir asks to start a block — that is the ground truth, not any prose in a doc.
 - Never overwrite, revert, or clean up dirty files unless Monir explicitly asks. Treat them as active work from Cursor, Codex, Claude, or Monir.
 
 ## Load Order
@@ -32,6 +30,7 @@ For any block-shaped work, read the smallest useful set in this order:
 8. `docs/ai/module-compass.md`
 9. Relevant files in `docs/ai/compass/`
 10. `docs/ai/consumer-registry.yaml` before changing public surfaces, shared contracts, RPCs, queues, storage paths, or exported functions
+11. For a `ui` (or `logic+ui`) block: `ui/` — read the matching screen mockup (`ui/screens-*.jsx`) and build against `ui/tokens.css`. `ui/README.md` maps the folder. This is the visual source of truth; `design/08-visual-direction-notes.md` is only the directional intent.
 
 Do not read `reference/` unless Monir explicitly asks to mine prototypes or past papers.
 

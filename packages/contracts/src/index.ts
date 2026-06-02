@@ -84,6 +84,25 @@ export type {
   StudentDeliveryListResponse,
   StudentDeliveryQuestion,
 } from "./student";
+export type { SignedEvidenceUrlResponse } from "./evidence";
+export { isTeacherProductType, parseCreateOrderRequest, TEACHER_PRODUCT_TYPES } from "./payments";
+export type {
+  CheckoutInitiatedResponse,
+  CreateOrderParseResult,
+  CreateOrderRequest,
+  CreateOrderResponse,
+  OrderChannel,
+  OrderItemSnapshot,
+  TeacherProductType,
+  TeacherPurchaseType,
+} from "./payments";
+export {
+  ACTIVE_PRICE_BOOK_VERSION,
+  PRICE_BOOK_V1,
+  PRICE_BOOK_VERSION_V1,
+  resolvePriceBookEntry,
+} from "./price-book";
+export type { PriceBookEntry, ResolvedPriceBookEntry } from "./price-book";
 export {
   parseFinalizeUploadRequest,
   parseInitiateUploadRequest,

@@ -34,6 +34,7 @@ Read only the smallest useful context:
 8. `docs/ai/module-compass.md`
 9. relevant `docs/ai/compass/<module>.md` files
 10. `docs/ai/consumer-registry.yaml` before changing exported functions, DB functions, RPCs, queues, shared types, endpoints, or storage paths
+11. `ui/` for any `ui` / `logic+ui` block — the realized design system; read the matching `ui/screens-*.jsx` and build against `ui/tokens.css` (the visual source of truth; `design/08-visual-direction-notes.md` is only the intent). See `ui/README.md`.
 
 Do not read `reference/` unless Monir explicitly asks to mine prototypes.
 

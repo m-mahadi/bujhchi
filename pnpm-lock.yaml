@@ -87,6 +87,9 @@ importers:
       '@bujhchi/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@bujhchi/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
       '@bujhchi/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -121,6 +124,9 @@ importers:
       '@bujhchi/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@bujhchi/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@bujhchi/grading':
         specifier: workspace:*
         version: link:../../packages/grading

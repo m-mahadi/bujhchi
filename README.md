@@ -17,6 +17,7 @@ apps/       product apps: web, mobile, worker
 packages/   shared code packages
 design/     product and architecture source of truth
 docs/       module compasses, workflow notes, decisions, runbooks
+ui/         realized design system — tokens*.css + per-screen mockups (source of truth for UI work; see ui/README.md)
 supabase/   local config + migrations
 reference/  prototypes, spikes, handoffs, past papers, old notes
 ```
@@ -31,14 +32,16 @@ Most coding should happen in `apps/` and `packages/`.
 4. `docs/ai/compass/<module>.md` - per-module ownership, schema tables, non-obvious patterns.
 5. `docs/ai/consumer-registry.yaml` - stable public surfaces and consumers.
 6. `docs/workflows/cursor-handoff-blocks-14-18.md` - current Cursor prompt pack for Blocks 14-18.
+7. `ui/` - for any `ui` / `logic+ui` block: the realized design system (mockups + tokens). Read the matching `ui/screens-*.jsx` and build against `ui/tokens.css`. This is the visual source of truth; `design/08-visual-direction-notes.md` is only the intent. See `ui/README.md`.
 
 `docs/implementation/` contains older planning notes that pre-date the current block workflow. Read for context only.
 
 ## Current Build Stance
 
-- Blocks 01-09 are committed.
-- Blocks 10-16 are committed; Block 17 is next.
-- The current Cursor run is Blocks 14-18: Claude Code Opus plans first, Cursor Composer 2.5 implements, and Kimi reviews Standard blocks.
+Block completion status is **not duplicated here** — it drifts. The canonical sources are:
+
+- `docs/ai/block-status.md` — which of the 44 blocks are committed (✅), validated-but-uncommitted (🏁), or next (➡️).
+- `AGENTS.md` → "Current state" — the detailed per-block log with commit hashes.
 
 The design docs point to this shape:
 
@@ -57,7 +60,7 @@ The design docs point to this shape:
 ## Existing Material
 
 - `design/` contains the product, architecture, schema, RLS, API, and workflow design.
-- `supabase/migrations/` contains migrations `001` through `014` locally.
+- `supabase/migrations/` contains the SQL migrations; `packages/db/README.md` has the current numbered list.
 - `packages/db/tests/` contains smoke, RLS, and seed tests that gate migration and fixture blocks.
 - `reference/prototypes/phase-1-grading-prototype/` contains the legacy grading prototype. Do not edit it unless explicitly asked.
 - `reference/past-papers/` contains sample papers used for prototype and eval work.

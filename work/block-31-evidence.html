@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Block 31 — Answer evidence viewer preview</title>
+<link rel="stylesheet" href="file:///D:/bujhchi/apps/web/src/app/globals.css" />
+</head>
+<body>
+<div class="page-shell">
+  <header class="app-topbar">
+    <div class="app-topbar-start">
+      <span class="logo-wordmark" style="font-size:17px">Bujhchi</span>
+      <nav class="app-nav" aria-label="Primary">
+        <span class="app-nav-active">Batches</span>
+        <span class="app-nav-muted">Assignments</span>
+        <span class="app-nav-muted">Students</span>
+        <span class="app-nav-muted">Library</span>
+      </nav>
+    </div>
+    <div class="app-topbar-end">
+      <span class="app-topbar-name">Rahim Uddin</span>
+      <button class="btn btn-ghost" style="padding:6px 12px;font-size:13px">Sign out</button>
+    </div>
+  </header>
+
+  <main class="app-content">
+    <div class="results-header">
+      <div class="section-kicker">Answer evidence</div>
+      <h1 class="serif results-title">Ayesha Rahman · Q3</h1>
+      <div class="results-meta">
+        <span>Marks <span class="results-mono">5/9</span></span>
+      </div>
+    </div>
+
+    <div class="evidence-layout">
+      <section class="evidence-images">
+        <!-- Stand-in for the signed answer photo (the live page loads it from the answer-images bucket). -->
+        <div class="evidence-image" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-family:var(--mono);font-size:13px">
+          answer photo — page 1 (signed URL, 120s TTL)
+        </div>
+        <div class="evidence-image" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-family:var(--mono);font-size:13px">
+          answer photo — page 2
+        </div>
+      </section>
+
+      <aside class="evidence-side">
+        <section class="section-card">
+          <div class="section-kicker">Question</div>
+          <p class="evidence-question">A uniform beam of length 4.0 m rests on two supports. Calculate the moment about pivot A and state the reaction force at B.</p>
+        </section>
+
+        <section class="section-card">
+          <div class="section-kicker">Teacher feedback</div>
+          <p class="evidence-feedback">Correct method for taking moments about A, but the final answer is missing units (N·m) and you used g = 10 instead of 9.81. The reaction force setup is right — just carry the units through every line.</p>
+          <div class="progress-tags">
+            <span class="pill">missing units in final answer</span>
+            <span class="pill">significant figures</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

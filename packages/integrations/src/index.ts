@@ -7,3 +7,18 @@ export {
   segmentMarkSchemesFromOcr,
   SEGMENT_MARK_SCHEMES_FROM_OCR_VERSION,
 } from "./paper-processing/segment-mark-schemes-from-ocr";
+export {
+  createFakeSslcommerzGateway,
+  createSslcommerzGateway,
+  getSslcommerzGateway,
+  readSslcommerzCredentialsFromEnv,
+  SSLCOMMERZ_REQUIRED_FIELDS,
+  SslcommerzGatewayError,
+} from "./payments";
+export type {
+  FakeSslcommerzOptions,
+  SslcommerzCredentials,
+  SslcommerzGateway,
+  SslcommerzSessionRequest,
+  SslcommerzSessionResponse,
+} from "./payments";

@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-02 @ block-28
+# Last updated: 2026-06-03 @ block-32
 # ---
 
 surfaces:
@@ -613,6 +613,26 @@ surfaces:
       - module: apps/mobile reopen action (Block 26)
         critical: true
 
+  "api:GET /api/v1/evidence/answer-images/:id":
+    status: stable
+    description: "Answer evidence signed URL (Block 31). Returns SignedEvidenceUrlResponse {signed_url, page_order} for one answer_upload_images row; the signed URL expires in 120s. Auth: the teacher who owns the batch OR the student who uploaded the image (service-client lookup + explicit ownership, since answer_upload_images is admin-only under RLS). Errors: UNAUTHORIZED (401), FORBIDDEN (403, wrong teacher/student), EVIDENCE_NOT_FOUND (404, unknown/malformed id), STORAGE_READ_URL_FAILED (500), RATE_LIMIT_EXCEEDED (429)."
+    defined_in: apps/web/src/app/api/v1/evidence/answer-images/[id]/route.ts
+    consumers:
+      - module: apps/web/tests/evidence.test.ts
+        critical: true
+      - module: apps/web evidence viewer page /teacher/answers/[answerId]/evidence (Block 31)
+        critical: true
+      - module: future apps/mobile student evidence viewer
+        critical: false
+
+  "@bujhchi/contracts:SignedEvidenceUrlResponse":
+    status: stable
+    description: "{ signed_url: string; page_order: number } (Block 31). Response shape of the answer evidence endpoint. 120s TTL matches the Block 25 upload TTL."
+    defined_in: packages/contracts/src/evidence.ts
+    consumers:
+      - module: apps/web/src/lib/evidence/handler.ts (producer)
+        critical: true
+
   "db:auto_close_overdue_deliveries":
     status: stable
     description: "SECURITY DEFINER service-role RPC + pg_cron job 'auto-close-overdue-deliveries' (every minute, migration 022). Uses the shared delivery lock. Closes published deliveries past deadline: in_progress->submitted (auto_submitted_at), not_started->missed_not_submitted, delivery->closed, and enqueues a delivery_closed event {event_type, delivery_id, teacher_id, closed_at} to the delivery_events pgmq queue."
@@ -1049,13 +1069,11 @@ surfaces:
 
   "pgmq:notification_events":
     status: stable
-    description: "Queue for RunCompletedEvent {run_id, delivery_id, teacher_id, completed_at}. Published post-commit by Block 28 (grading worker on release, and the start_batch_processing_run zero-upload branch), consumed by Block 30 (class diagnosis) and Block 38 (notification worker)."
+    description: "Queue for RunCompletedEvent {run_id, delivery_id, teacher_id, completed_at}. Published post-commit by Block 28 (grading worker on release, and the start_batch_processing_run zero-upload branch). Consumed by the Block 30 notification worker (generates the class diagnosis); Block 38 extends that same worker to also send pushes."
     defined_in: supabase/migrations/008_queue.sql
     consumers:
-      - module: apps/worker NotificationWorker (Block 38)
+      - module: apps/worker/src/notification-worker/run-once.ts (Block 30; Block 38 extends)
         critical: true
-      - module: class diagnosis generator (Block 30)
-        critical: false
 
   "@bujhchi/types:RunCompletedEvent":
     status: stable
@@ -1064,9 +1082,35 @@ surfaces:
     consumers:
       - module: apps/worker GradingWorker run-once (producer, Block 28)
         critical: true
-      - module: apps/worker NotificationWorker (Block 38, consumer)
+      - module: apps/worker/src/notification-worker/handler.ts (consumer, Block 30; Block 38 extends)
         critical: true
-      - module: class diagnosis generator (Block 30, consumer)
+
+  "@bujhchi/types:ClassDiagnosis":
+    status: stable
+    description: "ClassDiagnosis snapshot { delivery_id, generated_at, eligible_student_count, excluded_student_count, top_weak_points[], students_to_check_in[], notable_performance[], summary_sentence } (Block 30). Produced by domain.grading.generateClassDiagnosis, stored on assignment_deliveries.class_diagnosis_snapshot, rendered by the teacher diagnosis screen. Teacher/student-safe — no mark scheme, raw model output, or teacher_feedback."
+    defined_in: packages/types/src/diagnosis.ts
+    consumers:
+      - module: packages/domain/src/grading/class-diagnosis.ts (producer, Block 30)
+        critical: true
+      - module: apps/worker/src/notification-worker/handler.ts (persists, Block 30)
+        critical: true
+      - module: apps/web/src/lib/teacher/class-diagnosis.ts + diagnosis screen (reader, Block 30)
+        critical: true
+
+  "domain:generateClassDiagnosis":
+    status: stable
+    description: "Pure, deterministic class-diagnosis generator (Block 30, rule-based — no AI). Input: delivery_id, generated_at, students[{student_id, student_name, submission_status}], answers[{student_id, status, awarded_marks, max_marks, tags}]. Output: ClassDiagnosis. eligible = results_ready with >=1 graded answer; excluded = results_ready submitter with only blank/unreadable; weak points aggregate tags on graded answers."
+    defined_in: packages/domain/src/grading/class-diagnosis.ts
+    consumers:
+      - module: apps/worker/src/notification-worker/handler.ts (Block 30)
+        critical: true
+
+  "worker:notification-worker-run-once":
+    status: stable
+    description: "Run-once drain of notification_events (Block 30): read_queue_once(VT=120) -> handleNotificationEvent (load delivery + submissions/answers/uploads/grade_results -> generateClassDiagnosis -> persist class_diagnosis_snapshot via service-client conditional update on `class_diagnosis_generated_at IS NULL`) -> delete_queue_message. Idempotent on redelivery; non-RunCompletedEvent messages are ignored (acked). Transient DB errors retry to MAX_READ_CT=3 then ack with an alert (the run is already released; diagnosis is recoverable by manual rerun). Block 38 extends this worker to also send pushes."
+    defined_in: apps/worker/src/notification-worker/run-once.ts
+    consumers:
+      - module: ops/cron (future)
         critical: false
 
   # ── Grading fakes (Block 12) ──────────────────────────────────────────────
@@ -1089,6 +1133,49 @@ surfaces:
       - module: packages/grading/tests/contracts/credit-checker-contract.ts
         critical: true
       - module: apps/worker ProcessingWorker callers/tests (Block 27, injectable seam)
+        critical: true
+
+  # ── Payments — purchase + checkout init (Block 32) ────────────────────────
+
+  "api:POST /api/v1/payments/orders":
+    status: stable
+    description: "Teacher creates a purchase order. Body is only {product_type} (plan_monthly | topup_500 | topup_1500 | topup_3000 | topup_5000); Idempotency-Key required. Server resolves price from price-book v1, snapshots it into purchase_orders.item_snapshot, writes status=pending with a 30-min expires_at. Client cannot set the amount."
+    defined_in: apps/web/src/app/api/v1/payments/orders/route.ts
+    consumers:
+      - module: apps/web teacher top-up UI (Block 35)
+        critical: true
+      - module: api:POST /api/v1/payments/orders/:order_id/checkout-sessions (Block 32)
+        critical: true
+
+  "api:POST /api/v1/payments/orders/:order_id/checkout-sessions":
+    status: stable
+    description: "Teacher initiates checkout for a pending, unexpired, owned order. No body. Creates a payment_attempts row (provider=sslcommerz) and returns {payment_attempt_id, redirect_url}. Service client + teacher_id ownership. Does NOT mark the order paid (Block 33 webhook owns that)."
+    defined_in: apps/web/src/app/api/v1/payments/orders/[order_id]/checkout-sessions/route.ts
+    consumers:
+      - module: apps/web teacher top-up UI (Block 35)
+        critical: true
+
+  "@bujhchi/contracts:price-book":
+    status: stable
+    description: "Versioned teacher price book. resolvePriceBookEntry(product_type) -> {version, entry{list_price_paisa, granted_credits, validity_days, purchase_type, product_name, product_category}}; ACTIVE_PRICE_BOOK_VERSION. v1 frozen; add v2.ts for changes. Orders snapshot the active version."
+    defined_in: packages/contracts/src/price-book/v1.ts
+    consumers:
+      - module: apps/web create-order (Block 32)
+        fields_used: [list_price_paisa, granted_credits, validity_days, purchase_type, product_name, product_category]
+        critical: true
+      - module: apps/web checkout (Block 32, product_name/category for the gateway)
+        critical: false
+      - module: Block 33 fulfillment + Block 41 paper packs
+        critical: true
+
+  "@bujhchi/integrations:SslcommerzGateway":
+    status: stable
+    description: "Provider-adapter seam mirroring the SSLCOMMERZ v4 session API. getSslcommerzGateway() returns the env-gated real adapter (SSLCZ_STORE_ID/SSLCZ_STORE_PASSWD) when creds exist, else the deterministic fake. createSession(req)->{status, sessionkey, GatewayPageURL,...}. Live subscription not yet wired."
+    defined_in: packages/integrations/src/payments/
+    consumers:
+      - module: apps/web checkout (Block 32)
+        critical: true
+      - module: tests + beta (hermetic fake when creds absent)
         critical: true
 
   # ── Planned surfaces (reserved; not yet built) ────────────────────────────

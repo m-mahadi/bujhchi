@@ -5,9 +5,9 @@ alwaysApply: true
 
 # Bujhchi block workflow
 
-## ⚠️ Handoff override — read this first (Blocks 14–18)
+## Handoff override (Blocks 14–18) — historical, normally inert
 
-**When the active block is 14–18, or the user says "standard method", "handoff", "use Opus", or "use Kimi": the section below overrides the default Lean/Standard table at the bottom of this file.**
+**Blocks 14–18 are complete and committed. This override only applies if the active block is 14–18 (i.e. you are explicitly re-running them), or the user says "standard method", "handoff", "use Opus", or "use Kimi". Otherwise skip to "Default modes" below.** When it does apply, the section below overrides the default Lean/Standard table at the bottom of this file.
 
 Runbook: `docs/workflows/cursor-handoff-blocks-14-18.md` (copy/paste prompts live there).
 
@@ -65,6 +65,7 @@ Blocks 14–18: Opus plans → Kimi reviews plan → Cursor implements → Kimi 
 3. `design/901-lean-workflow.md` — what 🟢 Lean and 🟡 Standard require.
 4. `design/999. Workflow.md` — what 🔴 Rigorous requires.
 5. `design/902-founder-tool-workflow.md` — tool-allocation rules.
+6. `ui/` — for any `ui` / `logic+ui` block, the realized design system. Read the matching `ui/screens-*.jsx` and build against `ui/tokens.css` (the visual source of truth; `design/08-visual-direction-notes.md` is only the intent). See `ui/README.md`.
 
 If a mini-spec exists for the current block, treat it as the scope boundary. Do not widen the work because a later block looks obvious from here.
 

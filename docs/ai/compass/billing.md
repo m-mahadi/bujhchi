@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: plans, credits, purchases, refunds, and teacher entitlement state
-last_verified: 2026-06-02 @ block-27
+last_verified: 2026-06-03 @ block-32
 
 ## purpose
 
@@ -36,6 +36,12 @@ Key constraints:
 - DB tables in `006_payments.sql` are the stable surface for Block 27 (credit spend), Block 33 (fulfillment), Block 34 (real creditChecker).
 - `enqueue_grading_job()` in `008_queue.sql` is the single transactional path for credit spend at grading time.
 - Block 11 RLS lets teachers read only their own plan periods, credit lots, and credit transactions. Purchase orders, attempts, webhooks, fulfillments, refunds, and idempotency rows are admin/service controlled raw tables.
+- **Block 32 (purchase + checkout init):**
+  - `POST /api/v1/payments/orders` (teacher auth, `Idempotency-Key` required) — body is only `{ product_type }`; the server resolves price from the price book and writes `purchase_orders` (status `pending`, 30-min `expires_at`). Client cannot set the amount.
+  - `POST /api/v1/payments/orders/:order_id/checkout-sessions` (teacher auth, no body) — creates a `payment_attempts` row and returns `{ payment_attempt_id, redirect_url }` (the gateway hosted page).
+  - **Price book:** `packages/contracts/src/price-book/v1.ts` + `resolvePriceBookEntry()` / `ACTIVE_PRICE_BOOK_VERSION`. Every order snapshots the active version into `item_snapshot` (`price_book_version`, `granted_credits`, `validity_days`, `net_price_paisa`, `discount_amount_paisa`, `channel`). Fulfillment (Block 33) must read this snapshot, never live config.
+  - **Provider adapter:** `packages/integrations/src/payments/` exposes `SslcommerzGateway` (interface mirrors the real v4 session API), `getSslcommerzGateway()` (returns the real env-gated adapter when `SSLCZ_STORE_ID`/`SSLCZ_STORE_PASSWD` are set, else the deterministic fake), `createFakeSslcommerzGateway()`, and `createSslcommerzGateway()`. The **live** subscription is not wired — beta runs on the fake + admin manual grant.
+  - Routes use the service-role client + explicit `teacher_id` ownership (payment tables are select-only for `authenticated`). No order is ever marked `paid` here — Block 33's webhook owns the `paid` transition (and its guard trigger).
 
 ## allowed_dependencies
 

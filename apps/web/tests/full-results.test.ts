@@ -400,9 +400,10 @@ describe("Block 29 full results loader", () => {
     expect(row.row_status).toBe("graded");
     expect(row.total_awarded).toBe(6);
     expect(row.percent).toBe(75);
+    // Cells carry the submission_answer id (Block 31 links each to the evidence viewer).
     expect(row.cells).toEqual([
-      { kind: "graded", awarded: 4, max: 5 },
-      { kind: "graded", awarded: 2, max: 3 },
+      { kind: "graded", awarded: 4, max: 5, answer_id: expect.any(String) },
+      { kind: "graded", awarded: 2, max: 3, answer_id: expect.any(String) },
     ]);
     expect(result.data.submitted_count).toBe(1);
     expect(result.data.graded_average).toBe(6);

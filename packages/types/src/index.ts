@@ -22,3 +22,9 @@ export type {
   CreditCheckResult,
   CreditChecker,
 } from "./events";
+export type {
+  ClassDiagnosis,
+  ClassDiagnosisWeakPoint,
+  ClassDiagnosisStudentNote,
+  ClassDiagnosisNotable,
+} from "./diagnosis";

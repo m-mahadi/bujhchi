@@ -13,10 +13,10 @@ import { createServiceSupabaseClient } from "../api/supabase";
 // (the mark scheme) is never selected here.
 
 export type ResultCell =
-  | { kind: "graded"; awarded: number; max: number }
-  | { kind: "blank" }
-  | { kind: "unreadable" }
-  | { kind: "failed" }
+  | { kind: "graded"; awarded: number; max: number; answer_id: string }
+  | { kind: "blank"; answer_id: string }
+  | { kind: "unreadable"; answer_id: string }
+  | { kind: "failed"; answer_id: string }
   | { kind: "pending" }
   | { kind: "missed" };
 
@@ -58,6 +58,7 @@ export type FullResultsResult =
   | { status: "forbidden" };
 
 type AnswerRow = {
+  id: string;
   submission_id: string;
   assignment_question_id: string;
   awarded_marks: number | null;
@@ -86,13 +87,13 @@ function cellFor(answer: AnswerRow | undefined, maxMarks: number): ResultCell {
   }
   switch (answer.status) {
     case "graded":
-      return { kind: "graded", awarded: answer.awarded_marks ?? 0, max: maxMarks };
+      return { kind: "graded", awarded: answer.awarded_marks ?? 0, max: maxMarks, answer_id: answer.id };
     case "blank":
-      return { kind: "blank" };
+      return { kind: "blank", answer_id: answer.id };
     case "input_unreadable":
-      return { kind: "unreadable" };
+      return { kind: "unreadable", answer_id: answer.id };
     case "system_failure":
-      return { kind: "failed" };
+      return { kind: "failed", answer_id: answer.id };
     default:
       return { kind: "pending" };
   }
@@ -163,7 +164,7 @@ export async function loadDeliveryFullResults(
     submissionIds.length > 0
       ? service
           .from("submission_answers")
-          .select("submission_id, assignment_question_id, awarded_marks, status")
+          .select("id, submission_id, assignment_question_id, awarded_marks, status")
           .in("submission_id", submissionIds)
       : Promise.resolve({ data: [] as AnswerRow[], error: null }),
     studentIds.length > 0

@@ -480,13 +480,21 @@ function ensureSupabaseEnv() {
     return;
   }
 
-  const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-  const status = JSON.parse(
-    execFileSync(pnpm, ["exec", "supabase", "status", "-o", "json"], {
-      cwd: repoRoot,
-      encoding: "utf8",
-    }),
-  ) as {
+  // Node 20+ on Windows rejects execFileSync("pnpm.cmd", ...) with EINVAL
+  // (CVE-2024-27980). Wrap via cmd.exe like the other suites do so this runs.
+  const rawStatus =
+    process.platform === "win32"
+      ? execFileSync("cmd.exe", ["/d", "/s", "/c", "pnpm exec supabase status -o json"], {
+          cwd: repoRoot,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "ignore"],
+        })
+      : execFileSync("pnpm", ["exec", "supabase", "status", "-o", "json"], {
+          cwd: repoRoot,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "ignore"],
+        });
+  const status = JSON.parse(rawStatus) as {
     API_URL: string;
     ANON_KEY: string;
     SERVICE_ROLE_KEY: string;

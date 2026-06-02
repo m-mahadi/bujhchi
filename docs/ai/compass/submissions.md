@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: student work intake, locking, grading visibility, and evidence state
-last_verified: 2026-06-02 @ block-28
+last_verified: 2026-06-02 @ block-31
 
 ## purpose
 
@@ -92,6 +92,7 @@ Key constraints on submissions:
 - **Block 26 upload deadline locking.** `submit`, `reopen`, `student_initiate_answer_upload`, `student_finalize_answer_upload`, and `auto_close_overdue_deliveries()` use `private.lock_assignment_delivery()` before mutating deadline-sensitive state. `initiate` is open-window-only (`published` and `deadline > now()`), so it cannot mint fresh signed upload URLs after close/deadline.
 - **Block 26 finalize grace window.** A finalize within 60s after auto-close still lands if the upload was already initiated and the submission was `in_progress` at close (now `submitted` + `auto_submitted_at`); the upload is flagged `answer_uploads.late_arrival = true` and the submission stays `submitted`. Past 60s, or for a `missed_not_submitted` submission, finalize returns 409 `UPLOAD_WINDOW_CLOSED`. This prevents losing work uploaded at the boundary while the cron fires without allowing new post-close initiate calls.
 - **Block 27 processing start is after the finalize grace.** ProcessingWorker and `start_batch_processing_run()` both refuse to mutate state while `assignment_deliveries.closed_at + 60 seconds > now()`. This preserves Block 26's late-finalize path before `submitted` rows are locked.
+- **Blocks 29–31 are the "sanitized read surface" for results.** Because raw `grade_results`/`submission_answers`/`answer_upload_images` are admin-only under RLS, the teacher result screens read them **server-side via the service client with an explicit `teacher_id` (or `student_id`) ownership check** — never the caller's RLS client. Full Results (29) and Student Progress (31) read marks from `submission_answers` and weak tags from `grade_results.tags`, and deliberately never read `teacher_feedback`/mark scheme. The evidence viewer (31) is the teacher surface that *does* read `grade_results.teacher_feedback`. The evidence API `GET /api/v1/evidence/answer-images/:id` mints a 120s signed URL after verifying the caller is the owning teacher or uploading student.
 - **Block 25 upload is server-mediated, direct-to-Storage.** Students have no INSERT on `answer_uploads`/`answer_upload_images`; the `student_initiate_answer_upload` RPC (security definer, called with the student JWT) creates the rows after an ownership/mutability check, and the API mints signed upload URLs with the service role. Bytes go device/test client→Storage; the bucket enforces the 2 MiB / JPEG-PNG cap. `initiate` supersedes the prior `is_current` upload so the single-current partial unique index holds (advisory lock serializes races).
 - **Only the current upload can be finalized.** If a later `initiate` supersedes an upload, finalizing the old upload returns `FORBIDDEN`. Replacement initiate resets `submission_answers.status` to `not_started`; finalize of the new current upload sets it back to `uploaded`.
 - **`answer_uploads` is column-limited for authenticated users.** Students/teachers can see owner/current/timestamp metadata, but not `outcome_type`, `outcome_message`, or `grading_error` through the raw table.
