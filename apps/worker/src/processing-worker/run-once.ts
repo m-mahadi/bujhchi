@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 
 import type { Json } from "@bujhchi/db";
-import type { CreditChecker } from "@bujhchi/types";
+import { realCreditChecker } from "@bujhchi/credits";
 
 import { asWorkerRpcClient } from "../lib/rpc.js";
 import { ack, readOnce, type RawQueueRow } from "../lib/queue.js";
@@ -21,8 +21,6 @@ import {
   type ProcessingWorkerRunOnceSummary,
   VT,
 } from "./types.js";
-
-const defaultCreditChecker: CreditChecker = async () => "ok";
 
 async function sendDeadLetter(
   deps: ProcessingWorkerDeps,
@@ -55,7 +53,7 @@ export async function runProcessingWorkerOnce(
 ): Promise<ProcessingWorkerRunOnceSummary> {
   const resolvedDeps: ProcessingWorkerDeps = {
     supabase: deps.supabase ?? createServiceClient(),
-    creditChecker: deps.creditChecker ?? defaultCreditChecker,
+    creditChecker: deps.creditChecker ?? realCreditChecker,
     ...(deps.now ? { now: deps.now } : {}),
   };
   const summary: ProcessingWorkerRunOnceSummary = {

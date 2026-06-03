@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: plans, credits, purchases, refunds, and teacher entitlement state
-last_verified: 2026-06-03 @ block-33
+last_verified: 2026-06-03 @ block-34
 
 ## purpose
 
@@ -45,10 +45,17 @@ Key constraints:
 - **Block 33 (webhook + fulfillment):**
   - `POST /api/v1/webhooks/sslcommerz` (unauthenticated; security = IPN signature). Handler `apps/web/src/lib/payments/webhook.ts`.
   - **Signature verify:** `packages/integrations/src/payments/webhook.ts` — `verifySslcommerzIpnSignature(params, storePasswd)` (MD5 `verify_sign` per SSLCOMMERZ v4), `signSslcommerzIpnPayload()` (test/util), `isSslcommerzSuccessStatus()`, `parseSslcommerzIpnFormBody()`, `readSslcommerzWebhookStorePasswd()` (`SSLCZ_STORE_PASSWD`, never logged). Pure crypto — no network/subscription.
-  - **Fulfillment RPC:** `public.fulfill_sslcommerz_webhook(uuid, uuid, text, text, integer, jsonb)` in `025_webhook_fulfillment.sql` (service-only). One atomic transaction: audit `payment_webhook_events`, order→`paid`, attempt→`succeeded`, insert `fulfillments`, grant (`teacher_plan`→`teacher_plan_periods` + `included` lot; `teacher_topup`→`topup` lot) + `credit_transactions` grant. Reads credits/validity from the order's frozen `item_snapshot`. Result codes: `order_not_found`|`attempt_mismatch`|`amount_mismatch`|`duplicate_delivery`|`already_fulfilled`|`fulfilled`.
+  - **Fulfillment RPC:** `public.fulfill_sslcommerz_webhook(uuid, uuid, text, text, integer, jsonb)` in `025_webhook_fulfillment.sql` (service-only). One atomic transaction: audit `payment_webhook_events`, order→`paid`, attempt→`succeeded`, insert `fulfillments`, grant (`teacher_plan`→`teacher_plan_periods` + `included` lot; `teacher_topup`→`topup` lot) + `credit_transactions` grant. Reads credits/validity from the order's frozen `item_snapshot`. Result codes: `order_not_found`|`order_not_fulfillable` (cancelled/refunded)|`attempt_mismatch`|`amount_mismatch`|`duplicate_delivery`|`already_fulfilled`|`fulfilled`. IPN signature compare is constant-time.
   - **Idempotency:** order-level via `fulfillments.purchase_order_id UNIQUE` (replay or retry-with-different-`tran_id` → `already_fulfilled` no-op). Anti-tamper: IPN amount must equal the order's snapshotted `amount_paisa`; IPN `value_b` (attempt) must belong to `value_a` (order). Any error → 500 full rollback → provider retries safely.
   - **Paid-guard trigger:** `private.enforce_paid_transition_is_service_only()` on `purchase_orders` (added here, deferred from Block 32) rejects a client-role `status → 'paid'` transition (defense-in-depth atop the 013 revoke-all).
   - **Live still deferred:** real IPN POST from SSLCOMMERZ servers + the `validationserverAPI` `val_id` callback — wire when the subscription exists (set `SSLCZ_STORE_PASSWD`, point the store IPN URL at the endpoint).
+- **Block 34 (credit primitives + real checker):** `packages/credits/src/index.ts`.
+  - `grantCredits({teacher_id, amount, origin: 'included'|'topup'|'admin_grant', purchase_order_id?, teacher_plan_period_id?, expires_at?})` → `{credit_lot_id, remaining_amount}`. Maps `admin_grant→admin_granted`; throws on `P3401` (amount≤0) / `P3402` (missing required reference). Over `public.grant_credit_lot(...)`.
+  - `spendCredits({teacher_id, amount, run_id})` → `{success, remaining_total}`. Over `public.spend_credits(...)`: atomic, all-or-nothing, requires an active plan, spends `included` lots first then earliest-expiring (`expires_at`, `created_at`, `id`), one `spend` `credit_transactions` row per touched lot, lot→`exhausted` at 0. Insufficient/inactive → `{success:false}` with zero writes. Ledger linkage via `reason='spend:run:'||run_id`, `batch_processing_run_id` NULL.
+  - `realCreditChecker` / `createRealCreditChecker(client)` — read-only `inactive_plan` (no active plan) / `insufficient` (active plan, Σ active non-expired lot remaining < required) / `ok`. `createCredits(client)` binds the writers to an injected client (hermetic tests).
+  - Wired into `apps/worker` processing-worker default (`run-once.ts`): `deps.creditChecker ?? realCreditChecker`. The injectable seam is unchanged; `p_credit_spend_per_answer` stays 0.
+  - **Deferred:** real run-level deduction during grading (calling `spend_credits` inside `start_batch_processing_run` with a non-zero per-answer cost). Built + tested, not yet adopted (would flip credit-less committed Block 27/28 tests to held).
+  - Service-only: `grant_credit_lot` / `spend_credits` are revoked from anon/authenticated, granted to service_role. `grant_credit_lot` does **not** verify the passed plan-period/order belongs to the teacher (trusted service callers; FK ensures existence) — a Block 35 caller must pass correct references.
 
 ## allowed_dependencies
 

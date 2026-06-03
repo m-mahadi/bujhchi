@@ -12,6 +12,7 @@
     "notifications:once": "tsx src/notification-worker/run-once.ts"
   },
   "dependencies": {
+    "@bujhchi/credits": "workspace:*",
     "@bujhchi/db": "workspace:*",
     "@bujhchi/domain": "workspace:*",
     "@bujhchi/grading": "workspace:*",

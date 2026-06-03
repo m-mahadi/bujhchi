@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-03 @ block-33
+# Last updated: 2026-06-03 @ block-34
 # ---
 
 surfaces:
@@ -1208,28 +1208,40 @@ surfaces:
       - module: tests (sign + verify round-trip)
         critical: true
 
-  # ── Planned surfaces (reserved; not yet built) ────────────────────────────
+  # ── Credits — grant + spend + real checker (Block 34) ─────────────────────
 
   "@bujhchi/credits:grantCredits":
-    status: planned
-    description: "grantCredits({teacher_id, amount, origin, purchase_order_id, expires_at}). Real credit lot creation. Used by Block 33 (webhook fulfillment) and Block 35 (admin grant)."
-    defined_in: packages/credits/src/index.ts (Block 34)
+    status: stable
+    description: "grantCredits({teacher_id, amount, origin: 'included'|'topup'|'admin_grant', purchase_order_id?, teacher_plan_period_id?, expires_at?}) -> {credit_lot_id, remaining_amount}. Maps admin_grant->admin_granted; throws P3401 (amount<=0) / P3402 (topup w/o order, included w/o plan period). Over public.grant_credit_lot RPC. createCredits(client) binds it to an injected client."
+    defined_in: packages/credits/src/index.ts
     consumers:
-      - module: apps/web webhook handler (Block 33)
+      - module: Block 35 admin credit-grant endpoint (planned)
+        critical: true
+      - module: tests (hermetic, via createCredits)
         critical: true
 
   "@bujhchi/credits:spendCredits":
-    status: planned
-    description: "spendCredits({teacher_id, amount, run_id}). Must be called inside enqueue_grading_job() transaction. No-op in Stage 1."
-    defined_in: packages/credits/src/index.ts (Block 34)
+    status: stable
+    description: "spendCredits({teacher_id, amount, run_id}) -> {success, remaining_total}. Atomic multi-lot spend over public.spend_credits: requires active plan; included lots first then earliest-expiring; one spend ledger row per lot; all-or-nothing (insufficient/inactive -> {success:false} zero writes). Built + tested; run-level deduction NOT yet wired into start_batch_processing_run (deferred)."
+    defined_in: packages/credits/src/index.ts
     consumers:
-      - module: apps/worker ProcessingWorker (Block 27, Stage 2+)
+      - module: apps/worker grading-pipeline deduction (deferred adoption)
+        critical: false
+      - module: tests (hermetic, via createCredits)
         critical: true
 
   "@bujhchi/credits:realCreditChecker":
-    status: planned
-    description: "CreditChecker implementation backed by real credit_lots state. Replaces alwaysOkCreditChecker in ProcessingWorker at Stage 2."
-    defined_in: packages/credits/src/index.ts (Block 34)
+    status: stable
+    description: "CreditChecker over live plan + lot state: inactive_plan (no active plan) / insufficient (active plan, sum active non-expired lot remaining < required) / ok. realCreditChecker (env client) + createRealCreditChecker(client). Passes the Block 12 hermetic CreditChecker contract suite."
+    defined_in: packages/credits/src/index.ts
     consumers:
-      - module: apps/worker ProcessingWorker (Block 27, Stage 2+)
+      - module: apps/worker ProcessingWorker default (run-once.ts)
+        critical: true
+
+  "db:public.grant_credit_lot / public.spend_credits":
+    status: stable
+    description: "Service-only credit RPCs (migration 026). grant_credit_lot inserts one credit_lots + grant ledger row. spend_credits does the atomic multi-lot spend (included-first, earliest-expiring). Revoked from anon/authenticated; granted to service_role. SQLSTATEs P3401-P3403."
+    defined_in: supabase/migrations/026_credit_grant_spend.sql
+    consumers:
+      - module: "@bujhchi/credits grantCredits/spendCredits"
         critical: true

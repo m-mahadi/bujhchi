@@ -3313,6 +3313,20 @@ export type Database = {
           result_code: string
         }[]
       }
+      grant_credit_lot: {
+        Args: {
+          p_amount: number
+          p_expires_at?: string
+          p_origin: string
+          p_purchase_order_id?: string
+          p_teacher_id: string
+          p_teacher_plan_period_id?: string
+        }
+        Returns: {
+          credit_lot_id: string
+          remaining_amount: number
+        }[]
+      }
       jsonb_has_only_keys: {
         Args: { p_allowed_keys: string[]; p_payload: Json }
         Returns: boolean
@@ -3354,6 +3368,13 @@ export type Database = {
           msg_id: number
           read_ct: number
           vt: string
+        }[]
+      }
+      spend_credits: {
+        Args: { p_amount: number; p_run_id: string; p_teacher_id: string }
+        Returns: {
+          remaining_total: number
+          success: boolean
         }[]
       }
       start_batch_processing_run: {
