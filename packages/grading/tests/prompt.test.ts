@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { GradingContext } from "@bujhchi/types";
 import { describe, expect, it } from "vitest";
 
-import { buildGradingPrompt } from "../src";
+import { ACTIVE_PROMPT_VERSION, buildGradingPrompt } from "../src";
 import type { ProviderImagePart, ProviderMessage } from "../src/types";
 
 const pngBuffer = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00]);
@@ -18,7 +18,7 @@ function createContext(
     question_max_marks: 2,
     mark_scheme_text: "Any two from: no nucleus; biconcave shape; haemoglobin.",
     answer_images: [pngBuffer, jpegBuffer],
-    prompt_version: "grading-prompt-v1",
+    prompt_version: ACTIVE_PROMPT_VERSION,
     model_id: "test-model",
     ...overrides,
   };
@@ -161,11 +161,11 @@ describe("buildGradingPrompt", () => {
 
   it("includes prompt version in the user prompt", () => {
     const [, userMessage] = buildGradingPrompt(
-      createContext({ prompt_version: "block-04-test-version" }),
+      createContext({ prompt_version: ACTIVE_PROMPT_VERSION }),
     );
 
     expect(userMessage).toBeDefined();
-    expect(textPart(userMessage!, 0)).toContain("block-04-test-version");
+    expect(textPart(userMessage!, 0)).toContain(ACTIVE_PROMPT_VERSION);
   });
 
   it("does not import provider SDK packages", () => {

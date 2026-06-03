@@ -29,7 +29,9 @@
     "smoke:12": "pnpm --filter @bujhchi/db smoke:12",
     "rls:10": "node packages/db/tests/rls.mjs",
     "rls:11": "node packages/db/tests/rls-11.mjs",
-    "check:docs": "node scripts/check-doc-drift.mjs"
+    "check:docs": "node scripts/check-doc-drift.mjs",
+    "eval": "pnpm --filter @bujhchi/grading eval",
+    "eval:gate": "pnpm --filter @bujhchi/grading eval:gate"
   },
   "ts-node": {
     "require": [

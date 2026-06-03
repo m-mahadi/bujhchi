@@ -44,6 +44,9 @@ jobs:
       - name: Grading vitest
         run: pnpm test:grading
 
+      - name: Eval gate (offline, no secrets)
+        run: pnpm eval:gate
+
       # ── Database gates (Docker + local Supabase) ────────────────────────────
 
       - name: Start local Supabase

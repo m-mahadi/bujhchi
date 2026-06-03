@@ -92,10 +92,20 @@ surfaces:
 
   "@bujhchi/grading:buildGradingPrompt":
     status: stable
-    description: "buildGradingPrompt(ctx: GradingContext): ProviderMessage[]. Used internally by grade(); not expected to be called from outside the grading package."
+    description: "buildGradingPrompt(ctx: GradingContext): ProviderMessage[]. Resolves the prompt via getPrompt(ctx.prompt_version) (Block 37); throws on an unregistered version. Used internally by grade(); not expected to be called from outside the grading package."
     defined_in: packages/grading/src/prompt.ts
     consumers:
       - module: packages/grading (internal)
+        critical: true
+
+  "@bujhchi/grading:prompt-registry":
+    status: stable
+    description: "Block 37 prompt registry. getPrompt(version): PromptDefinition (throws on unregistered version); ACTIVE_PROMPT_VERSION: string (the version production grades with, = 'block-06.v2-general-mechanics'); listPromptVersions(): string[]. PromptDefinition = { version, fingerprint, buildMessages }. Changing ACTIVE_PROMPT_VERSION or a prompt's wording (fingerprint) requires a passing committed eval report or `pnpm eval:gate` (and CI) fails."
+    defined_in: packages/grading/src/prompts/index.ts
+    consumers:
+      - module: apps/worker grading-worker (GRADING_PROMPT_VERSION = ACTIVE_PROMPT_VERSION)
+        critical: true
+      - module: packages/grading buildGradingPrompt + evals (runner, gate)
         critical: true
 
   # ── DB package (Block 07 + regenerated after 08–09) ──────────────────────
@@ -355,6 +365,22 @@ surfaces:
     defined_in: apps/web/src/app/api/v1/auth/password-reset/route.ts
     consumers:
       - module: apps/web forgot-password page (Block 14)
+        critical: true
+
+  "api:POST /api/v1/push/register":
+    status: stable
+    description: "Block 38. Active teacher or student registers an Expo push token. Body { expo_push_token, platform: 'android'|'ios', app_version }. Service-client upsert on push_tokens (user_id, expo_push_token); 422 invalid body, 401 unauth, 403 non-teacher/student or inactive. Returns { ok: true }."
+    defined_in: apps/web/src/app/api/v1/push/register/route.ts
+    consumers:
+      - module: apps/mobile (Expo push registration; Block 15 session)
+        critical: false
+
+  "queue:notification_events:run_held":
+    status: stable
+    description: "Block 38. Processing worker enqueues { event_type: 'run_held', run_id, delivery_id, run_status } to notification_events when a run is newly held (created && held_*), via enqueue_run_completed_event(jsonb). The notification worker consumes it and pushes the teacher (batch_held). Run-completed events on the same queue keep the legacy shape { run_id, delivery_id } with no event_type."
+    defined_in: apps/worker/src/processing-worker/run-once.ts
+    consumers:
+      - module: apps/worker notification-worker handler (Block 38)
         critical: true
 
   # ── Classroom API endpoints (Block 16) ────────────────────────────────────

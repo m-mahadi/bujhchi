@@ -3,6 +3,12 @@ export { fakeGrade } from "./fake";
 export { alwaysOkCreditChecker } from "./fake-credit";
 export { buildGradingPrompt } from "./prompt";
 export {
+  getPrompt,
+  ACTIVE_PROMPT_VERSION,
+  listPromptVersions,
+} from "./prompts/index";
+export type { PromptDefinition } from "./prompts/index";
+export {
   COST_BASELINE_MICROS_PER_ANSWER,
   COST_ALERT_MULTIPLIER,
   extractGradeUsage,

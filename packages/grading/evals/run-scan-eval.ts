@@ -1,11 +1,13 @@
 import * as dotenv from "dotenv";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 
 import type { GradeResult, GradingContext } from "@bujhchi/types";
 
+import { ACTIVE_PROMPT_VERSION, getPrompt } from "../src/index.ts";
 import { gradeWithProvider } from "../src/grade.ts";
 import { createVertexGeminiProvider } from "../src/provider.ts";
+import { scoreReport, type GoldCase, type ReportCaseResult } from "./score.ts";
 
 dotenv.config({ quiet: true });
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local"), override: true, quiet: true });
@@ -45,7 +47,12 @@ async function main(): Promise<void> {
   const runAll = args.has("--all");
   const suffix = valueAfter("--suffix") ?? "updated";
   const promptVersion =
-    process.env.BLOCK06_PROMPT_VERSION ?? "block-06.v2-general-mechanics";
+    valueAfter("--prompt-version") ??
+    process.env.BLOCK06_PROMPT_VERSION ??
+    ACTIVE_PROMPT_VERSION;
+  // Resolve through the registry so the runner never grades with an
+  // unregistered prompt; throws on an unknown version.
+  getPrompt(promptVersion);
   const modelId =
     valueAfter("--model") ??
     process.env.BLOCK06_GEMINI_MODEL ??
@@ -112,6 +119,55 @@ async function main(): Promise<void> {
   );
   writeFileSync(outPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
   process.stdout.write(`${outPath}\n`);
+
+  writeGateReport(promptVersion, modelId, results);
+}
+
+interface GoldFile {
+  min_pass_rate: number;
+  cases: GoldCase[];
+}
+
+function writeGateReport(
+  promptVersion: string,
+  modelId: string,
+  results: Array<Record<string, unknown>>,
+): void {
+  const goldPath = path.resolve(
+    process.cwd(),
+    "packages/grading/evals/gold/block-06-gold-v1.json",
+  );
+  const gold = JSON.parse(readFileSync(goldPath, "utf8")) as GoldFile;
+
+  const reportResults: ReportCaseResult[] = results.map((result) => ({
+    case_id: String(result.case_id),
+    marks_awarded: Number(result.marks_awarded),
+    max_marks: Number(result.max_marks),
+    outcome_type: String(result.outcome_type),
+    tags: Array.isArray(result.tags) ? (result.tags as string[]) : [],
+  }));
+
+  const scored = scoreReport(reportResults, gold);
+
+  const gateReport = {
+    prompt_version: promptVersion,
+    prompt_fingerprint: getPrompt(promptVersion).fingerprint,
+    model_id: modelId,
+    generated_at: new Date().toISOString(),
+    min_pass_rate: gold.min_pass_rate,
+    total: scored.total,
+    passed: scored.passed,
+    pass_rate: scored.pass_rate,
+    results: reportResults,
+  };
+
+  const gateDir = path.resolve(process.cwd(), "packages/grading/evals/gate");
+  if (!existsSync(gateDir)) {
+    mkdirSync(gateDir, { recursive: true });
+  }
+  const gatePath = path.join(gateDir, `${promptVersion}.json`);
+  writeFileSync(gatePath, `${JSON.stringify(gateReport, null, 2)}\n`, "utf8");
+  process.stdout.write(`${gatePath}\n`);
 }
 
 function flattenResult(

@@ -1,0 +1,30 @@
+{
+  "prompt_version": "block-06.v2-general-mechanics",
+  "model_id": "gemini-3.1-flash-lite",
+  "min_pass_rate": 0.8,
+  "source": "Independent Claude (Opus 4.8) grading of the 21 Block 05 scan cases, blind to the accepted Gemini 3.1 Flash-Lite run, graded strictly against each official mark scheme. Approved by Monir ('sonnet is right') as the authoritative gold across all 21 cases. Cross-checked vs the accepted Flash-Lite run (block06-real-eval-gemini-3.1-flash-lite-updated-full-after-kimi.json): exact agreement on 15/21, within default tolerance on 3 more; the accepted Flash-Lite production prompt scores 18/21 = 85.7% against this gold (clears the 0.80 gate). The three out-of-tolerance cases (scan-003, scan-011, scan-014) are where the independent grader marked stricter than Flash-Lite; the independent grader's mark is taken as gold per Monir's decision. scan-014 supersedes the earlier human 10/10 with the independent 8/10.",
+  "default_tolerance_formula": "max(1, round(0.10 * max_marks))",
+  "cases": [
+    { "case_id": "scan-001-bangla-q4a", "max_marks": 10, "expected_marks": 9, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-002-bangla-q4b", "max_marks": 4, "expected_marks": 4, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-003-bangla-q5", "max_marks": 14, "expected_marks": 12, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-004-bangla-q7", "max_marks": 20, "expected_marks": 17, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-005-english-q1-q2", "max_marks": 2, "expected_marks": 2, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-006-english-q4-q5", "max_marks": 3, "expected_marks": 3, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-007-english-q3", "max_marks": 10, "expected_marks": 2, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-008-english-q7", "max_marks": 15, "expected_marks": 5, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-009-math-q3", "max_marks": 3, "expected_marks": 1, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-010-math-q13", "max_marks": 3, "expected_marks": 3, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-011-math-q15-q16", "max_marks": 8, "expected_marks": 6, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-012-math-q21", "max_marks": 4, "expected_marks": 0, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-013-math-q9", "max_marks": 3, "expected_marks": 3, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-014-physics-q3", "max_marks": 10, "expected_marks": 8, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [], "note": "Independent Opus grader read 8/10 (stricter on (b)(ii): 'cannot be seen' not a listed point, 'different wavelengths' lacks comparative direction). Supersedes the earlier human 10/10 per Monir ('sonnet is right')." },
+    { "case_id": "scan-015-physics-q5b", "max_marks": 8, "expected_marks": 5, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-016-physics-q8", "max_marks": 6, "expected_marks": 2, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-017-fpm-q5", "max_marks": 9, "expected_marks": 9, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-018-fpm-q7", "max_marks": 13, "expected_marks": 13, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-019-fpm-q8", "max_marks": 12, "expected_marks": 11, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-020-fpm-q9", "max_marks": 9, "expected_marks": 9, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] },
+    { "case_id": "scan-021-fpm-q10", "max_marks": 16, "expected_marks": 11, "expected_outcome": "graded", "tolerance": null, "human_validated": false, "required_tags": [] }
+  ]
+}

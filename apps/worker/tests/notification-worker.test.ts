@@ -24,6 +24,8 @@ import {
 } from "../src/grading-worker/types.js";
 import { runNotificationWorkerOnce } from "../src/notification-worker/run-once.js";
 import { NOTIFICATION_EVENTS_QUEUE } from "../src/notification-worker/types.js";
+import { createFakePushSender, type PushSender } from "../src/notification-worker/push-sender.js";
+import { handleNotificationEvent } from "../src/notification-worker/handler.js";
 import { createServiceClient } from "../src/lib/supabase.js";
 
 type Client = SupabaseClient<Database>;
@@ -171,8 +173,15 @@ async function cleanup(): Promise<void> {
   createdTeacherIds.clear();
 }
 
+interface CompletedRun {
+  deliveryId: string;
+  teacherId: string;
+  teacherAuthId: string;
+  students: { studentId: string; authUserId: string; submissionId: string }[];
+}
+
 /** Seeds, closes, processes, and grades a delivery so a RunCompletedEvent is queued. */
-async function seedCompletedRun(studentCount: number): Promise<{ deliveryId: string; teacherId: string }> {
+async function seedCompletedRun(studentCount: number): Promise<CompletedRun> {
   const { teacher } = await seedTeacher();
   createdTeacherIds.add(teacher.id);
   const batch = await seedBatch(teacher.id);
@@ -182,10 +191,16 @@ async function seedCompletedRun(studentCount: number): Promise<{ deliveryId: str
   const delivery = await seedDelivery(assignment.id, batch.id);
   createdDeliveryIds.add(delivery.id);
 
+  const students: CompletedRun["students"] = [];
   for (let i = 0; i < studentCount; i += 1) {
     const { student } = await seedStudent();
     createdStudentIds.add(student.id);
-    await seedSubmission(delivery.id, student.id);
+    const submission = await seedSubmission(delivery.id, student.id);
+    students.push({
+      studentId: student.id,
+      authUserId: student.auth_user_id,
+      submissionId: submission.id,
+    });
   }
 
   await service
@@ -205,7 +220,12 @@ async function seedCompletedRun(studentCount: number): Promise<{ deliveryId: str
   const grading = await runGradingWorkerOnce({ supabase: service, grader: taggedGrader, imageFetcher: oneImage });
   expect(grading.runs_completed).toBe(1);
 
-  return { deliveryId: delivery.id, teacherId: teacher.id };
+  return {
+    deliveryId: delivery.id,
+    teacherId: teacher.id,
+    teacherAuthId: teacher.auth_user_id,
+    students,
+  };
 }
 
 async function readSnapshot(deliveryId: string) {
@@ -293,5 +313,186 @@ describe("notification worker — class diagnosis generation", () => {
 
     const summary = await runNotificationWorkerOnce({ supabase: service });
     expect(summary).toMatchObject({ messages_read: 1, messages_acked: 1, diagnoses_generated: 0 });
+  });
+});
+
+async function seedPushToken(authUserId: string): Promise<void> {
+  const { error } = await service.from("push_tokens").insert({
+    user_id: authUserId,
+    expo_push_token: `ExponentPushToken[${randomUUID()}]`,
+    platform: "android",
+    app_version: "1.0.0",
+    last_seen_at: new Date().toISOString(),
+  });
+  if (error) {
+    throw error;
+  }
+}
+
+async function notificationsFor(authUserId: string) {
+  const { data, error } = await service
+    .from("notifications")
+    .select("id, type, entity_type, entity_id, title, body, metadata, user_type")
+    .eq("user_id", authUserId)
+    .order("created_at", { ascending: true });
+  if (error) {
+    throw error;
+  }
+  return data ?? [];
+}
+
+describe("notification worker — push fanout (Block 38)", () => {
+  beforeAll(() => {
+    ensureSupabaseEnv();
+    service = createServiceClient();
+  });
+
+  beforeEach(async () => {
+    await drainAllQueues();
+  });
+
+  afterEach(async () => {
+    await cleanup();
+  });
+
+  it("pushes the teacher and every submitting student once on a completed run", async () => {
+    const run = await seedCompletedRun(2);
+    await seedPushToken(run.teacherAuthId);
+    for (const student of run.students) {
+      await seedPushToken(student.authUserId);
+    }
+
+    const fake = createFakePushSender();
+    const summary = await runNotificationWorkerOnce({ supabase: service, pushSender: fake });
+    expect(summary).toMatchObject({ messages_read: 1, messages_acked: 1, diagnoses_generated: 1 });
+    expect(summary.notifications_created).toBe(3);
+
+    // Durable notification rows.
+    const teacherNotes = await notificationsFor(run.teacherAuthId);
+    expect(teacherNotes).toHaveLength(1);
+    expect(teacherNotes[0]!.type).toBe("batch_results_ready");
+    expect(teacherNotes[0]!.entity_type).toBe("assignment_delivery");
+    expect(teacherNotes[0]!.entity_id).toBe(run.deliveryId);
+    expect(teacherNotes[0]!.user_type).toBe("teacher");
+    expect(teacherNotes[0]!.metadata).toEqual({
+      type: "batch_results_ready",
+      target_table: "assignment_deliveries",
+      target_id: run.deliveryId,
+    });
+
+    for (const student of run.students) {
+      const notes = await notificationsFor(student.authUserId);
+      expect(notes).toHaveLength(1);
+      expect(notes[0]!.type).toBe("assignment_feedback_ready");
+      expect(notes[0]!.entity_type).toBe("submission");
+      expect(notes[0]!.entity_id).toBe(student.submissionId);
+    }
+
+    // Push fanout recorded one message per token (teacher + 2 students).
+    expect(fake.sent).toHaveLength(3);
+    const serialized = JSON.stringify(fake.sent);
+    // Sanitized payloads only: no names, marks, or paths.
+    expect(serialized).not.toContain("Seed Student");
+    expect(serialized).not.toContain("Seed Teacher");
+    const types = fake.sent.map((m) => m.data.type);
+    expect(types.filter((t) => t === "batch_results_ready")).toHaveLength(1);
+    expect(types.filter((t) => t === "assignment_feedback_ready")).toHaveLength(2);
+  });
+
+  it("does not double-push on redelivery (per-recipient idempotency)", async () => {
+    const run = await seedCompletedRun(1);
+    await seedPushToken(run.teacherAuthId);
+    await seedPushToken(run.students[0]!.authUserId);
+
+    const fake = createFakePushSender();
+    const first = await runNotificationWorkerOnce({ supabase: service, pushSender: fake });
+    expect(first.notifications_created).toBe(2);
+    expect(fake.sent).toHaveLength(2);
+
+    // Re-enqueue the same completed event.
+    const reenqueue = await service.rpc("enqueue_run_completed_event", {
+      p_message: { run_id: randomUUID(), delivery_id: run.deliveryId },
+    });
+    expect(reenqueue.error).toBeNull();
+
+    const second = await runNotificationWorkerOnce({ supabase: service, pushSender: fake });
+    expect(second).toMatchObject({ messages_read: 1, messages_acked: 1 });
+    expect(second.notifications_created).toBe(0);
+    // No additional push messages beyond the first run.
+    expect(fake.sent).toHaveLength(2);
+
+    expect(await notificationsFor(run.teacherAuthId)).toHaveLength(1);
+    expect(await notificationsFor(run.students[0]!.authUserId)).toHaveLength(1);
+  });
+
+  it("pushes only the teacher on a run_held event", async () => {
+    const run = await seedCompletedRun(1);
+    await seedPushToken(run.teacherAuthId);
+    await seedPushToken(run.students[0]!.authUserId);
+
+    // Drop the completed event auto-emitted by grading so only the held event
+    // is processed in this run.
+    await drainQueue(NOTIFICATION_EVENTS_QUEUE);
+
+    const fake = createFakePushSender();
+    const enqueue = await service.rpc("enqueue_run_completed_event", {
+      p_message: {
+        event_type: "run_held",
+        run_id: randomUUID(),
+        delivery_id: run.deliveryId,
+        run_status: "held_insufficient_credits",
+      },
+    });
+    expect(enqueue.error).toBeNull();
+
+    const summary = await runNotificationWorkerOnce({ supabase: service, pushSender: fake });
+    expect(summary).toMatchObject({ messages_read: 1, messages_acked: 1, diagnoses_generated: 0 });
+    expect(summary.notifications_created).toBe(1);
+
+    const teacherNotes = await notificationsFor(run.teacherAuthId);
+    expect(teacherNotes).toHaveLength(1);
+    expect(teacherNotes[0]!.type).toBe("batch_held");
+    expect(teacherNotes[0]!.entity_type).toBe("batch_processing_run");
+
+    // The student got nothing on a hold.
+    expect(await notificationsFor(run.students[0]!.authUserId)).toHaveLength(0);
+    expect(fake.sent).toHaveLength(1);
+    expect(fake.sent[0]!.data.type).toBe("batch_held");
+  });
+
+  it("persists the notification even when the PushSender throws (best-effort push)", async () => {
+    const run = await seedCompletedRun(1);
+    await seedPushToken(run.teacherAuthId);
+    await seedPushToken(run.students[0]!.authUserId);
+
+    const throwingSender: PushSender = {
+      async send() {
+        throw new Error("expo unreachable");
+      },
+    };
+
+    // Use the handler directly so a sender throw is fully attributable.
+    const result = await handleNotificationEvent(
+      { supabase: service, pushSender: throwingSender },
+      { run_id: randomUUID(), delivery_id: run.deliveryId },
+    );
+    expect(result.kind).toBe("success");
+
+    // Durable rows still written despite the push failure.
+    expect(await notificationsFor(run.teacherAuthId)).toHaveLength(1);
+    expect(await notificationsFor(run.students[0]!.authUserId)).toHaveLength(1);
+  });
+
+  it("ignores a non-run event without pushing", async () => {
+    const fake = createFakePushSender();
+    const enqueue = await service.rpc("enqueue_run_completed_event", {
+      p_message: { event_type: "something_else", note: "ignored" },
+    });
+    expect(enqueue.error).toBeNull();
+
+    const summary = await runNotificationWorkerOnce({ supabase: service, pushSender: fake });
+    expect(summary).toMatchObject({ messages_read: 1, messages_acked: 1, diagnoses_generated: 0 });
+    expect(summary.notifications_created).toBe(0);
+    expect(fake.sent).toHaveLength(0);
   });
 });

@@ -47,13 +47,21 @@ Seams (Rule 1 — adapters at the boundary): the default `Grader` is `fakeGrade`
 
 **Block 36 — real-grader gating + cost instrumentation.** The grader is now selected **per job** via additive optional `GradingWorkerDeps` (`run-once.ts` wires them from env; when absent — as in the committed Block 28 tests — the path is unchanged): `isRealGradingEnabledFor(client, teacherId)` (true when `USE_REAL_GRADING=true` or the teacher's `real_grading` flag in `teacher_feature_flags` is enabled) picks `instrumentGrader(grade, …)` vs `fakeGrade`; `isGradingKillSwitchOn()` (`AI_GRADING_KILL_SWITCH=true`) routes the job to dead-letter `provider_killed` (the answer is recorded `system_failure`, the run advances). `instrumentGrader` (from `@bujhchi/grading`) writes one `ai_provider_calls` row per real call (success-path recording is best-effort — never re-grades/double-bills) and fires a cost alert above 2× the per-answer baseline. The real Vertex/Gemini `grade()` call needs credentials and is unexercised in tests.
 
+## notification-worker — Class Diagnosis + push fanout (Blocks 30, 38)
+
+`notification-worker/` (`pnpm --filter apps-worker notifications:once`) consumes `notification_events`. It discriminates messages: `{ event_type: 'run_held', run_id, delivery_id, run_status }` → held path; `{ run_id, delivery_id }` with no `event_type` (or `'run_completed'`) → completed path (back-compat with Block 28's emit); anything else is ignored/acked.
+
+- **Completed (Block 30 + 38):** generates the Class Diagnosis snapshot **at most once** (`assignment_deliveries.class_diagnosis_generated_at is null` guard), then fans out sanitized pushes **on every delivery of the event** — the teacher (`batch_results_ready`, entity = delivery) and every submitting student (`assignment_feedback_ready`, entity = submission).
+- **Held (Block 38):** pushes the teacher (`batch_held`, entity = run). The held event is emitted by the **processing worker** when a run is newly held (`created && held_*`), via `enqueue_run_completed_event(jsonb)` (best-effort; the hold is unaffected if emission fails).
+
+Push delivery is a `PushSender` port (`push-sender.ts`): a recording **fake** by default, an env-gated real Expo HTTP adapter (`EXPO_PUSH_ENABLED=true`, unexercised in tests). `notify.ts` (`notifyRecipient`) does **per-recipient idempotency** (skip if a `notifications` row with the same `user_id`+`type`+`entity_id` exists — safe under pgmq at-least-once redelivery), the **service-role** `notifications` insert (`authenticated` has no INSERT on `notifications`), then a **best-effort** push (a `PushSender` throw never fails the worker message — the durable `notifications` row is the record of truth). DB read/insert failures are retryable `TRANSIENT_DB_ERROR`. Payloads are sanitized: static titles and `metadata` limited to the migration-007 allowlist keys (`type`/`target_table`/`target_id`/`secondary_target_id`) — never names, marks, feedback, or paths.
+
 Owns (planned / future blocks):
 
 - grading job queue preparation;
 - OCR and paper parsing jobs;
 - retries and dead-letter handling;
-- scheduled/deadline processing;
-- notification fanout.
+- scheduled/deadline processing.
 
 Must not own:
 

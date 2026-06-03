@@ -1,0 +1,166 @@
+{
+  "prompt_version": "block-06.v2-general-mechanics",
+  "prompt_fingerprint": "cc3329866742b6bfc895662ec449e74fe1f79782a57a0ed6fcd82016ba0eba73",
+  "model_id": "gemini-3.1-flash-lite",
+  "generated_at": "2026-05-25T18:20:34.004Z",
+  "min_pass_rate": 0.8,
+  "total": 21,
+  "passed": 18,
+  "pass_rate": 0.8571428571428571,
+  "results": [
+    {
+      "case_id": "scan-001-bangla-q4a",
+      "marks_awarded": 8,
+      "max_marks": 10,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-002-bangla-q4b",
+      "marks_awarded": 3,
+      "max_marks": 4,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-003-bangla-q5",
+      "marks_awarded": 14,
+      "max_marks": 14,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-004-bangla-q7",
+      "marks_awarded": 18,
+      "max_marks": 20,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-005-english-q1-q2",
+      "marks_awarded": 2,
+      "max_marks": 2,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-006-english-q4-q5",
+      "marks_awarded": 3,
+      "max_marks": 3,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-007-english-q3",
+      "marks_awarded": 2,
+      "max_marks": 10,
+      "outcome_type": "graded",
+      "tags": [
+        "needs-human-review",
+        "too-brief",
+        "descriptive-not-analytical"
+      ]
+    },
+    {
+      "case_id": "scan-008-english-q7",
+      "marks_awarded": 5,
+      "max_marks": 15,
+      "outcome_type": "graded",
+      "tags": [
+        "too-brief",
+        "missing-evidence"
+      ]
+    },
+    {
+      "case_id": "scan-009-math-q3",
+      "marks_awarded": 1,
+      "max_marks": 3,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-010-math-q13",
+      "marks_awarded": 3,
+      "max_marks": 3,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-011-math-q15-q16",
+      "marks_awarded": 8,
+      "max_marks": 8,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-012-math-q21",
+      "marks_awarded": 0,
+      "max_marks": 4,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-013-math-q9",
+      "marks_awarded": 3,
+      "max_marks": 3,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-014-physics-q3",
+      "marks_awarded": 10,
+      "max_marks": 10,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-015-physics-q5b",
+      "marks_awarded": 5,
+      "max_marks": 8,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-016-physics-q8",
+      "marks_awarded": 2,
+      "max_marks": 6,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-017-fpm-q5",
+      "marks_awarded": 9,
+      "max_marks": 9,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-018-fpm-q7",
+      "marks_awarded": 13,
+      "max_marks": 13,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-019-fpm-q8",
+      "marks_awarded": 11,
+      "max_marks": 12,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-020-fpm-q9",
+      "marks_awarded": 9,
+      "max_marks": 9,
+      "outcome_type": "graded",
+      "tags": []
+    },
+    {
+      "case_id": "scan-021-fpm-q10",
+      "marks_awarded": 11,
+      "max_marks": 16,
+      "outcome_type": "graded",
+      "tags": []
+    }
+  ]
+}

@@ -3,11 +3,11 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: notification fanout, recipient privacy, and support visibility
-last_verified: 2026-06-02 @ block-28
+last_verified: 2026-06-03 @ block-38
 
 ## purpose
 
-Owns notification eligibility, payload redaction rules, delivery intent, and push token registration. The transport adapter (Expo Push API) is in `packages/integrations` and is built in Block 38.
+Owns notification eligibility, payload redaction rules, delivery intent, and push token registration. The Expo Push transport adapter is a `PushSender` port in the notification worker (`apps/worker/src/notification-worker/push-sender.ts`, Block 38) — recording fake by default, env-gated real Expo HTTP adapter.
 
 ## schema_tables
 
@@ -24,12 +24,15 @@ Key constraints:
 - `push_tokens`: `platform` CHECK (`android`, `ios`)
 
 PGMQ queues (in `supabase/migrations/008_queue.sql`):
-- `notification_events` — Block 28 publishes `RunCompletedEvent` here after results release; Block 38's notification worker consumes it
+- `notification_events` — Block 28 publishes a run-completed event (`{run_id, delivery_id}`, no `event_type`) after results release; Block 38's processing worker publishes a held event (`{event_type:'run_held', run_id, delivery_id, run_status}`) when a run is newly held. The notification worker consumes both. Both are sent via the (generically-named) `public.enqueue_run_completed_event(jsonb)` RPC = `pgmq.send('notification_events', …)`.
 
 ## public_surface
 
 - `packages/domain/src/notifications/index.ts` — no verified domain symbols yet (placeholder).
-- `notifications` and `push_tokens` DB tables are the stable surface for Block 38.
+- `notifications` and `push_tokens` DB tables are the stable surface.
+- **Block 38 — push registration + fanout:**
+  - `POST /api/v1/push/register` (`apps/web/src/lib/push/register.ts`) — active teacher/student; upserts `push_tokens` on `(user_id, expo_push_token)` via the service client; rate-limited; 422/401/403.
+  - Notification worker fanout (`apps/worker/src/notification-worker/`): on run-completed → teacher `batch_results_ready` (entity = assignment_delivery) + each submitting student `assignment_feedback_ready` (entity = submission); on run-held → teacher `batch_held` (entity = batch_processing_run). `PushSender` port + recording fake (`push-sender.ts`); `notifyRecipient` (`notify.ts`) does the per-recipient idempotency (skip if a `notifications` row with same `user_id`+`type`+`entity_id` exists), the service-role `notifications` insert, and the **best-effort** push (a sender throw never fails the worker). Notifications are inserted **only** by the service role (`authenticated` has no INSERT).
 - Block 11 RLS lets active users read their own notifications, update only `read_at`, and own their push tokens. Admins can read support rows; suspended/revoked users see nothing.
 
 ## allowed_dependencies

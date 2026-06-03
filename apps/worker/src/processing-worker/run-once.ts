@@ -18,9 +18,54 @@ import {
   MAX_READ_CT,
   type ProcessingWorkerDeps,
   type ProcessingWorkerFailure,
+  type ProcessingWorkerResult,
   type ProcessingWorkerRunOnceSummary,
   VT,
 } from "./types.js";
+
+/**
+ * Best-effort: when a run is newly held, enqueue a `run_held` notification event
+ * so the notification worker can push the teacher. Emitting only on `created`
+ * keeps it once-per-hold. An emission failure logs but must not fail the
+ * already-correct hold.
+ */
+async function emitHeldEventIfNew(
+  deps: ProcessingWorkerDeps,
+  result: ProcessingWorkerResult,
+): Promise<void> {
+  if (
+    result.kind !== "success" ||
+    !result.created ||
+    !result.run_status.startsWith("held_")
+  ) {
+    return;
+  }
+
+  try {
+    const { error } = await asWorkerRpcClient(deps.supabase).rpc("enqueue_run_completed_event", {
+      p_message: {
+        event_type: "run_held",
+        run_id: result.run_id,
+        delivery_id: result.delivery_id,
+        run_status: result.run_status,
+      },
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        level: "warn",
+        at: "processing-worker",
+        note: "run_held notification emission failed (best-effort); hold is unaffected",
+        delivery_id: result.delivery_id,
+        run_id: result.run_id,
+        error: error instanceof Error ? error.name : "UnknownError",
+      }),
+    );
+  }
+}
 
 async function sendDeadLetter(
   deps: ProcessingWorkerDeps,
@@ -74,6 +119,7 @@ export async function runProcessingWorkerOnce(
 
     const result = await handleDeliveryClosedEvent(resolvedDeps, row.message);
     if (shouldAck(result)) {
+      await emitHeldEventIfNew(resolvedDeps, result);
       await ack(resolvedDeps.supabase, DELIVERY_EVENTS_QUEUE, row.msg_id);
       summary.messages_acked += 1;
       continue;

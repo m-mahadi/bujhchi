@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { ack, readOnce } from "../lib/queue.js";
 import { createServiceClient } from "../lib/supabase.js";
 import { handleNotificationEvent, isFailure } from "./handler.js";
+import { resolveDefaultPushSender } from "./push-sender.js";
 import {
   MAX_MESSAGES_PER_RUN,
   MAX_READ_CT,
@@ -18,6 +19,7 @@ export async function runNotificationWorkerOnce(
   const supabase = deps.supabase ?? createServiceClient();
   const resolvedDeps: NotificationWorkerDeps = {
     supabase,
+    pushSender: deps.pushSender ?? resolveDefaultPushSender(),
     ...(deps.now ? { now: deps.now } : {}),
   };
 
@@ -26,6 +28,7 @@ export async function runNotificationWorkerOnce(
     messages_acked: 0,
     messages_failed: 0,
     diagnoses_generated: 0,
+    notifications_created: 0,
   };
 
   for (let i = 0; i < MAX_MESSAGES_PER_RUN; i += 1) {
@@ -39,9 +42,10 @@ export async function runNotificationWorkerOnce(
     const result = await handleNotificationEvent(resolvedDeps, row.message);
 
     if (result.kind === "success") {
-      if (result.outcome === "generated") {
+      if (result.diagnosis_generated) {
         summary.diagnoses_generated += 1;
       }
+      summary.notifications_created += result.notifications_created ?? 0;
       await ack(resolvedDeps.supabase, NOTIFICATION_EVENTS_QUEUE, row.msg_id);
       summary.messages_acked += 1;
       continue;

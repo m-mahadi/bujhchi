@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: fake_complete
 blast_radius_unit: grading correctness, teacher-visible feedback, and AI cost
-last_verified: 2026-06-03 @ block-36
+last_verified: 2026-06-03 @ block-37
 
 ## purpose
 
@@ -37,6 +37,10 @@ Runtime package:
   - `instrumentGrader(grader, ctx: ProviderCallContext, deps)` — wraps a `Grader`; derives token usage/latency/cost from `result.raw_model_output.usage_metadata`, records **one** `ai_provider_calls` row per call via the injected `recordProviderCall` seam (pure layer has no DB), fires `onCostAlert` when `estimated_cost_micros > 2× COST_BASELINE_MICROS_PER_ANSWER` (3000 USD micros), and returns the grade **unchanged**. Success-path recording/alert is **best-effort** (never re-grades/double-bills on a metrics hiccup); a grader throw records a `failed` row then rethrows. `fakeGrade` (no `usage_metadata`) yields no cost row.
   - `estimateGradeCostMicros(usage)` (monotonic, exactly 0 at 0 tokens), `extractGradeUsage(result, ctx)`, `decideGradingPath({killSwitch, realEnabled})` → `killed|real|fake`. Types `GradeUsage`, `ProviderCallContext`, `AiProviderCallInput`, `CostAlert`.
   - Worker side (`apps/worker/src/grading-worker/`): `isRealGradingEnabledFor(client, teacherId)` (env `USE_REAL_GRADING` OR `teacher_feature_flags.real_grading`), `isGradingKillSwitchOn()` (`AI_GRADING_KILL_SWITCH`), `recordProviderCall(client)` (inserts the row; maps spec `status:'failed'` → table `'provider_error'`). Selection is per-job via **additive optional** `GradingWorkerDeps`; the committed Block 28 fake path is unchanged when they're absent. Kill switch → `PROVIDER_KILLED` forced dead-letter.
+- **Block 37 — prompt registry + CI eval gate** (`packages/grading/src/prompts/`, `packages/grading/evals/{score,gate}.ts`):
+  - **Registry** (`src/prompts/index.ts`): `getPrompt(version): PromptDefinition` (throws on an unregistered version — `Object.hasOwn` guards inherited keys), `ACTIVE_PROMPT_VERSION` (= `"block-06.v2-general-mechanics"`, the version production grades with), `listPromptVersions()`. `PromptDefinition` = `{ version, fingerprint, buildMessages(ctx) }`; `fingerprint` is a sha256 of the prompt's static content (system text + schema + instruction). `src/prompts/v1.ts` holds the accepted prompt (moved verbatim from `prompt.ts`). `buildGradingPrompt(ctx)` now resolves through `getPrompt(ctx.prompt_version)`, so the `prompt_version` recorded on `grade_results_internal` is registry-true. The worker's `GRADING_PROMPT_VERSION` is `ACTIVE_PROMPT_VERSION` (no more free-typed label).
+  - **Scorer** (`evals/score.ts`, pure): `scoreCase(result, goldCase)` passes iff outcome matches, marks are within `effectiveTolerance` (= `goldCase.tolerance` when set, else `max(1, round(0.10·max_marks))`), and all `required_tags` are present; `scoreReport(reportResults, gold)` matches by `case_id` and **counts a missing gold case as failed** (sound pass-rate standalone).
+  - **Gate** (`evals/gate.ts`, offline/no-secrets): `runGate({goldPath, reportPath, activeVersion, activeFingerprint})` fails on missing gold/report, `prompt_version`/`model_id`/`prompt_fingerprint`/coverage mismatch, **duplicate case_id**, or recomputed `pass_rate < min_pass_rate` (always recomputes — a forged stored rate cannot pass). `pnpm eval:gate` (offline CI step) checks the committed `evals/gate/<active>.json` against `evals/gold/block-06-gold-v1.json`; `pnpm eval` (live Vertex, not in CI) regenerates the report. Gold = independent Opus grading of the 21 Block-05 scans (Monir-approved); accepted Flash-Lite prompt scores 18/21 = 0.857.
 
 Domain module:
 - `packages/domain/src/grading/index.ts` — `generateClassDiagnosis(input): ClassDiagnosis` (Block 30) — pure, deterministic, rule-based class-diagnosis generator (no AI, no IO). Consumed by the Block 30 notification worker.

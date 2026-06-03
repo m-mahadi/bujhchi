@@ -1,3 +1,4 @@
+import { ACTIVE_PROMPT_VERSION } from "@bujhchi/grading";
 import type { AiProviderCallInput, CostAlert } from "@bujhchi/grading";
 import type { Grader } from "@bujhchi/types";
 
@@ -10,7 +11,7 @@ export const VT = 300;
 export const MAX_READ_CT = 3;
 export const MAX_MESSAGES_PER_RUN = 1000;
 export const ANSWER_IMAGES_BUCKET = "answer-images";
-export const GRADING_PROMPT_VERSION = "block-28-stage-1";
+export const GRADING_PROMPT_VERSION = ACTIVE_PROMPT_VERSION;
 export const GRADING_MODEL_ID = "fake-grade";
 
 export interface AnswerImageRef {

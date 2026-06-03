@@ -1,6 +1,7 @@
 import type { GradeResult, GradingContext } from "@bujhchi/types";
 import { describe, expect, it } from "vitest";
 
+import { ACTIVE_PROMPT_VERSION } from "../src";
 import { gradeWithProvider } from "../src/grade";
 import type { GradingProvider, ProviderCallResult } from "../src/provider";
 
@@ -12,7 +13,7 @@ function createContext(overrides: Partial<GradingContext> = {}): GradingContext 
     question_max_marks: 2,
     mark_scheme_text: "repeat and average; check by another pair",
     answer_images: [pngBuffer],
-    prompt_version: "block-06-test",
+    prompt_version: ACTIVE_PROMPT_VERSION,
     model_id: "test-model",
     ...overrides,
   };
@@ -63,7 +64,7 @@ describe("gradeWithProvider", () => {
   it("calls the provider, parses the result, and attaches provider metadata", async () => {
     const provider: GradingProvider = {
       async generate(ctx, messages) {
-        expect(ctx.prompt_version).toBe("block-06-test");
+        expect(ctx.prompt_version).toBe(ACTIVE_PROMPT_VERSION);
         expect(messages).toHaveLength(2);
         return providerResult(validModelResult());
       },

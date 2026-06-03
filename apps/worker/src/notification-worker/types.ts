@@ -1,4 +1,5 @@
 import type { ServiceClient } from "../lib/supabase.js";
+import type { PushSender } from "./push-sender.js";
 
 export const NOTIFICATION_EVENTS_QUEUE = "notification_events";
 export const VT = 120;
@@ -12,6 +13,7 @@ export const CLASS_DIAGNOSIS_PROMPT_VERSION = "block-30-rules-v1";
 
 export interface NotificationWorkerDeps {
   supabase: ServiceClient;
+  pushSender?: PushSender;
   now?: () => Date;
 }
 
@@ -19,12 +21,18 @@ export type NotificationOutcome =
   | "generated"
   | "already_generated"
   | "ignored_non_run_event"
-  | "delivery_not_found";
+  | "delivery_not_found"
+  | "completed_fanout_done"
+  | "held_fanout_done";
 
 export interface NotificationWorkerSuccess {
   kind: "success";
   outcome: NotificationOutcome;
   delivery_id?: string;
+  /** Number of notification rows newly inserted during this message's fanout. */
+  notifications_created?: number;
+  /** True when this message generated (not merely re-saw) the class diagnosis. */
+  diagnosis_generated?: boolean;
 }
 
 export type NotificationFailureCode = "TRANSIENT_DB_ERROR";
@@ -46,4 +54,5 @@ export interface NotificationWorkerRunOnceSummary {
   messages_acked: number;
   messages_failed: number;
   diagnoses_generated: number;
+  notifications_created: number;
 }
