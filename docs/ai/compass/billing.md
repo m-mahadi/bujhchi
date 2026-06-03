@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: plans, credits, purchases, refunds, and teacher entitlement state
-last_verified: 2026-06-03 @ block-34
+last_verified: 2026-06-03 @ block-35
 
 ## purpose
 
@@ -56,6 +56,13 @@ Key constraints:
   - Wired into `apps/worker` processing-worker default (`run-once.ts`): `deps.creditChecker ?? realCreditChecker`. The injectable seam is unchanged; `p_credit_spend_per_answer` stays 0.
   - **Deferred:** real run-level deduction during grading (calling `spend_credits` inside `start_batch_processing_run` with a non-zero per-answer cost). Built + tested, not yet adopted (would flip credit-less committed Block 27/28 tests to held).
   - Service-only: `grant_credit_lot` / `spend_credits` are revoked from anon/authenticated, granted to service_role. `grant_credit_lot` does **not** verify the passed plan-period/order belongs to the teacher (trusted service callers; FK ensures existence) — a Block 35 caller must pass correct references.
+- **Block 35 (admin refund/grant + step-up):**
+  - **Step-up auth:** `apps/web/src/lib/api/step-up.ts` — stateless HMAC token (`ADMIN_STEP_UP_SECRET`, 5-min TTL, constant-time verify), minted by `POST /api/v1/admin/step-up` after password re-auth. Required (`X-Step-Up-Token`) + `Idempotency-Key` on every admin mutation. `requireBearerAdminSession` resolves the active `admin_users.id`.
+  - `POST /api/v1/admin/credit-grants` {teacher_id, amount, reason} → `public.admin_grant_credits` (migration 027): reuses `grant_credit_lot` (`admin_granted` lot) + one atomic `admin_audit_logs` row. Beta's **primary** credit path.
+  - `POST /api/v1/admin/refunds` {purchase_order_id, reason} → `public.admin_refund_order`: atomic refund of a `paid` order — revoke benefit via **clawback** (never delete/zero a lot: set `status='revoked'` + a `clawback` `credit_transactions` row of `-granted_amount`; plan → `revoked_at`/`_reason` + revoke included lot), insert `payment_refunds` (`requested`), flip order to `refunded`, append audit.
+  - **Two balances (load-bearing):** *spendable* (Block 34 `realCreditChecker`, active non-expired lots only — a revoked lot drops out, so refunded credits stop being spendable) vs *admin accounting* `private.admin_credit_balance` = Σ remaining over ALL lots + Σ `clawback`/`admin_adjustment` deltas (may go **negative**, surfaced for follow-up). Worked: unspent refund → both 0; partial (remaining 250, granted 500) refund → spendable 0, accounting −250.
+  - Light teacher `/teacher/billing` page shows spendable balance + plan + a beta "contact us" CTA (no live checkout). **Deferred:** live SSLCOMMERZ refund (manual; `payment_refunds` stays `requested`), Expo top-up, iOS Apple-IAP gating.
+  - The admin RPCs trust `p_admin_user_id` (service-only; the route authenticates the admin + step-up before calling). SQLSTATEs `P3501`–`P3503`.
 
 ## allowed_dependencies
 

@@ -1,3 +1,4 @@
+import type { AiProviderCallInput, CostAlert } from "@bujhchi/grading";
 import type { Grader } from "@bujhchi/types";
 
 import type { ServiceClient } from "../lib/supabase.js";
@@ -24,6 +25,13 @@ export interface GradingWorkerDeps {
   grader: Grader;
   imageFetcher: AnswerImageFetcher;
   now?: () => Date;
+  // Block 36 (optional, additive): when absent the worker behaves exactly as
+  // before (single injected `grader`, default `fakeGrade`, no flag/kill read).
+  realGrader?: Grader;
+  isRealGradingEnabledFor?: (teacherId: string) => Promise<boolean>;
+  killSwitch?: () => boolean;
+  recordProviderCall?: (row: AiProviderCallInput) => Promise<void>;
+  onCostAlert?: (alert: CostAlert) => void;
 }
 
 export interface GradingJobPayload {
@@ -43,6 +51,7 @@ export type GradingFailureCode =
   | "SNAPSHOT_QUESTION_NOT_FOUND"
   | "IMAGE_FETCH_FAILED"
   | "GRADER_UNAVAILABLE"
+  | "PROVIDER_KILLED"
   | "TRANSIENT_DB_ERROR"
   | "COMPLETE_GRADING_JOB_FAILED";
 

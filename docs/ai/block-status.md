@@ -13,7 +13,7 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Blocks 30–34 validated (🏁, not committed); Block 35 is next
+## Current position: Blocks 01–34 committed (Block 34 in `32ab9f3 commit 34`); Blocks 35–36 validated (🏁, not committed); Block 37 is next — Stage 2 complete, Stage 3 underway
 
 Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 14–29 are committed; Block 29 (Full Results web) in `383e549 block 29`; Blocks 30 (Class Diagnosis), 31 (Student Progress + answer evidence viewer), 32 (Purchase order + SSLCOMMERZ checkout init), and 33 (SSLCOMMERZ webhook + fulfillment) are validated but **not yet committed** (all in the working tree); Block 34 (credit lot grant + spend / real creditChecker) is next. Blocks 32–33 were built against a provider-adapter interface + hermetic primitives (the **live** SSLCOMMERZ subscription is still deferred — see payment strategy below).
 
@@ -94,7 +94,7 @@ When the live subscription is finally wired in: set the `SSLCZ_*` env vars (no c
 | 32 | Purchase order + SSLCOMMERZ checkout init | 🔴 | 🏁 | `POST /api/v1/payments/orders`, `POST /api/v1/payments/orders/:id/checkout-sessions`; price-book v1; `SslcommerzGateway` adapter + fake (live provider env-gated) |
 | 33 | Webhook receiver + fulfillment | 🔴 | 🏁 | `POST /api/v1/webhooks/sslcommerz` (IPN signature verify); migration 025 (`fulfill_sslcommerz_webhook` atomic fulfillment + paid-guard trigger); inline plan-period/credit-lot grant + `credit_transactions`; order-level idempotency |
 | 34 | Credit lot grant + spend (real creditChecker) | 🔴 | 🏁 | `packages/credits` — `grantCredits()`, `spendCredits()` (multi-lot atomic), `realCreditChecker`; migration 026 (`grant_credit_lot`, `spend_credits`); `realCreditChecker` wired into the worker default. Deduction-during-grading deferred |
-| 35 | Teacher top-up UI + admin refund/grant | 🔴 | ⬜ | Top-up web+Expo screens, `POST /api/v1/admin/refunds`, `POST /api/v1/admin/credit-grants` |
+| 35 | Teacher top-up UI + admin refund/grant | 🔴 | 🏁 | Admin step-up (HMAC) + `POST /api/v1/admin/credit-grants` + `POST /api/v1/admin/refunds` (clawback/revoke + atomic audit; migration 027); light teacher `/teacher/billing` (beta CTA). Expo top-up + live checkout deferred |
 
 ---
 
@@ -102,7 +102,7 @@ When the live subscription is finally wired in: set the `SSLCZ_*` env vars (no c
 
 | # | Name | Mode | Status | Key output |
 |---|------|------|--------|-----------|
-| 36 | Wire real grader + AI cost instrumentation | 🔴 | ⬜ | Per-teacher feature flag, `ai_provider_calls` rows, `isRealGradingEnabledFor()` |
+| 36 | Wire real grader + AI cost instrumentation | 🔴 | 🏁 | `teacher_feature_flags` (migration 028) + `isRealGradingEnabledFor` + kill switch; `instrumentGrader` writes `ai_provider_calls` + cost alert (>2× baseline); per-job real/fake selection wired into the grading worker (additive optional deps, committed path unchanged). Real `grade()` env-gated/unexercised |
 | 37 | Prompt registry + CI eval gate | 🔴 | ⬜ | `packages/grading/src/prompts/v1.ts`, `pnpm eval` CI gate |
 | 38 | Push tokens + result-ready/held notifications | 🟢 | ⬜ | `POST /api/v1/push/register`, notification worker consuming `notification_events` |
 | 39 | Admin support dashboard (web) | 🟢 | ⬜ | Web admin UI, `scripts/bootstrap-admin.ts` |
@@ -153,6 +153,8 @@ All migrations live in `supabase/migrations/`. The prefix number controls apply 
 | `024_grading_worker.sql` | _(no tables — grading context loader, completion/dead-letter RPCs, run-release helper, run-completed + grading dead-letter queue; CREATE OR REPLACEs `start_batch_processing_run`; see Functions, triggers, and queues below)_ |
 | `025_webhook_fulfillment.sql` | _(no tables — paid-guard trigger + `fulfill_sslcommerz_webhook` atomic fulfillment RPC; see Functions, triggers, and queues below)_ |
 | `026_credit_grant_spend.sql` | _(no tables — `grant_credit_lot` + `spend_credits` credit RPCs; see Functions, triggers, and queues below)_ |
+| `027_admin_refund_grant.sql` | _(no tables — adds `teacher_plan_periods.revoked_at`/`revoked_reason`; `admin_grant_credits` + `admin_refund_order` + `admin_credit_balance` RPCs; see Functions, triggers, and queues below)_ |
+| `028_teacher_feature_flags.sql` | `teacher_feature_flags` |
 
 This table is enforced by `pnpm check:docs` (see `scripts/check-doc-drift.mjs`). Every backticked name in the second column must be a real `create table public.<name>` in the named migration, and every `create table` in a migration must appear here.
 
@@ -184,6 +186,10 @@ Not enforced by the drift checker (these aren't tables) — kept here for naviga
 - **025:** Webhook fulfillment (Block 33). Trigger: `private.enforce_paid_transition_is_service_only()` on `purchase_orders` (before insert/update) — rejects a `status → 'paid'` transition from client roles (`anon`/`authenticated`); the fulfillment RPC (postgres owner) and the service-role webhook handler are allowed. Defense-in-depth atop migration 013's revoke-all. Function: `public.fulfill_sslcommerz_webhook(uuid, uuid, text, text, integer, jsonb)` (service-only; one atomic transaction: audits `payment_webhook_events`, marks order `paid` + attempt `succeeded`, inserts `fulfillments`, and either a `teacher_plan_periods` + `included` `credit_lots` or a `topup` `credit_lots`, plus a `credit_transactions` `grant`; order-level idempotency via `fulfillments.purchase_order_id UNIQUE`; amount + attempt↔order anti-tamper; reads credits/validity from the order's frozen `item_snapshot`). New SQLSTATE: `P3301` (unsupported purchase_type → rollback → handler 500).
 
 - **026:** Credit grant + spend (Block 34). Functions: `public.grant_credit_lot(uuid, integer, text, uuid, uuid, timestamptz)` (service-only; inserts one `credit_lots` + one `credit_transactions` `grant`; defaults `expires_at` to now()+90d; raises `P3401` on amount≤0, `P3402` on `topup` without order or `included` without plan period) and `public.spend_credits(uuid, integer, uuid)` (service-only; atomic all-or-nothing multi-lot spend — locks the active plan + eligible lots `for update`, spends `included` first then earliest-expiring, writes one `spend` `credit_transactions` row per lot, sets a drained lot `exhausted`; returns `(success, remaining_total)`; no active plan or balance < amount → `(false, balance)` with zero writes; raises `P3403` on amount<0). New SQLSTATEs: `P3401`–`P3403`. Run-level deduction is not yet wired into `start_batch_processing_run` (deferred — see Block 34 scope note).
+
+- **027:** Admin refund + grant (Block 35). Columns: `teacher_plan_periods.revoked_at`, `teacher_plan_periods.revoked_reason`. Functions (service-only): `private.admin_credit_balance(uuid)` (admin accounting balance = Σ remaining over all lots + Σ `clawback`/`admin_adjustment` deltas; may go negative), `public.admin_grant_credits(uuid, uuid, integer, text, timestamptz)` (reuses `grant_credit_lot` for an `admin_granted` lot + one atomic `admin_audit_logs` `credit_grant` row; `P3501` on missing teacher), `public.admin_refund_order(uuid, uuid, text)` (atomic refund of a `paid` order under `for update`: revokes the benefit — credit-lot fulfillment → lot `status='revoked'` + `clawback` txn `-granted_amount`, history preserved; plan fulfillment → period `revoked` + `revoked_at`/`_reason` + revoke included lot + clawback — records a `payment_refunds` `requested` row, flips the order to `refunded`, appends a `refund` audit row; `P3502` missing / `P3503` not refundable). New SQLSTATEs: `P3501`–`P3503`. Step-up auth is a stateless HMAC token (`apps/web/src/lib/api/step-up.ts`, no table).
+
+- **028:** Teacher feature flags (Block 36). Table `teacher_feature_flags` (per-teacher gate; `unique(teacher_id, flag_key)`; RLS enabled, **service-only** — no authenticated/anon policies). `set_updated_at` trigger. The grading worker reads the `'real_grading'` flag via `isRealGradingEnabledFor` (also honours `USE_REAL_GRADING` env); `AI_GRADING_KILL_SWITCH` routes jobs to dead-letter `provider_killed`. No new SQLSTATEs. The real-vs-fake grader selection + `ai_provider_calls` cost instrumentation live in `packages/grading` (`instrumentGrader`) + `apps/worker` (additive optional deps; the committed Block 28 fake path is unchanged).
 
 **Append-only tables** (DELETE and UPDATE both blocked by trigger):
 - `credit_transactions` — financial ledger

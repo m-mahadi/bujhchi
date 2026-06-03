@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-03 @ block-34
+# Last updated: 2026-06-03 @ block-36
 # ---
 
 surfaces:
@@ -1244,4 +1244,76 @@ surfaces:
     defined_in: supabase/migrations/026_credit_grant_spend.sql
     consumers:
       - module: "@bujhchi/credits grantCredits/spendCredits"
+        critical: true
+      - module: public.admin_grant_credits (Block 35, reuses grant_credit_lot)
+        critical: true
+
+  # ── Admin refund/grant + step-up (Block 35) ───────────────────────────────
+
+  "api:POST /api/v1/admin/step-up":
+    status: stable
+    description: "Mints a 5-min HMAC step-up token after the admin re-enters their password. Admin bearer; body {password}; returns {step_up_token, expires_at}. Wrong password -> 401 STEP_UP_FAILED. Token (apps/web/src/lib/api/step-up.ts) is required as X-Step-Up-Token on every admin mutation."
+    defined_in: apps/web/src/app/api/v1/admin/step-up/route.ts
+    consumers:
+      - module: admin dashboard (Block 39) + admin mutation endpoints
+        critical: true
+
+  "api:POST /api/v1/admin/credit-grants":
+    status: stable
+    description: "Admin grants credits to a teacher (beta primary credit path). Admin bearer + X-Step-Up-Token + Idempotency-Key; body {teacher_id, amount, reason}. -> admin_grant_credits RPC (admin_granted lot + atomic admin_audit_logs). Errors: STEP_UP_REQUIRED 401, VALIDATION_FAILED 400, TEACHER_NOT_FOUND 404."
+    defined_in: apps/web/src/app/api/v1/admin/credit-grants/route.ts
+    consumers:
+      - module: admin support dashboard (Block 39)
+        critical: true
+
+  "api:POST /api/v1/admin/refunds":
+    status: stable
+    description: "Admin refunds a paid order. Admin bearer + X-Step-Up-Token + Idempotency-Key; body {purchase_order_id, reason}. -> admin_refund_order RPC: clawback/revoke (never deletes a lot), payment_refunds 'requested', order -> 'refunded', atomic audit. Returns balance_before/after (admin accounting balance, may be negative). Errors: STEP_UP_REQUIRED 401, ORDER_NOT_FOUND 404, ORDER_NOT_REFUNDABLE 409."
+    defined_in: apps/web/src/app/api/v1/admin/refunds/route.ts
+    consumers:
+      - module: admin support dashboard (Block 39)
+        critical: true
+
+  "apps/web:requireBearerAdminSession + step-up":
+    status: stable
+    description: "requireBearerAdminSession (apps/web/src/lib/api/require-bearer-session.ts) resolves an active admin_users.id from an admin bearer JWT. step-up.ts: signStepUpToken/verifyStepUpToken/readStepUpSecret (stateless HMAC, ADMIN_STEP_UP_SECRET, constant-time, 5-min TTL)."
+    defined_in: apps/web/src/lib/api/{require-bearer-session,step-up}.ts
+    consumers:
+      - module: all admin mutation endpoints (Block 35, 39)
+        critical: true
+
+  "db:public.admin_grant_credits / public.admin_refund_order":
+    status: stable
+    description: "Service-only admin RPCs (migration 027). admin_grant_credits reuses grant_credit_lot + audit. admin_refund_order does the atomic clawback/revoke + payment_refunds + order->refunded + audit. private.admin_credit_balance is the accounting balance (Sigma all-lot remaining + clawback/adjustment, may be negative). SQLSTATEs P3501-P3503."
+    defined_in: supabase/migrations/027_admin_refund_grant.sql
+    consumers:
+      - module: apps/web admin handlers (Block 35)
+        critical: true
+
+  # ── Real grader gating + cost instrumentation (Block 36) ──────────────────
+
+  "db:public.teacher_feature_flags":
+    status: stable
+    description: "Per-teacher feature gate table (migration 028). unique(teacher_id, flag_key); RLS enabled service-only. The grading worker reads the 'real_grading' flag (REAL_GRADING_FLAG_KEY). An admin write path (Block 39) can set flags later."
+    defined_in: supabase/migrations/028_teacher_feature_flags.sql
+    consumers:
+      - module: apps/worker isRealGradingEnabledFor (Block 36)
+        critical: true
+      - module: admin dashboard flag toggles (Block 39, planned)
+        critical: false
+
+  "@bujhchi/grading:instrumentGrader + cost model":
+    status: stable
+    description: "instrumentGrader(grader, ctx, {recordProviderCall, onCostAlert}) wraps a Grader, records one ai_provider_calls row per real call (success-path best-effort, never double-bills), fires a cost alert >2x COST_BASELINE_MICROS_PER_ANSWER. estimateGradeCostMicros (monotonic, USD micros), extractGradeUsage, decideGradingPath. Types ProviderCallContext/AiProviderCallInput/CostAlert/GradeUsage. fakeGrade yields no cost row."
+    defined_in: packages/grading/src/instrument.ts
+    consumers:
+      - module: apps/worker grading-worker real path (Block 36)
+        critical: true
+
+  "apps/worker:isRealGradingEnabledFor + kill switch + recordProviderCall":
+    status: stable
+    description: "isRealGradingEnabledFor(client, teacherId) (USE_REAL_GRADING env OR teacher_feature_flags.real_grading), isGradingKillSwitchOn() (AI_GRADING_KILL_SWITCH), recordProviderCall(client) (inserts ai_provider_calls; maps status 'failed'->'provider_error'). Wired into the grading worker via additive optional GradingWorkerDeps; committed Block 28 fake path unchanged. Kill switch -> PROVIDER_KILLED forced dead-letter."
+    defined_in: apps/worker/src/grading-worker/{feature-flags,provider-call-recorder}.ts
+    consumers:
+      - module: grading worker run-once (Block 36)
         critical: true

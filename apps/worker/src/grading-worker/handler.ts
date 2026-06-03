@@ -1,4 +1,10 @@
-import type { GradeResult, GradingContext } from "@bujhchi/types";
+import {
+  decideGradingPath,
+  grade as realGradeDefault,
+  instrumentGrader,
+  type ProviderCallContext,
+} from "@bujhchi/grading";
+import type { GradeResult, Grader, GradingContext } from "@bujhchi/types";
 
 import { asWorkerRpcClient } from "../lib/rpc.js";
 import {
@@ -142,9 +148,85 @@ export async function handleGradingJob(
     model_id: GRADING_MODEL_ID,
   };
 
+  // Block 36 (additive): when the optional flag/kill deps are present, select
+  // the grading path. When NONE are present, this whole block is skipped and the
+  // grader is exactly `deps.grader` (the committed default path is unchanged).
+  let grader: Grader = deps.grader;
+  if (deps.killSwitch || deps.isRealGradingEnabledFor) {
+    let teacherId: string;
+    try {
+      const runRead = await client
+        .from("batch_processing_runs")
+        .select("teacher_id")
+        .eq("id", job.run_id)
+        .maybeSingle();
+
+      if (runRead.error) {
+        return failure("TRANSIENT_DB_ERROR", true, job, corr, runRead.error.message);
+      }
+
+      const resolved = runRead.data?.teacher_id;
+      if (typeof resolved !== "string") {
+        return failure("GRADING_RUN_NOT_FOUND", false, job, corr, "run teacher_id missing");
+      }
+      teacherId = resolved;
+    } catch (error) {
+      return failure(
+        "TRANSIENT_DB_ERROR",
+        true,
+        job,
+        corr,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+
+    const killSwitch = deps.killSwitch?.() ?? false;
+    let realEnabled = false;
+    if (deps.isRealGradingEnabledFor) {
+      try {
+        realEnabled = await deps.isRealGradingEnabledFor(teacherId);
+      } catch (error) {
+        return failure(
+          "TRANSIENT_DB_ERROR",
+          true,
+          job,
+          corr,
+          error instanceof Error ? error.message : String(error),
+        );
+      }
+    }
+
+    const path = decideGradingPath({ killSwitch, realEnabled });
+
+    if (path === "killed") {
+      // Force dead-letter: records system_failure + advances/releases the run.
+      return failure("PROVIDER_KILLED", false, job, corr);
+    }
+
+    if (path === "real" && deps.recordProviderCall) {
+      const providerCallContext: ProviderCallContext = {
+        feature: "assignment_grading",
+        request_id: corr,
+        worker_job_id: job.worker_job_id ?? null,
+        teacher_id: teacherId,
+        student_id: null,
+        batch_id: null,
+        assignment_delivery_id: null,
+        batch_processing_run_id: job.run_id,
+        answer_upload_id: job.answer_upload_id,
+        prompt_version: GRADING_PROMPT_VERSION,
+        model_id: GRADING_MODEL_ID,
+      };
+      grader = instrumentGrader(deps.realGrader ?? realGradeDefault, providerCallContext, {
+        recordProviderCall: deps.recordProviderCall,
+        ...(deps.onCostAlert ? { onCostAlert: deps.onCostAlert } : {}),
+      });
+    }
+  }
+
   let grade: GradeResult;
   try {
-    grade = await deps.grader(gradingContext);
+    grade = await grader(gradingContext);
   } catch (error) {
     return failure(
       "GRADER_UNAVAILABLE",
@@ -235,6 +317,7 @@ export function shouldDeadLetter(
 const FORCED_DEAD_LETTER_CODES = new Set<GradingFailureCode>([
   "INVALID_GRADE_OUTCOME",
   "SNAPSHOT_QUESTION_NOT_FOUND",
+  "PROVIDER_KILLED",
 ]);
 
 export function requiresForcedDeadLetter(result: GradingWorkerResult): boolean {

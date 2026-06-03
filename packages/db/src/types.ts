@@ -2966,6 +2966,51 @@ export type Database = {
           },
         ]
       }
+      teacher_feature_flags: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          flag_key: string
+          id: string
+          teacher_id: string
+          updated_at: string
+          updated_by_admin_user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          flag_key: string
+          id?: string
+          teacher_id: string
+          updated_at?: string
+          updated_by_admin_user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          flag_key?: string
+          id?: string
+          teacher_id?: string
+          updated_at?: string
+          updated_by_admin_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_feature_flags_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teacher_feature_flags_updated_by_admin_user_id_fkey"
+            columns: ["updated_by_admin_user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teacher_plan_periods: {
         Row: {
           created_at: string
@@ -2973,6 +3018,8 @@ export type Database = {
           id: string
           included_credits_granted: number
           purchase_order_id: string | null
+          revoked_at: string | null
+          revoked_reason: string | null
           started_at: string
           status: string
           teacher_id: string
@@ -2984,6 +3031,8 @@ export type Database = {
           id?: string
           included_credits_granted?: number
           purchase_order_id?: string | null
+          revoked_at?: string | null
+          revoked_reason?: string | null
           started_at: string
           status?: string
           teacher_id: string
@@ -2995,6 +3044,8 @@ export type Database = {
           id?: string
           included_credits_granted?: number
           purchase_order_id?: string | null
+          revoked_at?: string | null
+          revoked_reason?: string | null
           started_at?: string
           status?: string
           teacher_id?: string
@@ -3188,6 +3239,35 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_grant_credits: {
+        Args: {
+          p_admin_user_id: string
+          p_amount: number
+          p_expires_at?: string
+          p_reason: string
+          p_teacher_id: string
+        }
+        Returns: {
+          admin_audit_log_id: string
+          balance_after: number
+          credit_lot_id: string
+          granted_amount: number
+        }[]
+      }
+      admin_refund_order: {
+        Args: {
+          p_admin_user_id: string
+          p_purchase_order_id: string
+          p_reason: string
+        }
+        Returns: {
+          admin_audit_log_id: string
+          balance_after: number
+          balance_before: number
+          clawback_amount: number
+          refund_id: string
+        }[]
+      }
       auto_close_overdue_deliveries: { Args: never; Returns: number }
       backfill_enrollment_submissions: {
         Args: { p_enrollment_id: string }

@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 
 import type { Json } from "@bujhchi/db";
-import { fakeGrade } from "@bujhchi/grading";
+import { fakeGrade, grade, type CostAlert } from "@bujhchi/grading";
 
 import { asWorkerRpcClient } from "../lib/rpc.js";
 import { ack, readOnce, type RawQueueRow } from "../lib/queue.js";
@@ -13,7 +13,12 @@ import {
   shouldAck,
   shouldDeadLetter,
 } from "./handler.js";
+import {
+  isGradingKillSwitchOn,
+  isRealGradingEnabledFor,
+} from "./feature-flags.js";
 import { createStorageImageFetcher } from "./image-fetcher.js";
+import { recordProviderCall } from "./provider-call-recorder.js";
 import {
   GRADING_JOBS_QUEUE,
   MAX_MESSAGES_PER_RUN,
@@ -24,6 +29,30 @@ import {
   type GradingWorkerRunOnceSummary,
   type GradingWorkerSuccess,
 } from "./types.js";
+
+// Map the stable failure code to the dead-letter reason recorded on the answer.
+// Only PROVIDER_KILLED has a contract-mandated reason string (provider_killed);
+// every other code passes through unchanged (committed behavior).
+function deadLetterReason(code: string): string {
+  return code === "PROVIDER_KILLED" ? "provider_killed" : code;
+}
+
+// Structured cost-alert log: ids + cost only, no PII (Failure Taxonomy
+// do_not_leak: teacher PII). teacher_id is an opaque uuid, not PII text.
+function logCostAlert(alert: CostAlert): void {
+  console.warn(
+    JSON.stringify({
+      level: "warn",
+      at: "ai_cost_alert",
+      estimated_cost_micros: alert.estimated_cost_micros,
+      baseline_micros: alert.baseline_micros,
+      threshold_micros: alert.threshold_micros,
+      feature: alert.context.feature,
+      batch_processing_run_id: alert.context.batch_processing_run_id ?? null,
+      answer_upload_id: alert.context.answer_upload_id ?? null,
+    }),
+  );
+}
 
 async function emitRunCompleted(
   deps: GradingWorkerDeps,
@@ -66,7 +95,7 @@ async function deadLetter(
       p_run_id: result.run_id,
       p_answer_upload_id: result.answer_upload_id,
       p_submission_answer_id: result.submission_answer_id,
-      p_reason: result.code,
+      p_reason: deadLetterReason(result.code),
       p_correlation_id: result.correlation_id,
     });
 
@@ -112,6 +141,14 @@ export async function runGradingWorkerOnce(
     grader: deps.grader ?? fakeGrade,
     imageFetcher: deps.imageFetcher ?? createStorageImageFetcher(supabase),
     ...(deps.now ? { now: deps.now } : {}),
+    // Block 36 real-path deps wired from env for production. The `deps`
+    // overrides still win for tests (each falls back only when not provided).
+    realGrader: deps.realGrader ?? grade,
+    isRealGradingEnabledFor:
+      deps.isRealGradingEnabledFor ?? ((t) => isRealGradingEnabledFor(supabase, t)),
+    killSwitch: deps.killSwitch ?? isGradingKillSwitchOn,
+    recordProviderCall: deps.recordProviderCall ?? recordProviderCall(supabase),
+    onCostAlert: deps.onCostAlert ?? logCostAlert,
   };
 
   const summary: GradingWorkerRunOnceSummary = {

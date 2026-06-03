@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: fake_complete
 blast_radius_unit: grading correctness, teacher-visible feedback, and AI cost
-last_verified: 2026-06-02 @ block-30
+last_verified: 2026-06-03 @ block-36
 
 ## purpose
 
@@ -33,6 +33,10 @@ Runtime package:
 - `packages/grading/src/fake-credit.ts` — `alwaysOkCreditChecker()` — deterministic Stage 1 credit checker fake.
 - `packages/grading/src/prompt.ts` — `buildGradingPrompt(ctx: GradingContext): ProviderMessage[]`
 - `packages/grading/src/grade.ts`, `parse.ts`, `provider.ts` — internal; import only from `index.ts`
+- **Block 36 — real-grader gating + cost instrumentation** (`packages/grading/src/{instrument,grading-path}.ts`):
+  - `instrumentGrader(grader, ctx: ProviderCallContext, deps)` — wraps a `Grader`; derives token usage/latency/cost from `result.raw_model_output.usage_metadata`, records **one** `ai_provider_calls` row per call via the injected `recordProviderCall` seam (pure layer has no DB), fires `onCostAlert` when `estimated_cost_micros > 2× COST_BASELINE_MICROS_PER_ANSWER` (3000 USD micros), and returns the grade **unchanged**. Success-path recording/alert is **best-effort** (never re-grades/double-bills on a metrics hiccup); a grader throw records a `failed` row then rethrows. `fakeGrade` (no `usage_metadata`) yields no cost row.
+  - `estimateGradeCostMicros(usage)` (monotonic, exactly 0 at 0 tokens), `extractGradeUsage(result, ctx)`, `decideGradingPath({killSwitch, realEnabled})` → `killed|real|fake`. Types `GradeUsage`, `ProviderCallContext`, `AiProviderCallInput`, `CostAlert`.
+  - Worker side (`apps/worker/src/grading-worker/`): `isRealGradingEnabledFor(client, teacherId)` (env `USE_REAL_GRADING` OR `teacher_feature_flags.real_grading`), `isGradingKillSwitchOn()` (`AI_GRADING_KILL_SWITCH`), `recordProviderCall(client)` (inserts the row; maps spec `status:'failed'` → table `'provider_error'`). Selection is per-job via **additive optional** `GradingWorkerDeps`; the committed Block 28 fake path is unchanged when they're absent. Kill switch → `PROVIDER_KILLED` forced dead-letter.
 
 Domain module:
 - `packages/domain/src/grading/index.ts` — `generateClassDiagnosis(input): ClassDiagnosis` (Block 30) — pure, deterministic, rule-based class-diagnosis generator (no AI, no IO). Consumed by the Block 30 notification worker.
