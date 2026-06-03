@@ -7,7 +7,7 @@
 # Key format: "<package-or-location>:<surface-name>"
 # Status: "stable" | "planned" (planned = not yet built but reserved)
 #
-# Last updated: 2026-06-03 @ block-32
+# Last updated: 2026-06-03 @ block-33
 # ---
 
 surfaces:
@@ -1176,6 +1176,36 @@ surfaces:
       - module: apps/web checkout (Block 32)
         critical: true
       - module: tests + beta (hermetic fake when creds absent)
+        critical: true
+
+  # ── Payments — webhook + fulfillment (Block 33) ───────────────────────────
+
+  "api:POST /api/v1/webhooks/sslcommerz":
+    status: stable
+    description: "SSLCOMMERZ IPN receiver. Unauthenticated; security = MD5 verify_sign over the raw x-www-form-urlencoded params. On a verified success it runs fulfill_sslcommerz_webhook in one transaction (order->paid, attempt->succeeded, fulfillments row, plan period/credit lot + grant txn). Order-level idempotency (fulfillments.purchase_order_id UNIQUE); amount + attempt<->order anti-tamper. Returns 200 only when fulfillment committed; any error -> 500 (provider retries). Live IPN + validationserverAPI callback deferred with the subscription."
+    defined_in: apps/web/src/app/api/v1/webhooks/sslcommerz/route.ts
+    consumers:
+      - module: SSLCOMMERZ payment gateway (inbound, external)
+        critical: true
+      - module: Block 34 credits + Block 35 top-up UI (observe fulfillment results)
+        critical: false
+
+  "db:public.fulfill_sslcommerz_webhook":
+    status: stable
+    description: "Service-only RPC (migration 025). Atomic webhook fulfillment: audits payment_webhook_events, marks order paid + attempt succeeded, inserts fulfillments, grants benefit (teacher_plan -> teacher_plan_periods + included credit_lots; teacher_topup -> topup credit_lots) + credit_transactions grant. Reads credits/validity from item_snapshot. Result codes: order_not_found|attempt_mismatch|amount_mismatch|duplicate_delivery|already_fulfilled|fulfilled. Raises P3301 on unsupported purchase_type."
+    defined_in: supabase/migrations/025_webhook_fulfillment.sql
+    consumers:
+      - module: apps/web webhook handler (Block 33)
+        critical: true
+
+  "@bujhchi/integrations:sslcommerz-webhook-verify":
+    status: stable
+    description: "IPN signature verification (pure crypto). verifySslcommerzIpnSignature(params, storePasswd) (MD5 verify_sign), signSslcommerzIpnPayload() (test/util), isSslcommerzSuccessStatus(), parseSslcommerzIpnFormBody(), readSslcommerzWebhookStorePasswd() (SSLCZ_STORE_PASSWD). No network/subscription."
+    defined_in: packages/integrations/src/payments/webhook.ts
+    consumers:
+      - module: apps/web webhook handler (Block 33)
+        critical: true
+      - module: tests (sign + verify round-trip)
         critical: true
 
   # ── Planned surfaces (reserved; not yet built) ────────────────────────────

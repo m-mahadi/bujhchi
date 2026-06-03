@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: plans, credits, purchases, refunds, and teacher entitlement state
-last_verified: 2026-06-03 @ block-32
+last_verified: 2026-06-03 @ block-33
 
 ## purpose
 
@@ -42,6 +42,13 @@ Key constraints:
   - **Price book:** `packages/contracts/src/price-book/v1.ts` + `resolvePriceBookEntry()` / `ACTIVE_PRICE_BOOK_VERSION`. Every order snapshots the active version into `item_snapshot` (`price_book_version`, `granted_credits`, `validity_days`, `net_price_paisa`, `discount_amount_paisa`, `channel`). Fulfillment (Block 33) must read this snapshot, never live config.
   - **Provider adapter:** `packages/integrations/src/payments/` exposes `SslcommerzGateway` (interface mirrors the real v4 session API), `getSslcommerzGateway()` (returns the real env-gated adapter when `SSLCZ_STORE_ID`/`SSLCZ_STORE_PASSWD` are set, else the deterministic fake), `createFakeSslcommerzGateway()`, and `createSslcommerzGateway()`. The **live** subscription is not wired — beta runs on the fake + admin manual grant.
   - Routes use the service-role client + explicit `teacher_id` ownership (payment tables are select-only for `authenticated`). No order is ever marked `paid` here — Block 33's webhook owns the `paid` transition (and its guard trigger).
+- **Block 33 (webhook + fulfillment):**
+  - `POST /api/v1/webhooks/sslcommerz` (unauthenticated; security = IPN signature). Handler `apps/web/src/lib/payments/webhook.ts`.
+  - **Signature verify:** `packages/integrations/src/payments/webhook.ts` — `verifySslcommerzIpnSignature(params, storePasswd)` (MD5 `verify_sign` per SSLCOMMERZ v4), `signSslcommerzIpnPayload()` (test/util), `isSslcommerzSuccessStatus()`, `parseSslcommerzIpnFormBody()`, `readSslcommerzWebhookStorePasswd()` (`SSLCZ_STORE_PASSWD`, never logged). Pure crypto — no network/subscription.
+  - **Fulfillment RPC:** `public.fulfill_sslcommerz_webhook(uuid, uuid, text, text, integer, jsonb)` in `025_webhook_fulfillment.sql` (service-only). One atomic transaction: audit `payment_webhook_events`, order→`paid`, attempt→`succeeded`, insert `fulfillments`, grant (`teacher_plan`→`teacher_plan_periods` + `included` lot; `teacher_topup`→`topup` lot) + `credit_transactions` grant. Reads credits/validity from the order's frozen `item_snapshot`. Result codes: `order_not_found`|`attempt_mismatch`|`amount_mismatch`|`duplicate_delivery`|`already_fulfilled`|`fulfilled`.
+  - **Idempotency:** order-level via `fulfillments.purchase_order_id UNIQUE` (replay or retry-with-different-`tran_id` → `already_fulfilled` no-op). Anti-tamper: IPN amount must equal the order's snapshotted `amount_paisa`; IPN `value_b` (attempt) must belong to `value_a` (order). Any error → 500 full rollback → provider retries safely.
+  - **Paid-guard trigger:** `private.enforce_paid_transition_is_service_only()` on `purchase_orders` (added here, deferred from Block 32) rejects a client-role `status → 'paid'` transition (defense-in-depth atop the 013 revoke-all).
+  - **Live still deferred:** real IPN POST from SSLCOMMERZ servers + the `validationserverAPI` `val_id` callback — wire when the subscription exists (set `SSLCZ_STORE_PASSWD`, point the store IPN URL at the endpoint).
 
 ## allowed_dependencies
 

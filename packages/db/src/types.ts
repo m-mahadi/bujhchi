@@ -3298,6 +3298,21 @@ export type Database = {
         Args: { p_message: Json }
         Returns: number
       }
+      fulfill_sslcommerz_webhook: {
+        Args: {
+          p_amount_paisa: number
+          p_idempotency_key: string
+          p_order_id: string
+          p_payload: Json
+          p_payment_attempt_id: string
+          p_provider_transaction_id: string
+        }
+        Returns: {
+          fulfilled_now: boolean
+          fulfillment_id: string
+          result_code: string
+        }[]
+      }
       jsonb_has_only_keys: {
         Args: { p_allowed_keys: string[]; p_payload: Json }
         Returns: boolean
