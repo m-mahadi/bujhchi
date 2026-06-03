@@ -30,7 +30,7 @@ $env:NEXT_PUBLIC_SUPABASE_URL = $status.API_URL
 pnpm --filter apps-worker processing:once
 ```
 
-Stage 1 uses an always-ok local credit checker by default. Tests inject checker results for `ok`, `inactive_plan`, and `insufficient`. Do not deploy paid-credit processing with this default after Block 34; production must inject the real checker or keep spend at zero. This worker only queues `grade_assignment_answer_upload` jobs; it does not execute grading or write results.
+Since **Block 34**, the default `CreditChecker` is `realCreditChecker` from `@bujhchi/credits` (it reads real plan + lot state: `inactive_plan` / `insufficient` / `ok`); tests still inject a fake to force each outcome. This worker only queues `grade_assignment_answer_upload` jobs; it does not execute grading or write results. Real run-level credit **deduction** during grading is a tracked follow-up — `start_batch_processing_run` is still called with `p_credit_spend_per_answer = 0` (`spendCredits` is built + tested in `@bujhchi/credits`, not yet adopted here).
 
 ## Block 28 — grading dispatch worker
 
@@ -43,7 +43,9 @@ $env:NEXT_PUBLIC_SUPABASE_URL = $status.API_URL
 pnpm --filter apps-worker grading:once
 ```
 
-Seams (Rule 1 — adapters at the boundary): the default `Grader` is `fakeGrade` (Stage 1) — Block 36 injects the real `grade()`; the default `imageFetcher` downloads from the `answer-images` bucket — tests inject a deterministic fake. The student answer image is passed only as `GradingContext.answer_images`, never into a prompt/text field (preserving the Block 04 prompt-injection framing). Mark-scheme text, feedback bodies, storage paths, and names never appear in any queue payload, dead-letter diagnostic, or log. A job that fails transiently is retried (5-minute visibility timeout); after 3 reads it dead-letters (`dead_letter_grading_job` records `system_failure` and still advances the run so it always completes) and a redacted diagnostic lands on `grading_jobs_dead_letters`.
+Seams (Rule 1 — adapters at the boundary): the default `Grader` is `fakeGrade`; the default `imageFetcher` downloads from the `answer-images` bucket — tests inject a deterministic fake. The student answer image is passed only as `GradingContext.answer_images`, never into a prompt/text field (preserving the Block 04 prompt-injection framing). Mark-scheme text, feedback bodies, storage paths, and names never appear in any queue payload, dead-letter diagnostic, or log. A job that fails transiently is retried (5-minute visibility timeout); after 3 reads it dead-letters (`dead_letter_grading_job` records `system_failure` and still advances the run so it always completes) and a redacted diagnostic lands on `grading_jobs_dead_letters`.
+
+**Block 36 — real-grader gating + cost instrumentation.** The grader is now selected **per job** via additive optional `GradingWorkerDeps` (`run-once.ts` wires them from env; when absent — as in the committed Block 28 tests — the path is unchanged): `isRealGradingEnabledFor(client, teacherId)` (true when `USE_REAL_GRADING=true` or the teacher's `real_grading` flag in `teacher_feature_flags` is enabled) picks `instrumentGrader(grade, …)` vs `fakeGrade`; `isGradingKillSwitchOn()` (`AI_GRADING_KILL_SWITCH=true`) routes the job to dead-letter `provider_killed` (the answer is recorded `system_failure`, the run advances). `instrumentGrader` (from `@bujhchi/grading`) writes one `ai_provider_calls` row per real call (success-path recording is best-effort — never re-grades/double-bills) and fires a cost alert above 2× the per-answer baseline. The real Vertex/Gemini `grade()` call needs credentials and is unexercised in tests.
 
 Owns (planned / future blocks):
 

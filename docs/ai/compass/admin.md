@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: signup_api_complete
 blast_radius_unit: support repair flows, audit integrity, and high-risk manual actions
-last_verified: 2026-06-01 @ block-17
+last_verified: 2026-06-03 @ block-35
 
 ## purpose
 
@@ -26,9 +26,15 @@ Key constraints:
 ## public_surface
 
 - `packages/domain/src/admin/index.ts` — no verified domain symbols yet (placeholder).
-- DB tables in `007_admin_and_notify.sql` are the stable surface for Block 35 (admin UI), Block 39 (admin dashboard).
+- DB tables in `007_admin_and_notify.sql` are the stable surface for Block 35 (admin money-control API), Block 39 (admin dashboard).
 - Block 11 RLS lets active, non-revoked admins read audit/support rows, while keeping `idempotency_keys` service/API-only.
 - Block 13 signup APIs use `idempotency_keys` for 24-hour signup replay protection and write `admin_audit_logs.action_type = 'auth_signup_compensation_failed'` only when auth/profile compensation requires manual repair.
+- **Block 35 — admin money-control API** (`apps/web/src/lib/admin/` + `apps/web/src/app/api/v1/admin/`):
+  - `requireBearerAdminSession(request)` (`apps/web/src/lib/api/require-bearer-session.ts`) resolves an active `admin_users.id` from an admin bearer JWT.
+  - Step-up: `apps/web/src/lib/api/step-up.ts` — stateless HMAC token (`signStepUpToken`/`verifyStepUpToken`/`readStepUpSecret`, `ADMIN_STEP_UP_SECRET`, constant-time compare, 5-min TTL). `POST /api/v1/admin/step-up` mints it after password re-auth.
+  - `POST /api/v1/admin/credit-grants` → `admin_grant_credits` RPC (migration 027): `admin_granted` lot + atomic `admin_audit_logs` `credit_grant`. Beta's primary credit path.
+  - `POST /api/v1/admin/refunds` → `admin_refund_order` RPC: atomic clawback/revoke (never deletes a lot) + `payment_refunds` + order→`refunded` + `admin_audit_logs` `refund`. Returns `balance_before`/`balance_after` (the `admin_credit_balance` accounting figure, may be negative).
+  - All admin mutations require `X-Step-Up-Token` + `Idempotency-Key`; the token's admin must equal the calling admin. Errors: `STEP_UP_REQUIRED` (401), `STEP_UP_FAILED` (401), `TEACHER_NOT_FOUND` (404), `ORDER_NOT_REFUNDABLE` (409).
 
 ## allowed_dependencies
 
