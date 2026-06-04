@@ -1036,3 +1036,51 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* Block 39 — admin dashboard */
+.admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.admin-nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.admin-nav a:hover {
+  color: var(--accent);
+}
+.app-topbar .topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+}
+.data-table th {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.info-banner {
+  border: 1px solid var(--hairline);
+  background: var(--bg-2);
+  color: var(--ink-2);
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}

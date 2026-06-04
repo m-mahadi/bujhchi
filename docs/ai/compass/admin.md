@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: signup_api_complete
 blast_radius_unit: support repair flows, audit integrity, and high-risk manual actions
-last_verified: 2026-06-03 @ block-35
+last_verified: 2026-06-04 @ block-39
 
 ## purpose
 
@@ -35,6 +35,10 @@ Key constraints:
   - `POST /api/v1/admin/credit-grants` → `admin_grant_credits` RPC (migration 027): `admin_granted` lot + atomic `admin_audit_logs` `credit_grant`. Beta's primary credit path.
   - `POST /api/v1/admin/refunds` → `admin_refund_order` RPC: atomic clawback/revoke (never deletes a lot) + `payment_refunds` + order→`refunded` + `admin_audit_logs` `refund`. Returns `balance_before`/`balance_after` (the `admin_credit_balance` accounting figure, may be negative).
   - All admin mutations require `X-Step-Up-Token` + `Idempotency-Key`; the token's admin must equal the calling admin. Errors: `STEP_UP_REQUIRED` (401), `STEP_UP_FAILED` (401), `TEACHER_NOT_FOUND` (404), `ORDER_NOT_REFUNDABLE` (409).
+- **Block 39 — admin support dashboard** (`apps/web/src/app/admin/` + `apps/web/src/lib/admin/`):
+  - Pages render under the **cookie** session (`/admin/layout.tsx` → `requireSession`-style gate + active `admin_users` row; non-admin → `forbidden()`/403). Read views use the service-role client (`lib/admin/support-views.ts`): teacher/student lookup-by-email, fulfillments-needing-attention (failed/pending + **paid orders with no `fulfillments` row** = the "paid but not granted" view), audit-log-by-entity, dead-letter list.
+  - Mutations keep the Block 35 boundary (Bearer + `X-Step-Up-Token` + `Idempotency-Key`); client widgets mint the token via a browser Supabase client (`lib/supabase/browser.ts`, `lib/admin/admin-client.ts`). New endpoints: `POST /api/v1/admin/feature-flags` (→ `admin_set_teacher_feature_flag`), `POST /api/v1/admin/users` (auth user via service auth admin, then `admin_create_admin_user`; orphan rolled back on RPC failure; `ADMIN_EMAIL_TAKEN` 409), `POST /api/v1/admin/dead-letters/:msg_id/{dismiss,retry}` (→ `admin_dismiss_…`/`admin_retry_dead_letter_grading_job`).
+  - Migration `029_admin_dashboard.sql` adds those five service-only RPCs (each writes `admin_audit_logs` atomically; SQLSTATEs `P3901`–`P3904`).
 
 ## allowed_dependencies
 
@@ -66,7 +70,8 @@ Key constraints:
 - **`admin_audit_logs` is append-only** — both UPDATE and DELETE are blocked by a trigger. This is a security audit trail; any bypass is a compliance failure.
 - **`admin_audit_logs.admin_user_id` is nullable.** High-stakes teacher actions (e.g., toggling `with_access_revoked` on an enrollment) also write to this table. In those cases `admin_user_id = NULL` and `metadata` carries the acting teacher id explicitly.
 - **`admin_users` rows must never be deleted** (FK from `admin_audit_logs.admin_user_id` is `ON DELETE RESTRICT`). Revoke by setting `admin_users.status = 'revoked'` and removing the matching `auth_user_roles` row in one audited transaction.
-- **First admin is created via a bootstrap script** (`scripts/bootstrap-admin.ts`), not via the API. Requires `SUPABASE_SERVICE_ROLE_KEY`. Subsequent admins are created from the admin dashboard (Block 39) by an existing admin.
+- **First admin is created via a bootstrap script** (`scripts/bootstrap-admin.ts`, `pnpm bootstrap:admin`), not via the API. Requires `SUPABASE_SERVICE_ROLE_KEY`; it is fetch-based (no SDK dep), creates the auth user then calls `admin_create_admin_user` with a null actor (audit row `admin_user_id = NULL`), and rolls back the auth user if the RPC fails. Subsequent admins are created from the admin dashboard (Block 39) by an existing admin.
+- **Dead-letter retry reopens an already-completed run for a single answer** (`admin_retry_dead_letter_grading_job`). By the time a grading job is on `grading_jobs_dead_letters`, `dead_letter_grading_job` has already released the run to `completed` and marked the answer `system_failure`. Retry sets the run back to `processing` (+1 `pending_count`), re-locks **only** the retried submission (`results_ready` → `locked_for_processing`), resets the answer to `uploaded` + its `worker_jobs` ledger token to `pending`, and re-enqueues `grading_jobs`. Every other student's `grade_results.results_released_at` stays set, so `private.release_processing_run` re-releases just the one answer and the 004 release invariant holds. A naive re-enqueue would **not** work — `complete_grading_job` no-ops on any run that is not `processing`.
 - **Admin step-up auth** (Block 35): mutations on admin endpoints require `X-Step-Up-Token` header. The admin must have re-entered their password within the last 5 minutes.
 - **Idempotency cache** (`idempotency_keys`) should be checked at the start of every state-changing POST. The flow: (1) attempt insert on `(scope, idempotency_key)` — if conflict, return cached response. (2) If insert succeeds (status = `in_flight`), process, then update to `succeeded`/`failed` with response.
 - **`idempotency_keys` has no authenticated direct access.** API handlers own reads/writes with server credentials; client/admin JWTs must not inspect or mutate the cache directly.

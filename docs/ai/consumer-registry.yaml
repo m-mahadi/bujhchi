@@ -1343,3 +1343,39 @@ surfaces:
     consumers:
       - module: grading worker run-once (Block 36)
         critical: true
+
+  # ── Admin support dashboard (Block 39) ────────────────────────────────────
+
+  "api:POST /api/v1/admin/feature-flags":
+    status: stable
+    description: "Admin toggles a teacher feature flag (Block 36 'real_grading' canary). Admin bearer + X-Step-Up-Token + Idempotency-Key; body {teacher_id, flag_key, enabled}. -> admin_set_teacher_feature_flag RPC (upsert teacher_feature_flags + atomic admin_audit_logs). flag_key allowlist = {real_grading}. Errors: STEP_UP_REQUIRED 401, VALIDATION_FAILED 400, TEACHER_NOT_FOUND 404."
+    defined_in: apps/web/src/app/api/v1/admin/feature-flags/route.ts
+    consumers:
+      - module: admin dashboard teacher actions (Block 39)
+        critical: false
+
+  "api:POST /api/v1/admin/users":
+    status: stable
+    description: "An existing step-up'd admin creates a subsequent admin. Admin bearer + X-Step-Up-Token + Idempotency-Key; body {email, password, full_name}. Creates the auth user (service auth admin) then admin_create_admin_user RPC binds auth_user_roles 'admin' + admin_users + atomic audit; orphan auth user rolled back on RPC failure. Errors: STEP_UP_REQUIRED 401, VALIDATION_FAILED 400, ADMIN_EMAIL_TAKEN 409. First admin is bootstrapped out-of-band by scripts/bootstrap-admin.ts."
+    defined_in: apps/web/src/app/api/v1/admin/users/route.ts
+    consumers:
+      - module: admin dashboard create-admin form (Block 39)
+        critical: false
+
+  "api:POST /api/v1/admin/dead-letters/:msg_id/{dismiss,retry}":
+    status: stable
+    description: "Admin dismisses or retries a dead-lettered grading job. Admin bearer + X-Step-Up-Token + Idempotency-Key; body {reason}. Dismiss -> admin_dismiss_dead_letter_grading_job (pgmq.delete + audit). Retry -> admin_retry_dead_letter_grading_job (reopens the run for one answer, re-enqueues grading_jobs, deletes the dead-letter, audit). Errors: STEP_UP_REQUIRED 401, VALIDATION_FAILED 400, DEAD_LETTER_NOT_FOUND 404, DEAD_LETTER_NOT_RETRYABLE 409."
+    defined_in: apps/web/src/app/api/v1/admin/dead-letters/[msg_id]/{dismiss,retry}/route.ts
+    consumers:
+      - module: admin dashboard dead-letter actions (Block 39)
+        critical: false
+
+  "db:admin_dashboard RPCs (029)":
+    status: stable
+    description: "Service-only SECURITY DEFINER RPCs, each writing admin_audit_logs atomically: admin_set_teacher_feature_flag(admin,teacher,flag_key,enabled) P3901; admin_create_admin_user(actor,new_auth_user_id,full_name,email) P3904; admin_list_dead_letter_grading_jobs(limit) reads pgmq.q_grading_jobs_dead_letters; admin_dismiss_dead_letter_grading_job(admin,msg_id,reason) P3903; admin_retry_dead_letter_grading_job(admin,msg_id,reason) reopens run for one answer + re-enqueues grading_jobs P3902/P3903."
+    defined_in: supabase/migrations/029_admin_dashboard.sql
+    consumers:
+      - module: apps/web admin dashboard handlers + loaders (Block 39)
+        critical: true
+      - module: scripts/bootstrap-admin.ts (admin_create_admin_user)
+        critical: false

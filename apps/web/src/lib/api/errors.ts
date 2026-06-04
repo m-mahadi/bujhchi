@@ -47,6 +47,9 @@ export type ApiErrorCode =
   | "STEP_UP_FAILED"
   | "TEACHER_NOT_FOUND"
   | "ORDER_NOT_REFUNDABLE"
+  | "ADMIN_EMAIL_TAKEN"
+  | "DEAD_LETTER_NOT_FOUND"
+  | "DEAD_LETTER_NOT_RETRYABLE"
   | "INTERNAL_ERROR";
 
 export interface ApiErrorBody {

@@ -3239,6 +3239,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_create_admin_user: {
+        Args: {
+          p_actor_admin_user_id: string
+          p_email: string
+          p_full_name: string
+          p_new_auth_user_id: string
+        }
+        Returns: {
+          admin_user_id: string
+          audit_log_id: string
+        }[]
+      }
+      admin_dismiss_dead_letter_grading_job: {
+        Args: { p_admin_user_id: string; p_msg_id: number; p_reason: string }
+        Returns: {
+          audit_log_id: string
+          dismissed: boolean
+        }[]
+      }
       admin_grant_credits: {
         Args: {
           p_admin_user_id: string
@@ -3254,6 +3273,18 @@ export type Database = {
           granted_amount: number
         }[]
       }
+      admin_list_dead_letter_grading_jobs: {
+        Args: { p_limit?: number }
+        Returns: {
+          answer_upload_id: string
+          code: string
+          correlation_id: string
+          enqueued_at: string
+          msg_id: number
+          read_ct: number
+          run_id: string
+        }[]
+      }
       admin_refund_order: {
         Args: {
           p_admin_user_id: string
@@ -3266,6 +3297,30 @@ export type Database = {
           balance_before: number
           clawback_amount: number
           refund_id: string
+        }[]
+      }
+      admin_retry_dead_letter_grading_job: {
+        Args: { p_admin_user_id: string; p_msg_id: number; p_reason: string }
+        Returns: {
+          answer_upload_id: string
+          audit_log_id: string
+          pending_count: number
+          retried: boolean
+          run_id: string
+          run_status: string
+          submission_answer_id: string
+        }[]
+      }
+      admin_set_teacher_feature_flag: {
+        Args: {
+          p_admin_user_id: string
+          p_enabled: boolean
+          p_flag_key: string
+          p_teacher_id: string
+        }
+        Returns: {
+          audit_log_id: string
+          flag_id: string
         }[]
       }
       auto_close_overdue_deliveries: { Args: never; Returns: number }
