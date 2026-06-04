@@ -225,6 +225,7 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
+  if (!service) return;
   for (const email of createdEmails) {
     await cleanupEmail(email);
   }
@@ -381,6 +382,43 @@ describe("POST /api/v1/webhooks/sslcommerz", () => {
 
     const order = await service.from("purchase_orders").select("status").eq("id", fixture.orderId).single();
     expect(order.data?.status).toBe("pending");
+    expect(await countFulfillments(fixture.orderId)).toBe(0);
+  });
+
+  it("rejects a signed success IPN with a missing amount", async () => {
+    const teacher = await createTeacher();
+    const fixture = await seedPendingOrder(teacher, "topup_1500");
+    const ipn = buildSignedIpn(fixture);
+    delete ipn.amount;
+    const signed = signSslcommerzIpnPayload(ipn, STORE_PASSWD);
+    ipn.verify_key = signed.verify_key;
+    ipn.verify_sign = signed.verify_sign;
+
+    const response = await invoke(ipn);
+    expect(response.status).toBe(422);
+    expect(((await response.json()) as { error: { code: string } }).error.code).toBe(
+      "WEBHOOK_AMOUNT_MISMATCH",
+    );
+    const order = await service.from("purchase_orders").select("status").eq("id", fixture.orderId).single();
+    expect(order.data?.status).toBe("pending");
+    expect(await countFulfillments(fixture.orderId)).toBe(0);
+  });
+
+  it("rejects a signed success IPN with an invalid payment attempt id", async () => {
+    const teacher = await createTeacher();
+    const fixture = await seedPendingOrder(teacher, "topup_1500");
+    const ipn = buildSignedIpn(fixture);
+    ipn.value_b = "not-a-uuid";
+    ipn.tran_id = "not-a-uuid";
+    const signed = signSslcommerzIpnPayload(ipn, STORE_PASSWD);
+    ipn.verify_key = signed.verify_key;
+    ipn.verify_sign = signed.verify_sign;
+
+    const response = await invoke(ipn);
+    expect(response.status).toBe(422);
+    expect(((await response.json()) as { error: { code: string } }).error.code).toBe(
+      "WEBHOOK_ATTEMPT_MISMATCH",
+    );
     expect(await countFulfillments(fixture.orderId)).toBe(0);
   });
 

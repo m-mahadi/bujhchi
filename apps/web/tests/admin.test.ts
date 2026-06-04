@@ -381,6 +381,14 @@ describe("POST /api/v1/admin/refunds", () => {
     const order = await service.from("purchase_orders").select("status").eq("id", orderId).single();
     expect(order.data?.status).toBe("refunded");
     expect(await auditCount(orderId, "refund")).toBe(1);
+    const audit = await service
+      .from("admin_audit_logs")
+      .select("metadata")
+      .eq("target_entity_id", orderId)
+      .eq("action_type", "refund")
+      .single();
+    expect((audit.data?.metadata as { credit_lot_id?: string; reason?: string })?.credit_lot_id).toBe(lotId);
+    expect((audit.data?.metadata as { credit_lot_id?: string; reason?: string })?.reason).toBe("duplicate charge");
   });
 
   it("refunds a partially-spent lot: balance goes negative, nothing deleted", async () => {

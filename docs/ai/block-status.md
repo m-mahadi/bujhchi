@@ -13,11 +13,15 @@ Single-source view of all 44 build blocks.
 | ⬜ | Not started |
 | 🔚 | Deferred to absolute end (post-beta) |
 
-## Current position: Blocks 01–38 committed (Block 38 in `ebb5b52 block 38 upto done`); Block 39 (admin support dashboard) validated (🏁, not committed); Block 40 is next — Stage 2 complete, Stage 3 nearly done
+## Current position: Blocks 01–39 committed (Block 39 in `82cf0be block 39 done`); Block 40 (launch readiness) validated (🏁, not committed); Block 41 is next — Stage 3 complete, Stage 4 (student self-practice) is all that remains
 
 Cursor handoff for Blocks 14-18: `docs/workflows/cursor-handoff-blocks-14-18.md`. Blocks 01–34 are committed (Block 33 in `3106abe block 33`, Block 34 in `32ab9f3 commit 34`); Blocks 35 (admin refund/grant + teacher billing), 36 (real-grader gating + AI cost instrumentation), 37 (prompt registry + CI eval gate), and 38 (push tokens + result-ready/held notifications) are validated but **not yet committed** (in the working tree); Block 39 (admin support dashboard, web) is next. Blocks 32–36 were built against provider-adapter interfaces + hermetic primitives (the **live** SSLCOMMERZ subscription and the real Vertex/Gemini `grade()` call are still deferred — see payment strategy below and the Block 36 contract).
 
 ## Payment strategy (load-bearing decision)
+
+Status correction (2026-06-04): Blocks 01-39 are committed (Block 39 in
+`82cf0be block 39 done`); Block 40 is validated but not committed; Block 41 is next. The
+older paragraph above that names Block 39 as "next" is stale.
 
 **The LIVE SSLCOMMERZ subscription is deferred until after beta proves product-market fit**, but the payment *plumbing* is being built now behind a provider-adapter seam. During beta, all teacher credits are still granted manually by admin via Block 35's `POST /api/v1/admin/credit-grants`. The schema supports this path (`payment_attempts.provider = 'admin_manual'`, `credit_lots.origin = 'admin_granted'`).
 
@@ -107,7 +111,7 @@ When the live subscription is finally wired in: set the `SSLCZ_*` env vars (no c
 | 37 | Prompt registry + CI eval gate | 🔴 | 🏁 | `packages/grading/src/prompts/` registry (`getPrompt`/`ACTIVE_PROMPT_VERSION`/fingerprint), `grade()` resolves prompt from registry; `evals/score.ts` + `evals/gate.ts`; offline `pnpm eval:gate` (≥0.80, recomputes, fingerprint+version+model+coverage guards) over committed `evals/gate/<v>.json` vs Opus-graded `evals/gold/block-06-gold-v1.json`; `pnpm eval` (live) regenerates. Worker `GRADING_PROMPT_VERSION` realigned to `ACTIVE_PROMPT_VERSION` |
 | 38 | Push tokens + result-ready/held notifications | 🟢 | 🏁 | `POST /api/v1/push/register` (upserts `push_tokens`); notification worker extended to push teacher (`batch_results_ready`) + students (`assignment_feedback_ready`) on run-completed and teacher (`batch_held`) on run-held; processing worker emits `run_held` to `notification_events`; sanitized payloads (type+IDs only); `PushSender` port + fake (real Expo adapter env-gated); per-recipient idempotency via `notifications` existence. No migration |
 | 39 | Admin support dashboard (web) | 🟢→🟡 | 🏁 | `/admin` (cookie-gated, non-admin→403) — teacher/student lookup, fulfillments-needing-attention, audit log; grant/refund (Block 35) + new `POST /api/v1/admin/{users,feature-flags}` + dead-letter list/dismiss/retry (Bearer+step-up+idempotency); migration 029 RPCs; `scripts/bootstrap-admin.ts`. Run as Standard per Monir |
-| 40 | Launch readiness (load + backup + rate limits) | 🟢 | ➡️ | `docs/runbooks/launch-readiness.md` |
+| 40 | Launch readiness (load + backup + rate limits) | 🟢 | 🏁 | `docs/runbooks/launch-readiness.md` (July-23 gate checklist w/ evidence) + `backup-restore-drill.md` + `credential-rotation.md` runbooks; `scripts/load/run.mjs` (`pnpm load:test`) join-spike/upload-burst/signed-url driver. Research block: verifies signed-URL rate limits + server-side upload size limits in code; offline `pnpm eval:gate` re-run green (18/21); staging-only gates (load test, backup/restore drill, live webhook replay) marked PENDING-STAGING with ready procedures |
 
 ---
 

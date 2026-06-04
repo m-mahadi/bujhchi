@@ -72,6 +72,12 @@ export function runGate(input: GateInput): GateOutcome {
     );
   }
 
+  if (gold.prompt_version !== activeVersion) {
+    failures.push(
+      `active prompt ${activeVersion} has no matching gold (${gold.prompt_version})`,
+    );
+  }
+
   if (report.model_id !== gold.model_id) {
     failures.push(
       `model mismatch: report ${report.model_id} vs gold ${gold.model_id}`,
@@ -106,6 +112,10 @@ export function runGate(input: GateInput): GateOutcome {
 
   // A duplicate case_id lets a forged second entry overwrite a failing one in
   // the scorer's by-id map; reject it outright.
+  if (goldCaseIds.size !== gold.cases.length) {
+    failures.push("duplicate case_id in gold cases");
+  }
+
   if (reportCaseIds.size !== reportResults.length) {
     failures.push("duplicate case_id in report results");
   }

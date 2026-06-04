@@ -1,4 +1,5 @@
 import { createServiceSupabaseClient } from "../api/supabase";
+import { teacherHasActivePlan } from "../assignments/assignment-ownership";
 import { createEvidenceSignedUrl } from "./answer-images";
 
 // Block 31 — teacher evidence viewer loader.
@@ -50,6 +51,9 @@ export async function loadAnswerEvidence(
     return { status: "not_found" };
   }
   if (answer.data.teacher_id !== teacherId) {
+    return { status: "forbidden" };
+  }
+  if (!(await teacherHasActivePlan(teacherId))) {
     return { status: "forbidden" };
   }
 

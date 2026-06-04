@@ -6,6 +6,7 @@ import {
   requireBearerStudentSession,
   requireBearerTeacherSession,
 } from "../api/require-bearer-session";
+import { teacherHasActivePlan } from "../assignments/assignment-ownership";
 import { createEvidenceSignedUrl, loadAnswerImage } from "./answer-images";
 
 const READ_LIMIT = 240;
@@ -98,6 +99,15 @@ export async function handleAnswerImageEvidence(
         ? image.teacher_id === resolved.caller.id
         : image.student_id === resolved.caller.id;
     if (!authorized) {
+      return errorResponse(
+        "FORBIDDEN",
+        "You do not have access to this answer image.",
+        403,
+        context.requestId,
+        rateLimit,
+      );
+    }
+    if (resolved.caller.role === "teacher" && !(await teacherHasActivePlan(resolved.caller.id))) {
       return errorResponse(
         "FORBIDDEN",
         "You do not have access to this answer image.",

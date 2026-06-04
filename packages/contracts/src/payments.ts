@@ -51,8 +51,13 @@ export interface CreateOrderResponse {
   product_type: TeacherProductType;
   amount_paisa: number;
   currency: "BDT";
+  price_book_version: string;
   granted_credits: number;
   validity_days: number;
+  validity_window_days: number | null;
+  discount_code: string | null;
+  discount_amount_paisa: number;
+  channel: OrderChannel;
   status: "pending";
   expires_at: string;
 }

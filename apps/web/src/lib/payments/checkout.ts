@@ -163,6 +163,27 @@ export async function initiateCheckoutSession(
 ): Promise<InitiateCheckoutResult> {
   const { service, gateway, order, teacher, baseUrl } = input;
 
+  const reusableAttempt = await service
+    .from("payment_attempts")
+    .select("id, provider_response")
+    .eq("purchase_order_id", order.id)
+    .eq("provider", "sslcommerz")
+    .eq("status", "pending_gateway")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (reusableAttempt.error) {
+    throw reusableAttempt.error;
+  }
+  const reusableRedirectUrl = readGatewayPageUrl(reusableAttempt.data?.provider_response);
+  if (reusableAttempt.data && reusableRedirectUrl) {
+    return {
+      ok: true,
+      paymentAttemptId: reusableAttempt.data.id,
+      redirectUrl: reusableRedirectUrl,
+    };
+  }
+
   const attempt = await service
     .from("payment_attempts")
     .insert({
@@ -242,4 +263,12 @@ export async function initiateCheckoutSession(
     .eq("id", paymentAttemptId);
 
   return { ok: true, paymentAttemptId, redirectUrl: session.GatewayPageURL };
+}
+
+function readGatewayPageUrl(providerResponse: Json | null | undefined): string | null {
+  if (!providerResponse || typeof providerResponse !== "object" || Array.isArray(providerResponse)) {
+    return null;
+  }
+  const value = (providerResponse as { gateway_page_url?: unknown }).gateway_page_url;
+  return typeof value === "string" && value.length > 0 ? value : null;
 }

@@ -402,6 +402,25 @@ describe("Block 31 answer evidence API", () => {
     expect(studentForbidden.status).toBe(403);
   });
 
+  it("blocks an owning teacher without an active plan but still allows the uploading student", async () => {
+    const teacher = await createTeacher();
+    const student = await createStudent();
+    const { imageId } = await seedAnswerImage(teacher, student);
+
+    const deletePlan = await service.from("teacher_plan_periods").delete().eq("teacher_id", teacher.teacherId);
+    expect(deletePlan.error).toBeNull();
+
+    const teacherForbidden = await handleAnswerImageEvidence(
+      evidenceRequest(imageId, teacher.accessToken),
+      imageId,
+    );
+    expect(teacherForbidden.status).toBe(403);
+
+    const studentOk = await handleAnswerImageEvidence(evidenceRequest(imageId, student.accessToken), imageId);
+    expect(studentOk.status).toBe(200);
+  });
+
+
   it("returns 401 unauthenticated and 404 for unknown/malformed ids", async () => {
     const teacher = await createTeacher();
 
@@ -446,5 +465,17 @@ describe("Block 31 answer evidence viewer loader", () => {
 
     const notFoundResult = await loadAnswerEvidence(teacher.teacherId, randomUUID());
     expect(notFoundResult.status).toBe("not_found");
+  });
+
+  it("returns forbidden for the owning teacher when the plan is inactive", async () => {
+    const teacher = await createTeacher();
+    const student = await createStudent();
+    const { answerId } = await seedAnswerImage(teacher, student);
+
+    const deletePlan = await service.from("teacher_plan_periods").delete().eq("teacher_id", teacher.teacherId);
+    expect(deletePlan.error).toBeNull();
+
+    const result = await loadAnswerEvidence(teacher.teacherId, answerId);
+    expect(result.status).toBe("forbidden");
   });
 });

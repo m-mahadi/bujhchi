@@ -1,4 +1,5 @@
 import { createServiceSupabaseClient } from "../api/supabase";
+import { teacherHasActivePlan } from "../assignments/assignment-ownership";
 
 // Block 29 — Full Results (teacher web).
 //
@@ -124,6 +125,9 @@ export async function loadDeliveryFullResults(
     return { status: "not_found" };
   }
   if (delivery.data.teacher_id !== teacherId) {
+    return { status: "forbidden" };
+  }
+  if (!(await teacherHasActivePlan(teacherId))) {
     return { status: "forbidden" };
   }
 

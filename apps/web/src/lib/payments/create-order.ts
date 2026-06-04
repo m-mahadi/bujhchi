@@ -160,8 +160,13 @@ async function handleCreateOrderRequest(
     product_type: productType,
     amount_paisa: entry.list_price_paisa,
     currency: "BDT",
+    price_book_version: version,
     granted_credits: entry.granted_credits,
     validity_days: entry.validity_days,
+    validity_window_days: entry.validity_days,
+    discount_code: null,
+    discount_amount_paisa: 0,
+    channel: "web",
     status: "pending",
     expires_at: inserted.data.expires_at ?? expiresAt,
   };

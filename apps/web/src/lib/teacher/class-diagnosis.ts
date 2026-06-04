@@ -1,6 +1,7 @@
 import type { ClassDiagnosis } from "@bujhchi/types";
 
 import { createServiceSupabaseClient } from "../api/supabase";
+import { teacherHasActivePlan } from "../assignments/assignment-ownership";
 
 // Block 30 — Class Diagnosis (teacher web read).
 //
@@ -11,6 +12,7 @@ import { createServiceSupabaseClient } from "../api/supabase";
 
 export type ClassDiagnosisData = {
   delivery_id: string;
+  batch_id: string;
   assignment_title: string;
   batch_name: string;
   generated_at: string | null;
@@ -44,6 +46,9 @@ export async function loadDeliveryClassDiagnosis(
   if (delivery.data.teacher_id !== teacherId) {
     return { status: "forbidden" };
   }
+  if (!(await teacherHasActivePlan(teacherId))) {
+    return { status: "forbidden" };
+  }
 
   const [assignment, batch] = await Promise.all([
     service.from("assignments").select("title").eq("id", delivery.data.assignment_id).maybeSingle(),
@@ -61,6 +66,7 @@ export async function loadDeliveryClassDiagnosis(
     status: "ok",
     data: {
       delivery_id: delivery.data.id,
+      batch_id: delivery.data.batch_id,
       assignment_title: assignment.data?.title ?? "Untitled assignment",
       batch_name: batch.data?.name ?? "",
       generated_at: delivery.data.class_diagnosis_generated_at,

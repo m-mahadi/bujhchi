@@ -194,6 +194,7 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
+  if (!service) return;
   // Idempotency rows are scoped per teacher (payments.orders.create:<teacherId>); clear by prefix.
   await service.from("idempotency_keys").delete().like("scope", "payments.orders.create%");
   for (const email of createdEmails) {
@@ -212,8 +213,13 @@ describe("POST /api/v1/payments/orders", () => {
     expect(response.status).toBe(201);
     const body = (await response.json()) as Record<string, unknown>;
     expect(body.amount_paisa).toBe(270_000);
+    expect(body.price_book_version).toBe("v1");
     expect(body.granted_credits).toBe(1_500);
     expect(body.validity_days).toBe(90);
+    expect(body.validity_window_days).toBe(90);
+    expect(body.discount_code).toBeNull();
+    expect(body.discount_amount_paisa).toBe(0);
+    expect(body.channel).toBe("web");
     expect(body.status).toBe("pending");
     expect(typeof body.expires_at).toBe("string");
     createdOrderIds.add(body.order_id as string);
@@ -337,6 +343,30 @@ describe("POST /api/v1/payments/orders/:order_id/checkout-sessions", () => {
       .single();
     expect(attempt.data?.status).toBe("pending_gateway");
     expect(attempt.data?.provider).toBe("sslcommerz");
+  });
+
+  it("reuses an existing pending gateway attempt for repeated checkout calls", async () => {
+    const teacher = await createTeacher();
+    const orderId = await insertPendingOrder(
+      teacher,
+      "topup_1500",
+      new Date(Date.now() + 30 * 60_000).toISOString(),
+    );
+
+    const first = await handleCreateCheckoutSession(checkoutRequest(teacher.accessToken), orderId);
+    const second = await handleCreateCheckoutSession(checkoutRequest(teacher.accessToken), orderId);
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    const firstBody = (await first.json()) as { payment_attempt_id: string; redirect_url: string };
+    const secondBody = (await second.json()) as { payment_attempt_id: string; redirect_url: string };
+    expect(secondBody.payment_attempt_id).toBe(firstBody.payment_attempt_id);
+    expect(secondBody.redirect_url).toBe(firstBody.redirect_url);
+
+    const attempts = await service
+      .from("payment_attempts")
+      .select("id")
+      .eq("purchase_order_id", orderId);
+    expect(attempts.data?.length).toBe(1);
   });
 
   it("rejects checkout on an expired order with no attempt created", async () => {

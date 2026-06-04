@@ -647,6 +647,44 @@ describe("processing worker", () => {
     expect(submission.data?.status).toBe("submitted");
   });
 
+  it("enqueues a run_held notification event for a newly held queued delivery", async () => {
+    const { delivery } = await seedClosedDelivery();
+    await service
+      .from("assignment_deliveries")
+      .update({
+        status: "published",
+        closed_at: null,
+        deadline: new Date(Date.now() - 60_000).toISOString(),
+      })
+      .eq("id", delivery.id);
+    const autoClose = await service.rpc("auto_close_overdue_deliveries");
+    expect(autoClose.error).toBeNull();
+    expect(autoClose.data).toBe(1);
+
+    const summary = await runProcessingWorkerOnce({
+      supabase: service,
+      creditChecker: async () => "insufficient",
+      now: () => new Date(Date.now() + 2 * 60 * 1000),
+    });
+    expect(summary).toMatchObject({
+      messages_read: 1,
+      messages_acked: 1,
+      messages_failed: 0,
+    });
+
+    const heldEvent = await service.rpc("pop_queue_once", {
+      p_queue_name: "notification_events",
+    });
+    expect(heldEvent.error).toBeNull();
+    expect(heldEvent.data?.[0]?.message).toMatchObject({
+      event_type: "run_held",
+      delivery_id: delivery.id,
+      run_status: "held_insufficient_credits",
+    });
+    const message = heldEvent.data?.[0]?.message as { run_id?: string } | undefined;
+    expect(message?.run_id).toBeTruthy();
+  });
+
   it("defers delivery events inside the late-finalize grace window", async () => {
     const { delivery } = await seedClosedDelivery();
     const closedAt = new Date().toISOString();

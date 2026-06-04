@@ -32,7 +32,8 @@
     "rls:11": "node packages/db/tests/rls-11.mjs",
     "check:docs": "node scripts/check-doc-drift.mjs",
     "eval": "pnpm --filter @bujhchi/grading eval",
-    "eval:gate": "pnpm --filter @bujhchi/grading eval:gate"
+    "eval:gate": "pnpm --filter @bujhchi/grading eval:gate",
+    "load:test": "node scripts/load/run.mjs"
   },
   "ts-node": {
     "require": [

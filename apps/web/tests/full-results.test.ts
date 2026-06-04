@@ -419,6 +419,18 @@ describe("Block 29 full results loader", () => {
     expect(result.status).toBe("forbidden");
   });
 
+  it("returns forbidden when the owning teacher has no active plan", async () => {
+    const teacher = await createTeacher();
+    const student = await createStudent("Nadia Islam");
+    const seeded = await seedDeliveredAssignment(teacher, student);
+
+    const deletePlan = await service.from("teacher_plan_periods").delete().eq("teacher_id", teacher.teacherId);
+    expect(deletePlan.error).toBeNull();
+
+    const result = await loadDeliveryFullResults(seeded.deliveryId, teacher.teacherId);
+    expect(result.status).toBe("forbidden");
+  });
+
   it("returns not_found for an unknown delivery id", async () => {
     const teacher = await createTeacher();
     const result = await loadDeliveryFullResults(randomUUID(), teacher.teacherId);

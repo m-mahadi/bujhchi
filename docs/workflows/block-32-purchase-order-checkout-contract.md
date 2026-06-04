@@ -149,8 +149,13 @@ interface CreateOrderResponse {
   product_type: CreateOrderRequest['product_type']
   amount_paisa: number          // server-computed, integer paisa
   currency: 'BDT'
+  price_book_version: string
   granted_credits: number       // 0 for plan? -> see snapshot note
   validity_days: number         // 30 for plan, 90 for top-ups
+  validity_window_days: number | null
+  discount_code: string | null
+  discount_amount_paisa: number
+  channel: 'web' | 'android_app' | 'ios_app'
   status: 'pending'
   expires_at: string            // ISO 8601 UTC
 }
@@ -298,8 +303,8 @@ SSLCOMMERZ page; a tampered amount in the request is ignored; expired orders can
 checkout."*
 
 1. **Create → checkout happy path (fake):** create `topup_1500` → order has `amount_paisa=270000`,
-   snapshot correct; checkout-session → `payment_attempts` row (`pending_gateway`), response
-   `redirect_url` is the fake GatewayPageURL. ✅ covers "redirects to the page."
+   response and row snapshot correct; checkout-session → `payment_attempts` row (`pending_gateway`),
+   response `redirect_url` is the fake GatewayPageURL. ✅ covers "redirects to the page."
 2. **Tampered amount ignored:** POST body with an extra `amount_paisa`/`total_amount` field → order
    amount still equals the price-book value. ✅
 3. **Expired order cannot checkout:** seed an order with `expires_at` in the past → checkout-session
@@ -309,6 +314,8 @@ checkout."*
 6. **Idempotent create:** same `Idempotency-Key` twice → one order, same `order_id` returned.
 7. **Gateway failure mapped:** fake forced to `FAILED` → `502 GATEWAY_INIT_FAILED`, attempt row
    marked `failed` (not `pending_gateway`).
+8. **Repeated checkout:** calling checkout again for the same pending order reuses the existing
+   `pending_gateway` attempt + redirect URL instead of creating duplicate attempts.
 
 (The `status → 'paid'` guard-trigger test belongs to Block 33, where the trigger ships.)
 

@@ -333,9 +333,16 @@ begin
     v_order.id,
     p_reason,
     jsonb_build_object(
+      'reason', p_reason,
       'clawback_amount', v_clawback,
       'balance_before', v_balance_before,
-      'balance_after', v_balance_after
+      'balance_after', v_balance_after,
+      'credit_lot_id', v_lot_id,
+      'teacher_plan_period_id', case
+        when v_fulfillment.fulfillment_type = 'teacher_plan'
+          then v_fulfillment.teacher_plan_period_id
+        else null
+      end
     )
   )
   returning id into v_audit_id;

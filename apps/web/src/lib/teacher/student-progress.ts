@@ -1,4 +1,5 @@
 import { createServiceSupabaseClient } from "../api/supabase";
+import { teacherHasActivePlan } from "../assignments/assignment-ownership";
 
 // Block 31 — Student Progress (teacher web).
 //
@@ -83,6 +84,9 @@ export async function loadStudentProgress(
     return { status: "not_found" };
   }
   if (batch.data.teacher_id !== teacherId) {
+    return { status: "forbidden" };
+  }
+  if (!(await teacherHasActivePlan(teacherId))) {
     return { status: "forbidden" };
   }
 

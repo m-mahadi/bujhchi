@@ -10,6 +10,7 @@ import { asWorkerRpcClient } from "../lib/rpc.js";
 import {
   GRADING_MODEL_ID,
   GRADING_PROMPT_VERSION,
+  resolveRealGradingModelId,
   type AnswerImageRef,
   type GradingFailureCode,
   type GradingJobPayload,
@@ -147,6 +148,7 @@ export async function handleGradingJob(
     prompt_version: GRADING_PROMPT_VERSION,
     model_id: GRADING_MODEL_ID,
   };
+  let activeGradingContext = gradingContext;
 
   // Block 36 (additive): when the optional flag/kill deps are present, select
   // the grading path. When NONE are present, this whole block is skipped and the
@@ -204,6 +206,10 @@ export async function handleGradingJob(
     }
 
     if (path === "real" && deps.recordProviderCall) {
+      activeGradingContext = {
+        ...gradingContext,
+        model_id: resolveRealGradingModelId(),
+      };
       const providerCallContext: ProviderCallContext = {
         feature: "assignment_grading",
         request_id: corr,
@@ -215,7 +221,7 @@ export async function handleGradingJob(
         batch_processing_run_id: job.run_id,
         answer_upload_id: job.answer_upload_id,
         prompt_version: GRADING_PROMPT_VERSION,
-        model_id: GRADING_MODEL_ID,
+        model_id: activeGradingContext.model_id,
       };
       grader = instrumentGrader(deps.realGrader ?? realGradeDefault, providerCallContext, {
         recordProviderCall: deps.recordProviderCall,
@@ -226,7 +232,7 @@ export async function handleGradingJob(
 
   let grade: GradeResult;
   try {
-    grade = await grader(gradingContext);
+    grade = await grader(activeGradingContext);
   } catch (error) {
     return failure(
       "GRADER_UNAVAILABLE",
@@ -254,7 +260,7 @@ export async function handleGradingJob(
       ? grade.confidence_score
       : null,
     p_prompt_version: GRADING_PROMPT_VERSION,
-    p_model_id: GRADING_MODEL_ID,
+    p_model_id: activeGradingContext.model_id,
     p_correlation_id: corr,
   });
 

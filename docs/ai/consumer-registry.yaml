@@ -1165,7 +1165,7 @@ surfaces:
 
   "api:POST /api/v1/payments/orders":
     status: stable
-    description: "Teacher creates a purchase order. Body is only {product_type} (plan_monthly | topup_500 | topup_1500 | topup_3000 | topup_5000); Idempotency-Key required. Server resolves price from price-book v1, snapshots it into purchase_orders.item_snapshot, writes status=pending with a 30-min expires_at. Client cannot set the amount."
+    description: "Teacher creates a purchase order. Body is only {product_type} (plan_monthly | topup_500 | topup_1500 | topup_3000 | topup_5000); Idempotency-Key required. Server resolves price from price-book v1, snapshots it into purchase_orders.item_snapshot, writes status=pending with a 30-min expires_at, and returns the safe snapshot fields (price_book_version, granted_credits, validity_window_days, discount, channel). Client cannot set the amount."
     defined_in: apps/web/src/app/api/v1/payments/orders/route.ts
     consumers:
       - module: apps/web teacher top-up UI (Block 35)
@@ -1175,7 +1175,7 @@ surfaces:
 
   "api:POST /api/v1/payments/orders/:order_id/checkout-sessions":
     status: stable
-    description: "Teacher initiates checkout for a pending, unexpired, owned order. No body. Creates a payment_attempts row (provider=sslcommerz) and returns {payment_attempt_id, redirect_url}. Service client + teacher_id ownership. Does NOT mark the order paid (Block 33 webhook owns that)."
+    description: "Teacher initiates checkout for a pending, unexpired, owned order. No body. Creates or reuses the latest pending_gateway payment_attempts row (provider=sslcommerz) and returns {payment_attempt_id, redirect_url}. Service client + teacher_id ownership. Does NOT mark the order paid (Block 33 webhook owns that)."
     defined_in: apps/web/src/app/api/v1/payments/orders/[order_id]/checkout-sessions/route.ts
     consumers:
       - module: apps/web teacher top-up UI (Block 35)
@@ -1330,7 +1330,7 @@ surfaces:
 
   "@bujhchi/grading:instrumentGrader + cost model":
     status: stable
-    description: "instrumentGrader(grader, ctx, {recordProviderCall, onCostAlert}) wraps a Grader, records one ai_provider_calls row per real call (success-path best-effort, never double-bills), fires a cost alert >2x COST_BASELINE_MICROS_PER_ANSWER. estimateGradeCostMicros (monotonic, USD micros), extractGradeUsage, decideGradingPath. Types ProviderCallContext/AiProviderCallInput/CostAlert/GradeUsage. fakeGrade yields no cost row."
+    description: "instrumentGrader(grader, ctx, {recordProviderCall, onCostAlert}) wraps a Grader, records one ai_provider_calls row per instrumented call (success-path best-effort, never double-bills), fires a cost alert >2x COST_BASELINE_MICROS_PER_ANSWER. estimateGradeCostMicros (monotonic, USD micros), extractGradeUsage, decideGradingPath. Types ProviderCallContext/AiProviderCallInput/CostAlert/GradeUsage. Production fakeGrade path is not instrumented, so it yields no provider-cost row."
     defined_in: packages/grading/src/instrument.ts
     consumers:
       - module: apps/worker grading-worker real path (Block 36)
@@ -1338,7 +1338,7 @@ surfaces:
 
   "apps/worker:isRealGradingEnabledFor + kill switch + recordProviderCall":
     status: stable
-    description: "isRealGradingEnabledFor(client, teacherId) (USE_REAL_GRADING env OR teacher_feature_flags.real_grading), isGradingKillSwitchOn() (AI_GRADING_KILL_SWITCH), recordProviderCall(client) (inserts ai_provider_calls; maps status 'failed'->'provider_error'). Wired into the grading worker via additive optional GradingWorkerDeps; committed Block 28 fake path unchanged. Kill switch -> PROVIDER_KILLED forced dead-letter."
+    description: "isRealGradingEnabledFor(client, teacherId) (USE_REAL_GRADING env OR teacher_feature_flags.real_grading), isGradingKillSwitchOn() (AI_GRADING_KILL_SWITCH), recordProviderCall(client) (inserts ai_provider_calls; maps status 'failed'->'provider_error'), resolveRealGradingModelId() (BLOCK06_GEMINI_MODEL -> GEMINI_GRADING_MODEL -> BLOCK02_GEMINI_MODEL -> default). Wired into the grading worker via additive optional GradingWorkerDeps; committed Block 28 fake path unchanged. Real/instrumented path passes and persists the resolved real model id. Kill switch -> PROVIDER_KILLED forced dead-letter."
     defined_in: apps/worker/src/grading-worker/{feature-flags,provider-call-recorder}.ts
     consumers:
       - module: grading worker run-once (Block 36)
@@ -1368,6 +1368,14 @@ surfaces:
     defined_in: apps/web/src/app/api/v1/admin/dead-letters/[msg_id]/{dismiss,retry}/route.ts
     consumers:
       - module: admin dashboard dead-letter actions (Block 39)
+        critical: false
+
+  "api:GET /api/v1/admin/dead-letters":
+    status: stable
+    description: "Admin bearer read endpoint listing redacted grading dead-letter diagnostics from admin_list_dead_letter_grading_jobs. Query {limit?}. Response {jobs:[{msg_id,enqueued_at,read_ct,code,run_id,answer_upload_id,correlation_id}]}; no step-up because it is read-only."
+    defined_in: apps/web/src/app/api/v1/admin/dead-letters/route.ts
+    consumers:
+      - module: external/admin support tooling (Block 39)
         critical: false
 
   "db:admin_dashboard RPCs (029)":

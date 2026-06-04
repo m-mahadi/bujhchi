@@ -133,12 +133,30 @@ async function handleWebhookRequest(
       rateLimit,
     );
   }
+  if (!paymentAttemptId || !UUID_PATTERN.test(paymentAttemptId)) {
+    return errorResponse(
+      "WEBHOOK_ATTEMPT_MISMATCH",
+      "Webhook payment attempt does not belong to the order.",
+      422,
+      requestId,
+      rateLimit,
+    );
+  }
 
   const amountPaisa = parseAmountPaisa(params.amount);
+  if (amountPaisa === null) {
+    return errorResponse(
+      "WEBHOOK_AMOUNT_MISMATCH",
+      "Webhook amount does not match the order.",
+      422,
+      requestId,
+      rateLimit,
+    );
+  }
 
   // The generated Args type marks every param non-null, but the SQL function
-  // accepts null for provider_transaction_id and amount (amount=null skips the
-  // anti-tamper check). Cast to preserve those null semantics.
+  // accepts null for provider_transaction_id. Cast to preserve that null
+  // semantic while keeping amount/payment-attempt validation in the handler.
   const rpc = await service.rpc("fulfill_sslcommerz_webhook", {
     p_order_id: orderId,
     p_payment_attempt_id: paymentAttemptId,

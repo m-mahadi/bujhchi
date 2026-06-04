@@ -13,6 +13,18 @@ export const MAX_MESSAGES_PER_RUN = 1000;
 export const ANSWER_IMAGES_BUCKET = "answer-images";
 export const GRADING_PROMPT_VERSION = ACTIVE_PROMPT_VERSION;
 export const GRADING_MODEL_ID = "fake-grade";
+export const DEFAULT_REAL_GRADING_MODEL_ID = "gemini-2.5-flash-lite";
+
+export function resolveRealGradingModelId(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return (
+    env.BLOCK06_GEMINI_MODEL ??
+    env.GEMINI_GRADING_MODEL ??
+    env.BLOCK02_GEMINI_MODEL ??
+    DEFAULT_REAL_GRADING_MODEL_ID
+  );
+}
 
 export interface AnswerImageRef {
   page_order: number;

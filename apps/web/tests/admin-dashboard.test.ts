@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { handleSetFeatureFlag } from "../src/lib/admin/feature-flags";
 import { handleCreateAdminUser } from "../src/lib/admin/users";
+import { handleListDeadLetters } from "../src/lib/admin/dead-letters";
 import { handleDismissDeadLetter } from "../src/lib/admin/dead-letter-actions";
 import { signStepUpToken } from "../src/lib/api/step-up";
 
@@ -258,6 +259,37 @@ describe("POST /api/v1/admin/users", () => {
 });
 
 describe("POST /api/v1/admin/dead-letters/:msg_id/dismiss", () => {
+  it("lists dead-letter messages for an active bearer admin", async () => {
+    const admin = await createAdmin();
+    const answerUploadId = randomUUID();
+    const runId = randomUUID();
+    await service.rpc("enqueue_grading_job_dead_letter", {
+      p_message: {
+        code: "SNAPSHOT_QUESTION_NOT_FOUND",
+        run_id: runId,
+        answer_upload_id: answerUploadId,
+        correlation_id: "corr-list",
+      },
+    });
+
+    const res = await handleListDeadLetters(
+      new Request("http://localhost/api/v1/admin/dead-letters?limit=10", {
+        headers: { Authorization: `Bearer ${admin.accessToken}` },
+      }),
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { jobs: Array<Record<string, unknown>> };
+    const listed = body.jobs.find((job) => job.answer_upload_id === answerUploadId);
+    expect(listed).toMatchObject({
+      code: "SNAPSHOT_QUESTION_NOT_FOUND",
+      run_id: runId,
+      answer_upload_id: answerUploadId,
+      correlation_id: "corr-list",
+    });
+    expect(JSON.stringify(body)).not.toContain("mark_scheme");
+    expect(JSON.stringify(body)).not.toContain("feedback_teacher");
+  });
+
   it("dismisses a dead-letter message and audits it", async () => {
     const admin = await createAdmin();
     const answerUploadId = randomUUID();

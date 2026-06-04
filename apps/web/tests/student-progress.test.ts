@@ -376,4 +376,16 @@ describe("Block 31 student progress loader", () => {
     const notFoundResult = await loadStudentProgress(teacher.teacherId, student.studentId, randomUUID());
     expect(notFoundResult.status).toBe("not_found");
   });
+
+  it("returns forbidden when the owning teacher has no active plan", async () => {
+    const teacher = await createTeacher();
+    const student = await createStudent();
+    const { batchId } = await seedGradedDelivery(teacher, student);
+
+    const deletePlan = await service.from("teacher_plan_periods").delete().eq("teacher_id", teacher.teacherId);
+    expect(deletePlan.error).toBeNull();
+
+    const result = await loadStudentProgress(teacher.teacherId, student.studentId, batchId);
+    expect(result.status).toBe("forbidden");
+  });
 });

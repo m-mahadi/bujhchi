@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { forbidden, notFound, redirect } from "next/navigation";
 
 import { TeacherTopBar } from "../../../../../components/teacher-top-bar";
@@ -94,7 +95,12 @@ export default async function ClassDiagnosisPage({ params }: PageProps) {
                   <ul className="diagnosis-list">
                     {diagnosis.students_to_check_in.map((student) => (
                       <li key={student.student_id} className="diagnosis-student-row">
-                        <span className="diagnosis-student-name">{student.student_name}</span>
+                        <Link
+                          className="diagnosis-student-name"
+                          href={`/teacher/students/${student.student_id}/batches/${data.batch_id}`}
+                        >
+                          {student.student_name}
+                        </Link>
                         <span className="diagnosis-student-reason">{student.reason}</span>
                       </li>
                     ))}
@@ -110,7 +116,12 @@ export default async function ClassDiagnosisPage({ params }: PageProps) {
                   <ul className="diagnosis-list">
                     {diagnosis.notable_performance.map((student) => (
                       <li key={student.student_id} className="diagnosis-student-row">
-                        <span className="diagnosis-student-name">{student.student_name}</span>
+                        <Link
+                          className="diagnosis-student-name"
+                          href={`/teacher/students/${student.student_id}/batches/${data.batch_id}`}
+                        >
+                          {student.student_name}
+                        </Link>
                         <span className="diagnosis-student-reason">{student.note}</span>
                       </li>
                     ))}

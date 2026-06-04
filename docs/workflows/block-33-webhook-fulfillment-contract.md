@@ -178,7 +178,9 @@ boundary; the event table is the audit trail.
 | Verified non-success status (`FAILED`/`CANCELLED`/…) | 200 | `{status:"ignored"}` | attempt → `failed`/`cancelled` (best-effort), no fulfillment |
 | Invalid / missing signature | 400 | `WEBHOOK_SIGNATURE_INVALID` | none |
 | Amount ≠ order amount | 422 | `WEBHOOK_AMOUNT_MISMATCH` | none |
+| Missing / invalid success amount | 422 | `WEBHOOK_AMOUNT_MISMATCH` | none |
 | Payment attempt (`value_b`) not owned by order (`value_a`) | 422 | `WEBHOOK_ATTEMPT_MISMATCH` | none |
+| Missing / invalid payment attempt id on success | 422 | `WEBHOOK_ATTEMPT_MISMATCH` | none |
 | `value_a` order does not exist | 404 | `WEBHOOK_ORDER_NOT_FOUND` | none |
 | Order is `cancelled`/`refunded` (explicitly killed) | 409 | `WEBHOOK_ORDER_NOT_FULFILLABLE` | none |
 | Store password not configured | 503 | `WEBHOOK_NOT_CONFIGURED` | none |
@@ -301,8 +303,12 @@ state, retry succeeds."*
 6. **Unknown order:** `value_a` = random uuid → 404 `WEBHOOK_ORDER_NOT_FOUND`; no DB change. ✅
 7. **Amount mismatch:** signed IPN with `amount` ≠ order → 422 `WEBHOOK_AMOUNT_MISMATCH`; order still
    `pending`. ✅ (anti-tamper, C4)
+7a. **Missing amount:** signed success IPN with no parseable `amount` → 422
+   `WEBHOOK_AMOUNT_MISMATCH`; order still `pending`. ✅
 7b. **Attempt↔order binding:** signed IPN whose `value_b` is another order's attempt → 422
    `WEBHOOK_ATTEMPT_MISMATCH`; target order still `pending`, zero fulfillments. ✅ (C4, value_a-swap)
+7c. **Invalid attempt id:** signed success IPN with an invalid `value_b`/`tran_id` → 422
+   `WEBHOOK_ATTEMPT_MISMATCH`; zero fulfillments. ✅
 8. **DB error mid-transaction → retry:** inject a service client whose `.rpc` throws once → handler
    returns 500, zero DB change; retry with the real client → 200 `fulfilled`, exactly one
    fulfillment. ✅

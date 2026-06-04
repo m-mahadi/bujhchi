@@ -21,11 +21,12 @@ const gold = {
 
 function writeFixtures(
   report: unknown,
+  goldOverride: unknown = gold,
 ): { goldPath: string; reportPath: string } {
   const dir = mkdtempSync(path.join(tmpdir(), "gate-"));
   const goldPath = path.join(dir, "gold.json");
   const reportPath = path.join(dir, "report.json");
-  writeFileSync(goldPath, JSON.stringify(gold));
+  writeFileSync(goldPath, JSON.stringify(goldOverride));
   if (report !== undefined) {
     writeFileSync(reportPath, JSON.stringify(report));
   }
@@ -89,6 +90,21 @@ describe("runGate", () => {
     expect(out.failures.join(" ")).toContain("has no matching report");
   });
 
+  it("fails when the gold prompt_version is stale", () => {
+    const { goldPath, reportPath } = writeFixtures(
+      {
+        prompt_version: ACTIVE,
+        prompt_fingerprint: FP,
+        model_id: "gemini-3.1-flash-lite",
+        results: passingResults(),
+      },
+      { ...gold, prompt_version: "old-gold-version" },
+    );
+    const out = gate(goldPath, reportPath);
+    expect(out.ok).toBe(false);
+    expect(out.failures.join(" ")).toContain("has no matching gold");
+  });
+
   it("fails on prompt_fingerprint mismatch (in-place prompt edit)", () => {
     const { goldPath, reportPath } = writeFixtures({
       prompt_version: ACTIVE,
@@ -150,6 +166,27 @@ describe("runGate", () => {
     const out = gate(goldPath, reportPath);
     expect(out.ok).toBe(false);
     expect(out.failures.join(" ")).toContain("duplicate case_id");
+  });
+
+  it("fails on a duplicate case_id in the gold file", () => {
+    const { goldPath, reportPath } = writeFixtures(
+      {
+        prompt_version: ACTIVE,
+        prompt_fingerprint: FP,
+        model_id: "gemini-3.1-flash-lite",
+        results: passingResults(),
+      },
+      {
+        ...gold,
+        cases: [
+          ...gold.cases,
+          { case_id: "a", max_marks: 10, expected_marks: 8, expected_outcome: "graded", tolerance: null, required_tags: [] },
+        ],
+      },
+    );
+    const out = gate(goldPath, reportPath);
+    expect(out.ok).toBe(false);
+    expect(out.failures.join(" ")).toContain("duplicate case_id in gold");
   });
 
   it("fails below threshold", () => {

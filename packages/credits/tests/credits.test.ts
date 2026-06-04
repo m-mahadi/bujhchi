@@ -6,8 +6,6 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createCredits, createRealCreditChecker } from "../src";
-// Block 12 hermetic CreditChecker contract — realCreditChecker must pass the SAME suite.
-import { runCreditCheckerContract } from "../../grading/tests/contracts/credit-checker-contract";
 
 type Client = SupabaseClient<Database>;
 
@@ -16,6 +14,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 let service: Client;
 let supabaseUrl: string;
+let okTeacher: Teacher;
+let insTeacher: Teacher;
 
 function ensureSupabaseEnv(): void {
   if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -192,34 +192,46 @@ async function activeBalance(teacherId: string): Promise<number> {
     .reduce((sum, r) => sum + r.remaining_amount, 0);
 }
 
-// ── Top-level seeding so the Block 12 hermetic suite can run against real state ──
-ensureSupabaseEnv();
-service = serviceClient();
-
-const okTeacher = await createTeacher();
-await activatePlan(okTeacher.teacherId);
-await addLot(okTeacher.teacherId, { origin: "admin_granted", amount: 100, days: 30 });
-
-const insTeacher = await createTeacher();
-await activatePlan(insTeacher.teacherId);
-await addLot(insTeacher.teacherId, { origin: "admin_granted", amount: 5, days: 30 });
-
-runCreditCheckerContract("realCreditChecker", createRealCreditChecker(service), {
-  teacherId: okTeacher.teacherId,
-  requiredCredits: 10,
-  expectedResult: "ok",
-  boundaryTeacherId: okTeacher.teacherId,
-  insufficientCase: { teacherId: insTeacher.teacherId, requiredCredits: 10, expectedResult: "insufficient" },
-});
-
-beforeAll(() => {
+beforeAll(async () => {
   ensureSupabaseEnv();
   service = serviceClient();
+  okTeacher = await createTeacher();
+  await activatePlan(okTeacher.teacherId);
+  await addLot(okTeacher.teacherId, { origin: "admin_granted", amount: 100, days: 30 });
+
+  insTeacher = await createTeacher();
+  await activatePlan(insTeacher.teacherId);
+  await addLot(insTeacher.teacherId, { origin: "admin_granted", amount: 5, days: 30 });
 });
 
 afterAll(() => {
   // Credit ledgers are append-only (DELETE blocked by trigger), so teardown is a
   // no-op; `supabase db reset` provides isolation between suite runs.
+});
+
+describe("realCreditChecker CreditChecker contract", () => {
+  it("returns the expected result for the configured teacher state", async () => {
+    const checker = createRealCreditChecker(service);
+    await expect(checker(okTeacher.teacherId, 10)).resolves.toBe("ok");
+  });
+
+  it("is deterministic for the same input", async () => {
+    const checker = createRealCreditChecker(service);
+    await expect(checker(okTeacher.teacherId, 10)).resolves.toBe(await checker(okTeacher.teacherId, 10));
+  });
+
+  it("does not reject for boundary request sizes", async () => {
+    const checker = createRealCreditChecker(service);
+    await expect(checker(okTeacher.teacherId, 0)).resolves.toMatch(/^(ok|inactive_plan|insufficient)$/);
+    await expect(checker(okTeacher.teacherId, Number.MAX_SAFE_INTEGER)).resolves.toMatch(
+      /^(ok|inactive_plan|insufficient)$/,
+    );
+  });
+
+  it("returns the expected result for the configured insufficient case", async () => {
+    const checker = createRealCreditChecker(service);
+    await expect(checker(insTeacher.teacherId, 10)).resolves.toBe("insufficient");
+  });
 });
 
 describe("realCreditChecker", () => {

@@ -312,6 +312,7 @@ describe("Block 30 class diagnosis loader", () => {
     // Postgres serializes timestamptz as `+00:00`; compare the instant.
     expect(Date.parse(result.data.generated_at ?? "")).toBe(Date.parse(SAMPLE_SNAPSHOT.generated_at));
     expect(result.data.diagnosis).not.toBeNull();
+    expect(result.data.batch_id).toBeTruthy();
     expect(result.data.diagnosis!.delivery_id).toBe(deliveryId);
     expect(result.data.diagnosis!.top_weak_points[0]!.tag).toBe("missing_units");
     expect(result.data.diagnosis!.summary_sentence).toContain("missing_units");
@@ -340,5 +341,17 @@ describe("Block 30 class diagnosis loader", () => {
 
     const notFoundResult = await loadDeliveryClassDiagnosis(randomUUID(), owner.teacherId);
     expect(notFoundResult.status).toBe("not_found");
+  });
+
+  it("returns forbidden when the owning teacher has no active plan", async () => {
+    const teacher = await createTeacher();
+    const student = await createStudent();
+    const deliveryId = await seedDelivery(teacher, student);
+
+    const deletePlan = await service.from("teacher_plan_periods").delete().eq("teacher_id", teacher.teacherId);
+    expect(deletePlan.error).toBeNull();
+
+    const result = await loadDeliveryClassDiagnosis(deliveryId, teacher.teacherId);
+    expect(result.status).toBe("forbidden");
   });
 });
