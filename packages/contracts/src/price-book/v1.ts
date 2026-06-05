@@ -1,4 +1,7 @@
 import type {
+  ProductType,
+  PurchaseType,
+  StudentProductType,
   TeacherProductType,
   TeacherPurchaseType,
 } from "../payments";
@@ -13,14 +16,16 @@ import type {
 export const PRICE_BOOK_VERSION_V1 = "v1" as const;
 
 export interface PriceBookEntry {
-  product_type: TeacherProductType;
-  purchase_type: TeacherPurchaseType;
+  product_type: ProductType;
+  purchase_type: PurchaseType;
   /** List price in integer paisa (Tk * 100). */
   list_price_paisa: number;
-  /** Answer-check credits granted on fulfillment. */
+  /** Answer-check credits granted on fulfillment. 0 for paper packs. */
   granted_credits: number;
-  /** Validity window in days: 30 for the plan period, 90 for top-up lots. */
+  /** Validity window in days: 30 plan/paper-pack, 90 for top-up lots. */
   validity_days: number;
+  /** Papers granted on fulfillment. Set for paper packs only. */
+  papers_total?: number;
   /** Human label sent to the gateway (product_name). */
   product_name: string;
   /** Gateway product_category. */
@@ -72,5 +77,41 @@ export const PRICE_BOOK_V1: Record<TeacherProductType, PriceBookEntry> = {
     validity_days: 90,
     product_name: "Bujhchi top-up 5000 credits",
     product_category: "credits",
+  },
+};
+
+// Price book v1 — student paper packs. Source of truth:
+// design/04 "Student paper packs": 3 -> Tk 399, 5 -> Tk 599, 10 -> Tk 999;
+// unused-pack expiry 30 days. No bundled credits (granted_credits: 0).
+export const PRICE_BOOK_STUDENT_V1: Record<StudentProductType, PriceBookEntry> = {
+  paper_pack_3: {
+    product_type: "paper_pack_3",
+    purchase_type: "student_paper_pack",
+    list_price_paisa: 39_900, // Tk 399
+    granted_credits: 0,
+    validity_days: 30,
+    papers_total: 3,
+    product_name: "Bujhchi paper pack — 3 papers",
+    product_category: "paper_pack",
+  },
+  paper_pack_5: {
+    product_type: "paper_pack_5",
+    purchase_type: "student_paper_pack",
+    list_price_paisa: 59_900, // Tk 599
+    granted_credits: 0,
+    validity_days: 30,
+    papers_total: 5,
+    product_name: "Bujhchi paper pack — 5 papers",
+    product_category: "paper_pack",
+  },
+  paper_pack_10: {
+    product_type: "paper_pack_10",
+    purchase_type: "student_paper_pack",
+    list_price_paisa: 99_900, // Tk 999
+    granted_credits: 0,
+    validity_days: 30,
+    papers_total: 10,
+    product_name: "Bujhchi paper pack — 10 papers",
+    product_category: "paper_pack",
   },
 };

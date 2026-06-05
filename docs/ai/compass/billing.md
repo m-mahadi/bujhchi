@@ -3,7 +3,7 @@
 owner: Monir
 lifecycle: rls_complete
 blast_radius_unit: plans, credits, purchases, refunds, and teacher entitlement state
-last_verified: 2026-06-03 @ block-35
+last_verified: 2026-06-05 @ block-41 (validated, uncommitted)
 
 ## purpose
 
@@ -64,6 +64,12 @@ Key constraints:
   - Light teacher `/teacher/billing` page shows spendable balance + plan + a beta "contact us" CTA (no live checkout). **Deferred:** live SSLCOMMERZ refund (manual; `payment_refunds` stays `requested`), Expo top-up, iOS Apple-IAP gating.
   - The admin RPCs trust `p_admin_user_id` (service-only; the route authenticates the admin + step-up before calling). SQLSTATEs `P3501`–`P3503`.
 
+- **Block 41 (paper pack purchase + fulfillment, migration `030`):**
+  - `POST /api/v1/payments/orders` and `POST /api/v1/payments/orders/:id/checkout-sessions` are now **role-aware**: a price-book entry's `purchase_type` decides the required role — `teacher_plan`/`teacher_topup` → teacher, `student_paper_pack` → student. Cross-role create → `403 PRODUCT_ROLE_FORBIDDEN`; cross-role checkout → `403 ORDER_FORBIDDEN`. `create-order.ts` fails fast (500) if a paper-pack entry resolves without a positive `papers_total`/`validity_days` (so a misconfigured product can never be paid for and then fail fulfillment).
+  - Student price book: `packages/contracts/src/price-book/v1.ts` `PRICE_BOOK_STUDENT_V1` (`paper_pack_3` 39900 / `paper_pack_5` 59900 / `paper_pack_10` 99900 paisa; `granted_credits` 0; `validity_days` 30; `papers_total` 3/5/10; `product_category 'paper_pack'`). `resolvePriceBookEntry` resolves teacher **or** student products. `OrderItemSnapshot` gains `papers_total`/`payer_type`.
+  - `fulfill_sslcommerz_webhook` (now in `030`) adds a `student_paper_pack` branch: reads `papers_total`/`validity_days` from the frozen `item_snapshot`, inserts one `paper_packs` row + one `paper_pack` `fulfillments` row, and writes **no** `credit_lots`/`credit_transactions`/`teacher_plan_periods` (the "no-leak" rule). `teacher_plan`/`teacher_topup` branches are byte-identical to 025. Order-level idempotency unchanged (`fulfillments.purchase_order_id UNIQUE`) + a `paper_packs(purchase_order_id)` partial-unique belt.
+  - `paper_packs` table is owned by the **self-practice** module (see its compass); billing only writes it via the fulfillment RPC. `payer_type:'external'` is recorded but the student is always the beneficiary (external/parent-payer share-link deferred). Contract: `docs/workflows/block-41-paper-pack-contract.md`.
+
 ## allowed_dependencies
 
 - `@bujhchi/types`
@@ -95,7 +101,7 @@ Key constraints:
 - **Webhook idempotency key must be derived AFTER signature validation**, not before. Deriving the key before validation would allow forged webhooks to pollute the `payment_webhook_events` dedup table and potentially block real callbacks.
 - **`enqueue_grading_job()` is the only correct path for credit spend at grading time.** It atomically: (1) inserts `worker_jobs` ledger row, (2) verifies plan active with `SELECT FOR UPDATE` on `teacher_plan_periods`, (3) decrements `credit_lots.remaining_amount`, (4) inserts `credit_transactions` spend row, (5) calls `pgmq.send()`. The idempotency key prevents double-spend on replay.
 - **Block 27 uses the credit seam with zero spend.** ProcessingWorker calls an injected `CreditChecker` and passes `p_credit_spend_per_answer = 0`, `p_credit_lot_id = null` into `start_batch_processing_run()` in Stage 1. That RPC still routes job enqueue through `enqueue_grading_job()`, but no `credit_transactions` spend rows are created until Block 34 supplies real lot/spend semantics.
-- **`fulfillments.paper_pack_id` has no FK** until the `paper_packs` table is created in Block 41 (AUG-15). The check constraint still enforces non-null when `fulfillment_type = 'paper_pack'`.
+- **`fulfillments.paper_pack_id` now has an FK** to `public.paper_packs(id)` ON DELETE RESTRICT (added in migration `030`, Block 41). The check constraint enforces non-null when `fulfillment_type = 'paper_pack'`.
 - **Admin-granted plan periods do not require `purchase_order_id`** (nullable on `teacher_plan_periods`). But they still need a matching `credit_lot` with `origin = 'admin_granted'`.
 
 ## common_modification_recipes

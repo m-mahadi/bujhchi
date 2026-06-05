@@ -85,7 +85,14 @@ export type {
   StudentDeliveryQuestion,
 } from "./student";
 export type { SignedEvidenceUrlResponse } from "./evidence";
-export { isTeacherProductType, parseCreateOrderRequest, TEACHER_PRODUCT_TYPES } from "./payments";
+export {
+  isStudentProductType,
+  isTeacherProductType,
+  parseCreateOrderRequest,
+  productBeneficiaryRole,
+  STUDENT_PRODUCT_TYPES,
+  TEACHER_PRODUCT_TYPES,
+} from "./payments";
 export type {
   CheckoutInitiatedResponse,
   CreateOrderParseResult,
@@ -93,16 +100,47 @@ export type {
   CreateOrderResponse,
   OrderChannel,
   OrderItemSnapshot,
+  PayerType,
+  ProductType,
+  PurchaseType,
+  StudentProductType,
+  StudentPurchaseType,
   TeacherProductType,
   TeacherPurchaseType,
 } from "./payments";
 export {
   ACTIVE_PRICE_BOOK_VERSION,
+  PRICE_BOOK_STUDENT_V1,
   PRICE_BOOK_V1,
   PRICE_BOOK_VERSION_V1,
   resolvePriceBookEntry,
 } from "./price-book";
 export type { PriceBookEntry, ResolvedPriceBookEntry } from "./price-book";
+export {
+  bucketForSelfPracticeFileKind,
+  kindDirectoryForSelfPracticeFileKind,
+  parseCreateSessionRequest,
+  parseSelfPracticeUploadRequest,
+  SELF_PRACTICE_FILE_KINDS,
+  SELF_PRACTICE_MARK_SCHEME_BUCKET,
+  SELF_PRACTICE_QUESTION_PAPER_BUCKET,
+  SELF_PRACTICE_SESSION_TYPES,
+  SELF_PRACTICE_SETUP_STATUSES,
+} from "./self-practice";
+export type {
+  CreateSessionParseResult,
+  CreateSessionRequest,
+  CreateSessionResponse,
+  ExtractedSelfPracticeQuestion,
+  SelfPracticeFileKind,
+  SelfPracticeSessionStatusResponse,
+  SelfPracticeSessionType,
+  SelfPracticeSetupStatus,
+  SelfPracticeStartSetupResponse,
+  SelfPracticeUploadParseResult,
+  SelfPracticeUploadRequest,
+  SelfPracticeUploadResponse,
+} from "./self-practice";
 export {
   parseFinalizeUploadRequest,
   parseInitiateUploadRequest,

@@ -1165,25 +1165,29 @@ surfaces:
 
   "api:POST /api/v1/payments/orders":
     status: stable
-    description: "Teacher creates a purchase order. Body is only {product_type} (plan_monthly | topup_500 | topup_1500 | topup_3000 | topup_5000); Idempotency-Key required. Server resolves price from price-book v1, snapshots it into purchase_orders.item_snapshot, writes status=pending with a 30-min expires_at, and returns the safe snapshot fields (price_book_version, granted_credits, validity_window_days, discount, channel). Client cannot set the amount."
+    description: "Role-aware (Block 41). An active teacher OR student creates a purchase order. Body is {product_type, payer_type?}; Idempotency-Key required. product_type: teacher → plan_monthly | topup_500 | topup_1500 | topup_3000 | topup_5000; student → paper_pack_3 | paper_pack_5 | paper_pack_10. Role gate: teacher products require teacher, paper_pack require student; mismatch → 403 PRODUCT_ROLE_FORBIDDEN. Server snapshots price into purchase_orders.item_snapshot (packs: granted_credits 0, papers_total N, validity_days 30, payer_type), status=pending + 30-min expires_at, returns safe fields incl. papers_total (N for packs else null). Client cannot set amount. payer_type:'external' is recorded but the student remains beneficiary. Fails fast (500) if a pack product resolves without a positive papers_total/validity_days."
     defined_in: apps/web/src/app/api/v1/payments/orders/route.ts
     consumers:
       - module: apps/web teacher top-up UI (Block 35)
         critical: true
+      - module: apps/web/Expo student paper-pack purchase (Block 41+, student-facing UI deferred)
+        critical: false
       - module: api:POST /api/v1/payments/orders/:order_id/checkout-sessions (Block 32)
         critical: true
 
   "api:POST /api/v1/payments/orders/:order_id/checkout-sessions":
     status: stable
-    description: "Teacher initiates checkout for a pending, unexpired, owned order. No body. Creates or reuses the latest pending_gateway payment_attempts row (provider=sslcommerz) and returns {payment_attempt_id, redirect_url}. Service client + teacher_id ownership. Does NOT mark the order paid (Block 33 webhook owns that)."
+    description: "Role-aware (Block 41). An active teacher OR student initiates checkout for a pending, unexpired, OWNED order (ownership = caller matches order.teacher_id for teachers or order.student_id for students; cross-role → 403 ORDER_FORBIDDEN). No body. Creates or reuses the latest pending_gateway payment_attempts row (provider=sslcommerz) and returns {payment_attempt_id, redirect_url}. Gateway customer fields come from the caller's teacher/student profile. Does NOT mark the order paid (Block 33 webhook owns that)."
     defined_in: apps/web/src/app/api/v1/payments/orders/[order_id]/checkout-sessions/route.ts
     consumers:
       - module: apps/web teacher top-up UI (Block 35)
         critical: true
+      - module: apps/web/Expo student paper-pack checkout (Block 41+, UI deferred)
+        critical: false
 
   "@bujhchi/contracts:price-book":
     status: stable
-    description: "Versioned teacher price book. resolvePriceBookEntry(product_type) -> {version, entry{list_price_paisa, granted_credits, validity_days, purchase_type, product_name, product_category}}; ACTIVE_PRICE_BOOK_VERSION. v1 frozen; add v2.ts for changes. Orders snapshot the active version."
+    description: "Versioned price book (teacher + student, Block 41). resolvePriceBookEntry(product_type) resolves teacher OR student products -> {version, entry{list_price_paisa, granted_credits, validity_days, papers_total?, purchase_type, product_name, product_category}}; ACTIVE_PRICE_BOOK_VERSION. PRICE_BOOK_V1 (teacher) + PRICE_BOOK_STUDENT_V1 (paper_pack_3/5/10). v1 frozen; add v2.ts for changes. Orders snapshot the active version."
     defined_in: packages/contracts/src/price-book/v1.ts
     consumers:
       - module: apps/web create-order (Block 32)
@@ -1387,3 +1391,55 @@ surfaces:
         critical: true
       - module: scripts/bootstrap-admin.ts (admin_create_admin_user)
         critical: false
+
+  "api:POST /api/v1/self-practice/sessions":
+    status: stable
+    description: "Student bearer + Idempotency-Key; body {session_type: trial|paid, subject, board, paper_type}. Trial -> create_trial_self_practice_session (atomic one-lifetime, has_used_trial); paid -> create_paid_self_practice_session (validate+link a usable paper_pack, no decrement). Both are service-role-only RPCs called via the service client with a JWT-verified student id. Response {session_id, session_type, papers_remaining_after (null for trial; projected current-1 for paid), status: setup}. Errors: TRIAL_ALREADY_USED 409, NO_PAPERS_REMAINING 409, FORBIDDEN 403 (non-student)."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/route.ts
+    consumers:
+      - module: student self-practice setup UI (Block 43)
+        critical: false
+
+  "api:POST /api/v1/self-practice/sessions/:id/upload-material":
+    status: stable
+    description: "Student bearer + Idempotency-Key; body {file_kind: question_paper|mark_scheme}. Records a server-derived prefix-checked storage path via student_record_self_practice_material then mints a signed upload URL for the private self-practice bucket. Response {session_id, file_kind, storage_path, status: uploaded, upload:{bucket,path,signed_url,token}}. Mirrors the Block 19 assignment upload pattern (path recorded before bytes)."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/upload-material/route.ts
+    consumers:
+      - module: student self-practice setup UI (Block 43)
+        critical: false
+
+  "api:POST /api/v1/self-practice/sessions/:id/start-setup":
+    status: stable
+    description: "Student bearer + Idempotency-Key. Verifies both PDFs are present (recorded path + best-effort storage existence) then student_start_self_practice_setup enqueues a self_practice_setup pgmq job. Response {session_id, status: processing} (202). Errors: SELF_PRACTICE_MATERIALS_INCOMPLETE 409, SELF_PRACTICE_SESSION_NOT_PENDING 409, FORBIDDEN 403."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/start-setup/route.ts
+    consumers:
+      - module: student self-practice setup UI (Block 43)
+        critical: false
+
+  "api:GET /api/v1/self-practice/sessions/:id":
+    status: stable
+    description: "Student bearer poll. RLS-scoped to the owner. Response {session_id, session_type, setup_status: pending|setup_complete|setup_failed, subject, board, paper_type, extracted_questions? (present only when setup_complete; STUDENT-SAFE — never mark schemes)}. 404 SELF_PRACTICE_SESSION_NOT_FOUND."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/route.ts
+    consumers:
+      - module: student self-practice setup UI (Block 43)
+        critical: false
+
+  "db:self_practice setup RPCs (031)":
+    status: stable
+    description: "SECURITY DEFINER RPCs. Service-role-only creates take p_student_id: create_trial_self_practice_session P3501, create_paid_self_practice_session P3502. Authenticated (current_student_id): student_record_self_practice_material (prefix/state checked) P3503, student_start_self_practice_setup (enqueues) P3503/P3507. Service-only worker: complete_self_practice_setup(session, extracted_questions, grading_snapshot, qp_meta, ms_meta) consumes one pack FOR UPDATE on success + upserts the service-only grading snapshot, idempotent, P3504/P3506; fail_self_practice_setup(session, error) P3504."
+    defined_in: supabase/migrations/031_self_practice_sessions.sql
+    consumers:
+      - module: apps/web self-practice handlers (Block 42)
+        critical: true
+      - module: apps/worker self-practice-setup-worker (Block 42)
+        critical: true
+      - module: Block 43 self-practice grading (reads self_practice_grading_snapshots)
+        critical: true
+
+  "queue:self_practice_setup (pgmq)":
+    status: stable
+    description: "Async extraction queue. Producer: student_start_self_practice_setup (payload {session_id, student_id, funding_type}). Consumer: apps/worker/src/self-practice-setup-worker runs extractMaterials() (real Mistral OCR + local segmenters + QP-reference cutter, env-gated fakes), then complete/fail_self_practice_setup. VT 300s, MAX_READ_CT 3."
+    defined_in: supabase/migrations/031_self_practice_sessions.sql
+    consumers:
+      - module: apps/worker self-practice-setup-worker (Block 42)
+        critical: true

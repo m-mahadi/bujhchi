@@ -2205,6 +2205,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "fulfillments_paper_pack_id_fkey"
+            columns: ["paper_pack_id"]
+            isOneToOne: false
+            referencedRelation: "paper_packs"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "fulfillments_purchase_order_id_fkey"
             columns: ["purchase_order_id"]
             isOneToOne: true
@@ -2465,6 +2472,60 @@ export type Database = {
           user_type?: string
         }
         Relationships: []
+      }
+      paper_packs: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          papers_purchased: number
+          papers_remaining: number
+          purchase_order_id: string | null
+          purchased_at: string
+          status: string
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          papers_purchased: number
+          papers_remaining: number
+          purchase_order_id?: string | null
+          purchased_at?: string
+          status?: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          papers_purchased?: number
+          papers_remaining?: number
+          purchase_order_id?: string | null
+          purchased_at?: string
+          status?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paper_packs_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "paper_packs_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payment_attempts: {
         Row: {
@@ -2768,6 +2829,119 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      self_practice_grading_snapshots: {
+        Row: {
+          created_at: string
+          per_question: Json
+          self_practice_session_id: string
+        }
+        Insert: {
+          created_at?: string
+          per_question: Json
+          self_practice_session_id: string
+        }
+        Update: {
+          created_at?: string
+          per_question?: Json
+          self_practice_session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_practice_grading_snapshots_self_practice_session_id_fkey"
+            columns: ["self_practice_session_id"]
+            isOneToOne: true
+            referencedRelation: "self_practice_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_practice_sessions: {
+        Row: {
+          board: string | null
+          created_at: string
+          extracted_questions: Json
+          funding_type: string
+          id: string
+          ms_file_size_bytes: number | null
+          ms_sha256: string | null
+          ms_storage_path: string | null
+          paper_code: string | null
+          paper_pack_id: string | null
+          paper_session: string | null
+          qp_file_size_bytes: number | null
+          qp_sha256: string | null
+          qp_storage_path: string | null
+          setup_completed_at: string | null
+          setup_error: Json | null
+          setup_status: string
+          status: string
+          student_id: string
+          subject: string | null
+          updated_at: string
+        }
+        Insert: {
+          board?: string | null
+          created_at?: string
+          extracted_questions?: Json
+          funding_type: string
+          id?: string
+          ms_file_size_bytes?: number | null
+          ms_sha256?: string | null
+          ms_storage_path?: string | null
+          paper_code?: string | null
+          paper_pack_id?: string | null
+          paper_session?: string | null
+          qp_file_size_bytes?: number | null
+          qp_sha256?: string | null
+          qp_storage_path?: string | null
+          setup_completed_at?: string | null
+          setup_error?: Json | null
+          setup_status?: string
+          status?: string
+          student_id: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Update: {
+          board?: string | null
+          created_at?: string
+          extracted_questions?: Json
+          funding_type?: string
+          id?: string
+          ms_file_size_bytes?: number | null
+          ms_sha256?: string | null
+          ms_storage_path?: string | null
+          paper_code?: string | null
+          paper_pack_id?: string | null
+          paper_session?: string | null
+          qp_file_size_bytes?: number | null
+          qp_sha256?: string | null
+          qp_storage_path?: string | null
+          setup_completed_at?: string | null
+          setup_error?: Json | null
+          setup_status?: string
+          status?: string
+          student_id?: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_practice_sessions_paper_pack_id_fkey"
+            columns: ["paper_pack_id"]
+            isOneToOne: false
+            referencedRelation: "paper_packs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_sessions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       students: {
         Row: {
@@ -3362,6 +3536,34 @@ export type Database = {
           teacher_id: string
         }[]
       }
+      complete_self_practice_setup: {
+        Args: {
+          p_extracted_questions: Json
+          p_grading_snapshot: Json
+          p_ms_meta?: Json
+          p_qp_meta?: Json
+          p_session_id: string
+        }
+        Returns: {
+          papers_remaining_after: number
+          session_id: string
+          setup_status: string
+        }[]
+      }
+      create_paid_self_practice_session: {
+        Args: {
+          p_board: string
+          p_paper_type: string
+          p_student_id: string
+          p_subject: string
+        }
+        Returns: {
+          funding_type: string
+          papers_remaining_after: number
+          session_id: string
+          setup_status: string
+        }[]
+      }
       create_signup_identity: {
         Args: {
           p_auth_user_id: string
@@ -3373,6 +3575,20 @@ export type Database = {
           email: string
           profile_id: string
           role: string
+        }[]
+      }
+      create_trial_self_practice_session: {
+        Args: {
+          p_board: string
+          p_paper_type: string
+          p_student_id: string
+          p_subject: string
+        }
+        Returns: {
+          funding_type: string
+          papers_remaining_after: number
+          session_id: string
+          setup_status: string
         }[]
       }
       dead_letter_grading_job: {
@@ -3432,6 +3648,13 @@ export type Database = {
       enqueue_run_completed_event: {
         Args: { p_message: Json }
         Returns: number
+      }
+      fail_self_practice_setup: {
+        Args: { p_error?: Json; p_session_id: string }
+        Returns: {
+          session_id: string
+          setup_status: string
+        }[]
       }
       fulfill_sslcommerz_webhook: {
         Args: {
@@ -3557,12 +3780,33 @@ export type Database = {
           teacher_name: string
         }[]
       }
+      student_record_self_practice_material: {
+        Args: {
+          p_file_kind: string
+          p_session_id: string
+          p_storage_path: string
+        }
+        Returns: {
+          file_kind: string
+          session_id: string
+          status: string
+          storage_path: string
+        }[]
+      }
       student_reopen_submission: {
         Args: { p_submission_id: string }
         Returns: {
           reopen_count: number
           status: string
           submission_id: string
+        }[]
+      }
+      student_start_self_practice_setup: {
+        Args: { p_session_id: string }
+        Returns: {
+          pgmq_msg_id: number
+          session_id: string
+          setup_status: string
         }[]
       }
       student_submit_submission: {

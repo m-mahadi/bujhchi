@@ -22,37 +22,66 @@ export const TEACHER_PRODUCT_TYPES: readonly TeacherProductType[] = [
   "topup_5000",
 ] as const;
 
+// Block 41 — student paper packs (3/5/10 papers). Bought via the same order/
+// checkout endpoints; fulfillment creates a paper_packs row instead of a credit lot.
+export type StudentProductType =
+  | "paper_pack_3"
+  | "paper_pack_5"
+  | "paper_pack_10";
+
+export const STUDENT_PRODUCT_TYPES: readonly StudentProductType[] = [
+  "paper_pack_3",
+  "paper_pack_5",
+  "paper_pack_10",
+] as const;
+
+export type ProductType = TeacherProductType | StudentProductType;
+
 // Maps the granular API product_type onto the coarse purchase_orders.purchase_type
 // CHECK domain ('teacher_plan' | 'teacher_topup' | 'student_paper_pack').
 export type TeacherPurchaseType = "teacher_plan" | "teacher_topup";
+export type StudentPurchaseType = "student_paper_pack";
+export type PurchaseType = TeacherPurchaseType | StudentPurchaseType;
+
+// Who paid for a paper pack. Only meaningful for paper packs; 'external' still
+// leaves the student as the beneficiary (Block 41 records it, no distinct behavior).
+export type PayerType = "self" | "external";
 
 export type OrderChannel = "web" | "android_app" | "ios_app";
 
-// Frozen at creation time into purchase_orders.item_snapshot. Fulfillment (Block 33)
-// must read pricing/credits/validity from this snapshot, never from live config.
+// Frozen at creation time into purchase_orders.item_snapshot. Fulfillment (Block 33/41)
+// must read pricing/credits/validity/papers from this snapshot, never from live config.
 export interface OrderItemSnapshot {
   price_book_version: string;
-  product_type: TeacherProductType;
-  purchase_type: TeacherPurchaseType;
+  product_type: ProductType;
+  purchase_type: PurchaseType;
   list_price_paisa: number;
   discount_amount_paisa: number;
   net_price_paisa: number;
   granted_credits: number;
   validity_days: number;
+  /** Set for paper packs (N papers); absent for teacher products. */
+  papers_total?: number;
+  /** Set for paper packs; absent for teacher products. */
+  payer_type?: PayerType;
   channel: OrderChannel;
 }
 
 export interface CreateOrderRequest {
-  product_type: TeacherProductType;
+  product_type: ProductType;
+  /** Paper-pack only; default 'self'. Validated when present, ignored for teacher products. */
+  payer_type?: PayerType;
 }
 
 export interface CreateOrderResponse {
   order_id: string;
-  product_type: TeacherProductType;
+  product_type: ProductType;
   amount_paisa: number;
   currency: "BDT";
   price_book_version: string;
   granted_credits: number;
+  /** N for paper packs, null for teacher products. */
+  papers_total: number | null;
   validity_days: number;
   validity_window_days: number | null;
   discount_code: string | null;
@@ -69,15 +98,17 @@ export interface CheckoutInitiatedResponse {
 
 // product_type is parsed as a free string (not a zod enum) so an unknown value
 // resolves to a domain-specific INVALID_PRODUCT_TYPE at the price-book lookup,
-// rather than a generic VALIDATION_FAILED. `.strip()` drops any tampered amount
-// fields a client might attach.
+// rather than a generic VALIDATION_FAILED. payer_type, when present, must be a
+// valid enum (a bad value -> VALIDATION_FAILED). `.strip()` drops any tampered
+// amount fields a client might attach.
 export type CreateOrderParseResult =
-  | { success: true; data: { product_type: string } }
+  | { success: true; data: { product_type: string; payer_type?: PayerType } }
   | { success: false; details: FieldError[] };
 
 const createOrderSchema = z
   .object({
     product_type: z.string().min(1).max(64),
+    payer_type: z.enum(["self", "external"]).optional(),
   })
   .strip();
 
@@ -99,4 +130,22 @@ export function parseCreateOrderRequest(input: unknown): CreateOrderParseResult 
 
 export function isTeacherProductType(value: string): value is TeacherProductType {
   return (TEACHER_PRODUCT_TYPES as readonly string[]).includes(value);
+}
+
+export function isStudentProductType(value: string): value is StudentProductType {
+  return (STUDENT_PRODUCT_TYPES as readonly string[]).includes(value);
+}
+
+// Which role a product belongs to. Accepts either the granular product_type or
+// the coarse purchase_type so callers can role-gate from whichever they hold.
+export function productBeneficiaryRole(
+  value: ProductType | PurchaseType,
+): "teacher" | "student" {
+  if (
+    value === "student_paper_pack" ||
+    (STUDENT_PRODUCT_TYPES as readonly string[]).includes(value)
+  ) {
+    return "student";
+  }
+  return "teacher";
 }

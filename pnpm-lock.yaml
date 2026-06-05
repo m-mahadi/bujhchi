@@ -133,6 +133,9 @@ importers:
       '@bujhchi/grading':
         specifier: workspace:*
         version: link:../../packages/grading
+      '@bujhchi/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
       '@bujhchi/types':
         specifier: workspace:*
         version: link:../../packages/types

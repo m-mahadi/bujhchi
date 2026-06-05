@@ -1478,7 +1478,7 @@ interface SelfPracticeUploadResponse {
 }
 ```
 
-Trial: enforce one lifetime per student (`students.has_used_trial`). Paid: decrement `papers_remaining` in the same transaction. Reuse Block 20's question extractor — same function.
+Trial: enforce one lifetime per student (`students.has_used_trial`). Paid: one paper is consumed when **setup succeeds** (the setup worker decrements `papers_remaining` `FOR UPDATE` in `complete_self_practice_setup`), per design doc 11 §10 — create only validates/links a usable pack and projects `papers_remaining_after = papers_remaining - 1`. Reuse Block 20's question extractor — same `extractMaterials()` function (run asynchronously by the self-practice setup worker).
 
 **Done when:** trial works exactly once per student; paid session consumes one paper atomically; uploaded PDFs are private; extracted questions appear before grading begins.
 

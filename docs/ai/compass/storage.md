@@ -46,6 +46,21 @@ students/{student_id}/answers/{submission_answer_id}/{answer_upload_id}/{page_or
 
 Storage bucket configuration for answer images lives in migration `021_answer_upload.sql`. Assignment-material buckets remain migration `018`.
 
+**Block 42 buckets** (private, no anon/authenticated object policies — signed URLs only):
+
+| Bucket | Purpose | MIME | Size limit |
+|--------|---------|------|------------|
+| `self-practice-question-papers` | Student-uploaded self-practice question paper PDFs | `application/pdf` only | 20 MiB |
+| `self-practice-mark-schemes` | Student-uploaded self-practice mark scheme PDFs | `application/pdf` only | 20 MiB |
+
+Self-practice material object keys are server-derived and prefix-checked by `student_record_self_practice_material`:
+
+```text
+students/{student_id}/self-practice/{session_id}/{question-paper|mark-scheme}/{uuid}.pdf
+```
+
+Derived per-question context for self-practice does NOT cut mini PDFs (a student owns the whole paper): each extracted question references the original QP object with page pointers. Bucket configuration lives in migration `031_self_practice_sessions.sql`.
+
 ## public_surface
 
 - `POST /api/v1/assignments/:id/upload-material` — mints signed upload URL via service role after RPC records path (Block 19).
@@ -54,6 +69,8 @@ Storage bucket configuration for answer images lives in migration `021_answer_up
 - `POST /api/v1/uploads/:id/finalize` — marks the owned current answer upload complete; it does not create read URLs (Block 25).
 - Private buckets `assignment-question-papers`, `assignment-mark-schemes` (Block 19).
 - Private bucket `answer-images` (Block 25).
+- `POST /api/v1/self-practice/sessions/:id/upload-material` — mints a signed upload URL for the private self-practice buckets after `student_record_self_practice_material` records the path (Block 42).
+- Private buckets `self-practice-question-papers`, `self-practice-mark-schemes` (Block 42).
 - `packages/domain/src/assignments/index.ts` — `extractMaterials()` consumes QP/MS storage paths through injected server-side OCR/loader ports and receives per-question mini-PDF descriptors from an injected QP-only cutter (Block 20). The domain function never fetches Storage bytes directly.
 - `packages/domain/src/storage/index.ts` — no verified domain symbols yet (placeholder).
 - `packages/integrations/src/storage/` — storage provider adapter (not yet implemented).

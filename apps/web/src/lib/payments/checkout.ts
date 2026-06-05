@@ -6,7 +6,10 @@ import { getSslcommerzGateway } from "@bujhchi/integrations";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { errorResponse, getClientIp, jsonResponse, requestContext } from "../api/http";
-import { requireBearerTeacherSession } from "../api/require-bearer-session";
+import {
+  requireBearerStudentSession,
+  requireBearerTeacherSession,
+} from "../api/require-bearer-session";
 import type { RateLimitResult } from "../api/rate-limit";
 import { checkRateLimit } from "../api/rate-limit";
 import { createServiceSupabaseClient } from "../api/supabase";
@@ -15,6 +18,23 @@ type Client = SupabaseClient<Database>;
 
 const CHECKOUT_LIMIT = 30;
 const RATE_WINDOW_MS = 60_000;
+
+type ActiveCaller =
+  | { role: "teacher"; teacherId: string }
+  | { role: "student"; studentId: string };
+
+// Resolve an active teacher OR active student bearer session for checkout.
+async function resolveActiveCaller(request: Request): Promise<ActiveCaller | null> {
+  const teacher = await requireBearerTeacherSession(request, ["teacher"]);
+  if (teacher.ok) {
+    return { role: "teacher", teacherId: teacher.teacherId };
+  }
+  const student = await requireBearerStudentSession(request);
+  if (student.ok) {
+    return { role: "student", studentId: student.studentId };
+  }
+  return null;
+}
 
 function appBaseUrl(): string {
   return (
@@ -61,12 +81,13 @@ async function handleCheckoutRequest(
     );
   }
 
-  const auth = await requireBearerTeacherSession(request, ["teacher"]);
-  if (!auth.ok) {
+  // Either an active teacher or an active student may check out their own order.
+  const caller = await resolveActiveCaller(request);
+  if (!caller) {
     return errorResponse(
-      auth.reason === "forbidden" ? "FORBIDDEN" : "UNAUTHORIZED",
-      auth.reason === "forbidden" ? "Only teachers can initiate checkout." : "Authentication is required.",
-      auth.reason === "forbidden" ? 403 : 401,
+      "UNAUTHORIZED",
+      "Authentication is required.",
+      401,
       requestId,
       rateLimit,
     );
@@ -75,7 +96,7 @@ async function handleCheckoutRequest(
   const service = createServiceSupabaseClient();
   const order = await service
     .from("purchase_orders")
-    .select("id, teacher_id, status, expires_at, amount_paisa, item_snapshot")
+    .select("id, teacher_id, student_id, status, expires_at, amount_paisa, item_snapshot")
     .eq("id", orderId)
     .maybeSingle();
   if (order.error) {
@@ -84,8 +105,12 @@ async function handleCheckoutRequest(
   if (!order.data) {
     return errorResponse("ORDER_NOT_FOUND", "Order not found.", 404, requestId, rateLimit);
   }
-  // Ownership: an order is only checkout-able by the teacher who owns it.
-  if (order.data.teacher_id !== auth.teacherId) {
+  // Ownership: an order is only checkout-able by the teacher/student who owns it.
+  const owns =
+    caller.role === "teacher"
+      ? order.data.teacher_id === caller.teacherId
+      : order.data.student_id === caller.studentId;
+  if (!owns) {
     return errorResponse("ORDER_FORBIDDEN", "You do not own this order.", 403, requestId, rateLimit);
   }
   const isExpired = order.data.expires_at != null && new Date(order.data.expires_at).getTime() <= Date.now();
@@ -99,13 +124,36 @@ async function handleCheckoutRequest(
     );
   }
 
-  const teacher = await service
-    .from("teachers")
-    .select("email, full_name, phone")
-    .eq("id", auth.teacherId)
-    .maybeSingle();
-  if (teacher.error) {
-    throw teacher.error;
+  // Gateway customer fields come from the owning caller's profile.
+  let customer: { name: string; email: string; phone: string };
+  if (caller.role === "student") {
+    const student = await service
+      .from("students")
+      .select("email, full_name, phone")
+      .eq("id", caller.studentId)
+      .maybeSingle();
+    if (student.error) {
+      throw student.error;
+    }
+    customer = {
+      name: student.data?.full_name ?? "Bujhchi Student",
+      email: student.data?.email ?? "student@bujhchi.app",
+      phone: student.data?.phone ?? "01700000000",
+    };
+  } else {
+    const teacher = await service
+      .from("teachers")
+      .select("email, full_name, phone")
+      .eq("id", caller.teacherId)
+      .maybeSingle();
+    if (teacher.error) {
+      throw teacher.error;
+    }
+    customer = {
+      name: teacher.data?.full_name ?? "Bujhchi Teacher",
+      email: teacher.data?.email ?? "teacher@bujhchi.app",
+      phone: teacher.data?.phone ?? "01700000000",
+    };
   }
 
   const result = await initiateCheckoutSession({
@@ -116,11 +164,7 @@ async function handleCheckoutRequest(
       amount_paisa: order.data.amount_paisa,
       item_snapshot: order.data.item_snapshot as unknown as OrderItemSnapshot,
     },
-    teacher: {
-      name: teacher.data?.full_name ?? "Bujhchi Teacher",
-      email: teacher.data?.email ?? "teacher@bujhchi.app",
-      phone: teacher.data?.phone ?? "01700000000",
-    },
+    teacher: customer,
     baseUrl: appBaseUrl(),
   });
 

@@ -1,10 +1,15 @@
 import type {
   CreateOrderResponse,
   OrderItemSnapshot,
-  TeacherProductType,
+  PayerType,
+  ProductType,
 } from "@bujhchi/contracts";
-import { parseCreateOrderRequest, resolvePriceBookEntry } from "@bujhchi/contracts";
-import type { Json } from "@bujhchi/db";
+import {
+  parseCreateOrderRequest,
+  productBeneficiaryRole,
+  resolvePriceBookEntry,
+} from "@bujhchi/contracts";
+import type { Database, Json } from "@bujhchi/db";
 
 import { errorResponse, getClientIp, jsonResponse, readJson, requestContext } from "../api/http";
 import {
@@ -13,21 +18,28 @@ import {
   getIdempotencyKey,
   hashRequestBody,
 } from "../api/idempotency";
-import { requireBearerTeacherSession } from "../api/require-bearer-session";
+import {
+  requireBearerStudentSession,
+  requireBearerTeacherSession,
+} from "../api/require-bearer-session";
 import type { RateLimitResult } from "../api/rate-limit";
 import { checkRateLimit } from "../api/rate-limit";
 import { createServiceSupabaseClient } from "../api/supabase";
 
 const CREATE_LIMIT = 30;
 const RATE_WINDOW_MS = 60_000;
-// Idempotency is scoped PER TEACHER. The request hash only covers {product_type}
-// (5 possible values), so a global scope would let two teachers using the same
-// Idempotency-Key string collide — the second would receive the first teacher's
-// order_id. Binding the scope to the authenticated teacher prevents cross-tenant
-// replay while preserving same-teacher idempotency.
+// Idempotency is scoped PER CALLER (teacher id or student id). The request hash
+// only covers {product_type, payer_type}, so a global scope would let two callers
+// using the same Idempotency-Key string collide. Binding the scope to the
+// authenticated caller prevents cross-tenant replay while preserving
+// same-caller idempotency.
 const SCOPE_PREFIX = "payments.orders.create";
-// Teacher checkout window: an order can initiate checkout for 30 minutes.
+// Checkout window: an order can initiate checkout for 30 minutes.
 const ORDER_TTL_MS = 30 * 60_000;
+
+type ActiveCaller =
+  | { role: "teacher"; userId: string; teacherId: string }
+  | { role: "student"; userId: string; studentId: string };
 
 export async function handleCreateOrder(request: Request): Promise<Response> {
   const context = requestContext(request);
@@ -38,6 +50,20 @@ export async function handleCreateOrder(request: Request): Promise<Response> {
   } catch {
     return errorResponse("INTERNAL_ERROR", "An unexpected error occurred.", 500, context.requestId, rateLimit);
   }
+}
+
+// Resolve an active teacher OR active student bearer session. Either role may
+// create orders (the product role gate decides which products each may buy).
+async function resolveActiveCaller(request: Request): Promise<ActiveCaller | null> {
+  const teacher = await requireBearerTeacherSession(request, ["teacher"]);
+  if (teacher.ok) {
+    return { role: "teacher", userId: teacher.userId, teacherId: teacher.teacherId };
+  }
+  const student = await requireBearerStudentSession(request);
+  if (student.ok) {
+    return { role: "student", userId: student.userId, studentId: student.studentId };
+  }
+  return null;
 }
 
 async function handleCreateOrderRequest(
@@ -57,12 +83,12 @@ async function handleCreateOrderRequest(
     );
   }
 
-  const auth = await requireBearerTeacherSession(request, ["teacher"]);
-  if (!auth.ok) {
+  const caller = await resolveActiveCaller(request);
+  if (!caller) {
     return errorResponse(
-      auth.reason === "forbidden" ? "FORBIDDEN" : "UNAUTHORIZED",
-      auth.reason === "forbidden" ? "Only teachers can create orders." : "Authentication is required.",
-      auth.reason === "forbidden" ? 403 : 401,
+      "UNAUTHORIZED",
+      "Authentication is required.",
+      401,
       requestId,
       rateLimit,
     );
@@ -93,8 +119,21 @@ async function handleCreateOrderRequest(
     );
   }
 
+  // Role gate: a caller may only buy products that belong to their role.
+  const requiredRole = productBeneficiaryRole(resolved.entry.purchase_type);
+  if (requiredRole !== caller.role) {
+    return errorResponse(
+      "PRODUCT_ROLE_FORBIDDEN",
+      "You cannot purchase this product.",
+      403,
+      requestId,
+      rateLimit,
+    );
+  }
+
   const service = createServiceSupabaseClient();
-  const scope = `${SCOPE_PREFIX}:${auth.teacherId}`;
+  const callerScopeId = caller.role === "teacher" ? caller.teacherId : caller.studentId;
+  const scope = `${SCOPE_PREFIX}:${callerScopeId}`;
   const requestHash = hashRequestBody(parsed.data);
   const idempotencyKey = getIdempotencyKey(request);
   const idempotency = await beginIdempotentRequest(service, scope, idempotencyKey, requestHash);
@@ -107,36 +146,99 @@ async function handleCreateOrderRequest(
     return jsonResponse(idempotency.responseBody, idempotency.responseStatus, requestId, rateLimit);
   }
 
-  const teacher = await service
-    .from("teachers")
-    .select("email, full_name")
-    .eq("id", auth.teacherId)
-    .maybeSingle();
-  if (teacher.error) {
-    throw teacher.error;
-  }
-
   const { entry, version } = resolved;
-  const productType = entry.product_type as TeacherProductType;
-  const snapshot: OrderItemSnapshot = {
-    price_book_version: version,
-    product_type: productType,
-    purchase_type: entry.purchase_type,
-    list_price_paisa: entry.list_price_paisa,
-    discount_amount_paisa: 0,
-    net_price_paisa: entry.list_price_paisa,
-    granted_credits: entry.granted_credits,
-    validity_days: entry.validity_days,
-    channel: "web",
-  };
+  const productType = entry.product_type as ProductType;
   const expiresAt = new Date(Date.now() + ORDER_TTL_MS).toISOString();
 
-  const inserted = await service
-    .from("purchase_orders")
-    .insert({
-      beneficiary_auth_user_id: auth.userId,
+  type PurchaseOrderInsert = Database["public"]["Tables"]["purchase_orders"]["Insert"];
+  let snapshot: OrderItemSnapshot;
+  let orderRow: PurchaseOrderInsert;
+
+  if (caller.role === "student") {
+    const student = await service
+      .from("students")
+      .select("email, full_name")
+      .eq("id", caller.studentId)
+      .maybeSingle();
+    if (student.error) {
+      throw student.error;
+    }
+    // External payer is recorded in the snapshot but never changes the
+    // beneficiary: the student remains the beneficiary and the payer fields
+    // carry the student profile in Block 41.
+    const payerType: PayerType = parsed.data.payer_type ?? "self";
+    // Money-at-risk invariant: a student paper-pack price-book entry MUST carry a
+    // positive integer papers_total and a positive validity_days. If a future
+    // entry omits/zeroes either, an order with papers_total=0 could be paid and
+    // then fail webhook fulfillment (P3301 rollback -> captured money, no pack).
+    // Fail fast BEFORE any order row or payment exists — this is a server/config
+    // invariant violation, not caller fault → 500 INTERNAL_ERROR.
+    const papersTotal = entry.papers_total;
+    if (
+      typeof papersTotal !== "number" ||
+      !Number.isInteger(papersTotal) ||
+      papersTotal <= 0 ||
+      typeof entry.validity_days !== "number" ||
+      entry.validity_days <= 0
+    ) {
+      const body = errorBody(
+        "INTERNAL_ERROR",
+        "Could not create the order.",
+        requestId,
+      );
+      await finishIdempotentRequest(service, scope, idempotencyKey, "failed", 500, body);
+      return jsonResponse(body, 500, requestId, rateLimit);
+    }
+    snapshot = {
+      price_book_version: version,
+      product_type: productType,
+      purchase_type: entry.purchase_type,
+      list_price_paisa: entry.list_price_paisa,
+      discount_amount_paisa: 0,
+      net_price_paisa: entry.list_price_paisa,
+      granted_credits: 0,
+      validity_days: entry.validity_days,
+      papers_total: papersTotal,
+      payer_type: payerType,
+      channel: "web",
+    };
+    orderRow = {
+      beneficiary_auth_user_id: caller.userId,
+      beneficiary_type: "student",
+      student_id: caller.studentId,
+      purchase_type: entry.purchase_type,
+      item_snapshot: snapshot as unknown as Json,
+      amount_paisa: entry.list_price_paisa,
+      currency: "BDT",
+      status: "pending",
+      expires_at: expiresAt,
+      payer_email: student.data?.email ?? null,
+      payer_name: student.data?.full_name ?? null,
+    };
+  } else {
+    const teacher = await service
+      .from("teachers")
+      .select("email, full_name")
+      .eq("id", caller.teacherId)
+      .maybeSingle();
+    if (teacher.error) {
+      throw teacher.error;
+    }
+    snapshot = {
+      price_book_version: version,
+      product_type: productType,
+      purchase_type: entry.purchase_type,
+      list_price_paisa: entry.list_price_paisa,
+      discount_amount_paisa: 0,
+      net_price_paisa: entry.list_price_paisa,
+      granted_credits: entry.granted_credits,
+      validity_days: entry.validity_days,
+      channel: "web",
+    };
+    orderRow = {
+      beneficiary_auth_user_id: caller.userId,
       beneficiary_type: "teacher",
-      teacher_id: auth.teacherId,
+      teacher_id: caller.teacherId,
       purchase_type: entry.purchase_type,
       item_snapshot: snapshot as unknown as Json,
       amount_paisa: entry.list_price_paisa,
@@ -145,7 +247,12 @@ async function handleCreateOrderRequest(
       expires_at: expiresAt,
       payer_email: teacher.data?.email ?? null,
       payer_name: teacher.data?.full_name ?? null,
-    })
+    };
+  }
+
+  const inserted = await service
+    .from("purchase_orders")
+    .insert(orderRow)
     .select("id, expires_at")
     .single();
 
@@ -155,13 +262,17 @@ async function handleCreateOrderRequest(
     return jsonResponse(body, 500, requestId, rateLimit);
   }
 
+  const papersTotal = caller.role === "student" ? entry.papers_total ?? null : null;
+  const grantedCredits = caller.role === "student" ? 0 : entry.granted_credits;
+
   const responseBody: CreateOrderResponse = {
     order_id: inserted.data.id,
     product_type: productType,
     amount_paisa: entry.list_price_paisa,
     currency: "BDT",
     price_book_version: version,
-    granted_credits: entry.granted_credits,
+    granted_credits: grantedCredits,
+    papers_total: papersTotal,
     validity_days: entry.validity_days,
     validity_window_days: entry.validity_days,
     discount_code: null,
