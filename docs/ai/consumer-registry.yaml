@@ -1443,3 +1443,77 @@ surfaces:
     consumers:
       - module: apps/worker self-practice-setup-worker (Block 42)
         critical: true
+
+  "api:POST /api/v1/self-practice/sessions/:id/answers/initiate":
+    status: stable
+    description: "Student bearer + Idempotency-Key; body {question_number, page_count (1-10)}. student_initiate_self_practice_answer_upload supersedes the current upload and creates a fresh upload + per-page answer-image rows for a question present in the session's student-safe extracted_questions; mints a signed upload URL per page. Response {self_practice_answer_id, answer_upload_id, upload_urls:[{page_index, signed_upload_url, answer_upload_image_id}]}. Errors: SELF_PRACTICE_SESSION_NOT_READY 409, SELF_PRACTICE_QUESTION_NOT_FOUND 404, FORBIDDEN 403."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/answers/initiate/route.ts
+    consumers:
+      - module: apps/mobile uploadSelfPracticeAnswer (Block 43)
+        critical: false
+
+  "api:POST /api/v1/self-practice/sessions/:id/answers/:answerUploadId/finalize":
+    status: stable
+    description: "Student bearer + Idempotency-Key; body {answer_upload_id (must match path), pages_uploaded}. student_finalize_self_practice_answer_upload marks the owned current upload uploaded, flips the answer to uploaded, and enqueues exactly one self_practice_grading_jobs job (idempotent on replay). Response {answer_upload_id, status: uploaded}. Errors: FORBIDDEN 403, VALIDATION_FAILED 400."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/answers/[answerUploadId]/finalize/route.ts
+    consumers:
+      - module: apps/mobile uploadSelfPracticeAnswer (Block 43)
+        critical: false
+
+  "api:GET /api/v1/self-practice/sessions/:id/results":
+    status: stable
+    description: "Student bearer. RLS-scoped to the owner. Response {session_id, results:[{question_number, status, awarded_marks, max_marks, student_feedback (released only), tags, results_released_at}]}. A self-practice grade is released immediately on grading. 404 SELF_PRACTICE_SESSION_NOT_FOUND."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/results/route.ts
+    consumers:
+      - module: apps/mobile fetchSelfPracticeResults (Block 43)
+        critical: false
+
+  "api:POST /api/v1/self-practice/sessions/:id/share":
+    status: stable
+    description: "Student bearer; body {teacher_id}. share_self_practice_session grants a connected teacher (locked rule: any enrollment with joined_at and not removed-with-access-revoked on a batch the teacher owns) read access; reactivates a revoked share. Response {result_share_id, is_active: true} (201). Errors: SELF_PRACTICE_TEACHER_NOT_CONNECTED 403, FORBIDDEN 403."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/share/route.ts
+    consumers:
+      - module: student self-practice results UI (Block 43/44)
+        critical: false
+
+  "api:DELETE /api/v1/self-practice/sessions/:id/shares/:teacher_id":
+    status: stable
+    description: "Student bearer. revoke_self_practice_session_share flips the share is_active=false + revoked_at. After revoke the teacher's RLS reads return zero rows. Response {result_share_id, is_active: false, revoked_at}. Errors: SELF_PRACTICE_SHARE_NOT_FOUND 404, FORBIDDEN 403."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/shares/[teacherId]/route.ts
+    consumers:
+      - module: student self-practice results UI (Block 43/44)
+        critical: false
+
+  "api:GET /api/v1/self-practice/sessions/:id/shared-results":
+    status: stable
+    description: "Teacher bearer (role teacher only). Reads self_practice_answers + self_practice_grade_results via the teacher's own client; RLS returns rows only while an active share points at this teacher. The mark scheme (service-only self_practice_grading_snapshots) is never readable. Same per-question result shape as the student results endpoint."
+    defined_in: apps/web/src/app/api/v1/self-practice/sessions/[id]/shared-results/route.ts
+    consumers:
+      - module: teacher shared self-practice results UI (Block 44)
+        critical: false
+
+  "db:self_practice grading RPCs (032)":
+    status: stable
+    description: "SECURITY DEFINER. Authenticated (current_student_id): student_initiate_self_practice_answer_upload(session, question_number, page_count) P3601/P3602/P3603, student_finalize_self_practice_answer_upload(answer_upload_id, pages_uploaded). Service-only worker: load_self_practice_grading_context(answer_upload_id) P3604 (student-safe question + worker-only mark scheme + image paths), complete_self_practice_grading_job(...) P3605/P3606 (persists + results_released_at=now() immediately, idempotent), dead_letter_self_practice_grading_job(answer_upload_id, reason), enqueue_self_practice_grading_dead_letter(message)."
+    defined_in: supabase/migrations/032_self_practice_grading.sql
+    consumers:
+      - module: apps/web self-practice answer handlers (Block 43)
+        critical: true
+      - module: apps/worker self-practice-grading-worker (Block 43)
+        critical: true
+
+  "queue:self_practice_grading_jobs (pgmq)":
+    status: stable
+    description: "Per-answer grading queue. Producer: student_finalize_self_practice_answer_upload (payload {job_type, self_practice_session_id, self_practice_answer_id, answer_upload_id, student_id}). Consumer: apps/worker/src/self-practice-grading-worker (reuses Block 28 grader + image fetcher; default fakeGrade), then complete/dead_letter_self_practice_grading_job. Dead-letters to self_practice_grading_jobs_dead_letters. VT 300s, MAX_READ_CT 3."
+    defined_in: supabase/migrations/032_self_practice_grading.sql
+    consumers:
+      - module: apps/worker self-practice-grading-worker (Block 43)
+        critical: true
+
+  "db:self_practice result-share RPCs (033)":
+    status: stable
+    description: "SECURITY DEFINER, authenticated (current_student_id): share_self_practice_session(session, teacher) (eligibility = connected-teacher rule; upsert/reactivate; P3702 if not connected), revoke_self_practice_session_share(session, teacher) (P3703 if none). Migration 033 also adds teacher RLS read policies on self_practice_grade_results + self_practice_answers gated on an active share."
+    defined_in: supabase/migrations/033_self_practice_result_shares.sql
+    consumers:
+      - module: apps/web self-practice sharing handlers (Block 44)
+        critical: true

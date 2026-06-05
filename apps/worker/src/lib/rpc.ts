@@ -54,6 +54,29 @@ type DeadLetterGradingJobRow = {
   completed_at: string | null;
 };
 
+type LoadSelfPracticeGradingContextRow = {
+  actionable: boolean;
+  self_practice_session_id: string | null;
+  self_practice_answer_id: string | null;
+  student_id: string | null;
+  question_number: string | null;
+  question_text: string | null;
+  question_max_marks: number | null;
+  mark_scheme_text: string | null;
+  image_paths: { page_order: number; storage_path: string }[] | null;
+};
+
+type CompleteSelfPracticeGradingJobRow = {
+  outcome: string;
+  answer_status: string;
+  released: boolean;
+};
+
+type DeadLetterSelfPracticeGradingJobRow = {
+  outcome: string;
+  answer_status: string;
+};
+
 type WorkerRpcClient = SupabaseClient<Database> & {
   rpc(
     fn: "backfill_enrollment_submissions",
@@ -120,6 +143,34 @@ type WorkerRpcClient = SupabaseClient<Database> & {
   ): Promise<{ data: number | null; error: { message: string; code?: string } | null }>;
   rpc(
     fn: "enqueue_grading_job_dead_letter",
+    args: { p_message: Json },
+  ): Promise<{ data: number | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "load_self_practice_grading_context",
+    args: { p_answer_upload_id: string },
+  ): Promise<{ data: LoadSelfPracticeGradingContextRow[] | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "complete_self_practice_grading_job",
+    args: {
+      p_answer_upload_id: string;
+      p_outcome_type: string;
+      p_marks_awarded: number;
+      p_student_feedback: string;
+      p_teacher_feedback: string;
+      p_tags: Json;
+      p_subpart_breakdown: Json;
+      p_raw_model_output: Json;
+      p_confidence_score: number | null;
+      p_prompt_version: string;
+      p_model_id: string;
+    },
+  ): Promise<{ data: CompleteSelfPracticeGradingJobRow[] | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "dead_letter_self_practice_grading_job",
+    args: { p_answer_upload_id: string; p_reason?: string | null },
+  ): Promise<{ data: DeadLetterSelfPracticeGradingJobRow[] | null; error: { message: string; code?: string } | null }>;
+  rpc(
+    fn: "enqueue_self_practice_grading_dead_letter",
     args: { p_message: Json },
   ): Promise<{ data: number | null; error: { message: string; code?: string } | null }>;
 };

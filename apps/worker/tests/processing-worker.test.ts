@@ -661,6 +661,16 @@ describe("processing worker", () => {
     expect(autoClose.error).toBeNull();
     expect(autoClose.data).toBe(1);
 
+    // auto_close stamps closed_at = now() (real DB time). start_batch_processing_run
+    // enforces its own 60s grace window against the DB clock, which the injected
+    // `now` below cannot move — so backdate closed_at past the grace window so the
+    // run can actually start. The injected `now` still clears the worker's JS-side
+    // grace check (the queued event carries the fresh closed_at).
+    await service
+      .from("assignment_deliveries")
+      .update({ closed_at: new Date(Date.now() - 2 * 60 * 1000).toISOString() })
+      .eq("id", delivery.id);
+
     const summary = await runProcessingWorkerOnce({
       supabase: service,
       creditChecker: async () => "insufficient",

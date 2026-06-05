@@ -70,3 +70,65 @@ export async function apiGet<T>(path: string, deps: ApiRequestDeps = {}): Promis
     typeof envelope.error?.message === "string" ? envelope.error.message : FALLBACK_ERROR;
   return { ok: false, code, message };
 }
+
+/**
+ * Authenticated POST against the web API. Mirrors {@link apiGet}: returns a
+ * discriminated result instead of throwing, attaches the bearer token, and
+ * sends an `Idempotency-Key` when one is supplied (the web API requires it on
+ * state-changing self-practice POSTs).
+ */
+export async function apiPost<T>(
+  path: string,
+  options: { body?: unknown; idempotencyKey?: string } = {},
+  deps: ApiRequestDeps = {},
+): Promise<ApiResult<T>> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const getToken = deps.getToken ?? getAccessToken;
+  const baseUrl = deps.baseUrl ?? getApiBaseUrl();
+
+  const token = await getToken();
+  if (!token) {
+    return { ok: false, code: "UNAUTHORIZED", message: "Please sign in again." };
+  }
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+  if (options.idempotencyKey) {
+    headers["Idempotency-Key"] = options.idempotencyKey;
+  }
+
+  let response: Response;
+  try {
+    response = await fetchImpl(`${baseUrl}${path}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(options.body ?? {}),
+    });
+  } catch {
+    return {
+      ok: false,
+      code: "NETWORK_ERROR",
+      message: "Couldn't reach the server. Check your connection and try again.",
+    };
+  }
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (response.ok) {
+    return { ok: true, data: body as T };
+  }
+
+  const envelope = (body ?? {}) as ApiErrorEnvelope;
+  const code = typeof envelope.error?.code === "string" ? envelope.error.code : "REQUEST_FAILED";
+  const message =
+    typeof envelope.error?.message === "string" ? envelope.error.message : FALLBACK_ERROR;
+  return { ok: false, code, message };
+}

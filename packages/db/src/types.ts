@@ -2830,6 +2830,286 @@ export type Database = {
         }
         Relationships: []
       }
+      self_practice_answer_images: {
+        Row: {
+          created_at: string
+          file_size_bytes: number | null
+          id: string
+          mime_type: string | null
+          page_order: number
+          self_practice_answer_upload_id: string
+          sha256: string | null
+          storage_path: string
+          student_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_size_bytes?: number | null
+          id?: string
+          mime_type?: string | null
+          page_order?: number
+          self_practice_answer_upload_id: string
+          sha256?: string | null
+          storage_path: string
+          student_id: string
+        }
+        Update: {
+          created_at?: string
+          file_size_bytes?: number | null
+          id?: string
+          mime_type?: string | null
+          page_order?: number
+          self_practice_answer_upload_id?: string
+          sha256?: string | null
+          storage_path?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_practice_answer_images_self_practice_answer_upload_id_fkey"
+            columns: ["self_practice_answer_upload_id"]
+            isOneToOne: false
+            referencedRelation: "self_practice_answer_uploads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_answer_images_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_practice_answer_uploads: {
+        Row: {
+          created_at: string
+          grading_enqueued_at: string | null
+          id: string
+          is_current: boolean
+          outcome_message: string | null
+          outcome_type: string | null
+          self_practice_answer_id: string
+          self_practice_session_id: string
+          student_id: string
+          updated_at: string
+          uploaded_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          grading_enqueued_at?: string | null
+          id?: string
+          is_current?: boolean
+          outcome_message?: string | null
+          outcome_type?: string | null
+          self_practice_answer_id: string
+          self_practice_session_id: string
+          student_id: string
+          updated_at?: string
+          uploaded_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          grading_enqueued_at?: string | null
+          id?: string
+          is_current?: boolean
+          outcome_message?: string | null
+          outcome_type?: string | null
+          self_practice_answer_id?: string
+          self_practice_session_id?: string
+          student_id?: string
+          updated_at?: string
+          uploaded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_practice_answer_uploads_self_practice_answer_id_fkey"
+            columns: ["self_practice_answer_id"]
+            isOneToOne: false
+            referencedRelation: "self_practice_answers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_answer_uploads_self_practice_session_id_fkey"
+            columns: ["self_practice_session_id"]
+            isOneToOne: false
+            referencedRelation: "self_practice_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_answer_uploads_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_practice_answers: {
+        Row: {
+          awarded_marks: number | null
+          created_at: string
+          id: string
+          max_marks: number
+          question_number: string
+          resolved_at: string | null
+          self_practice_session_id: string
+          status: string
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          awarded_marks?: number | null
+          created_at?: string
+          id?: string
+          max_marks: number
+          question_number: string
+          resolved_at?: string | null
+          self_practice_session_id: string
+          status?: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          awarded_marks?: number | null
+          created_at?: string
+          id?: string
+          max_marks?: number
+          question_number?: string
+          resolved_at?: string | null
+          self_practice_session_id?: string
+          status?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_practice_answers_self_practice_session_id_fkey"
+            columns: ["self_practice_session_id"]
+            isOneToOne: false
+            referencedRelation: "self_practice_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_answers_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_practice_grade_results: {
+        Row: {
+          awarded_marks: number
+          created_at: string
+          graded_at: string | null
+          id: string
+          max_marks: number
+          question_number: string
+          results_released_at: string | null
+          self_practice_answer_upload_id: string
+          self_practice_session_id: string
+          student_feedback: string
+          student_id: string
+          subpart_breakdown: Json
+          tags: Json
+          teacher_feedback: string
+          updated_at: string
+        }
+        Insert: {
+          awarded_marks: number
+          created_at?: string
+          graded_at?: string | null
+          id?: string
+          max_marks: number
+          question_number: string
+          results_released_at?: string | null
+          self_practice_answer_upload_id: string
+          self_practice_session_id: string
+          student_feedback: string
+          student_id: string
+          subpart_breakdown?: Json
+          tags?: Json
+          teacher_feedback: string
+          updated_at?: string
+        }
+        Update: {
+          awarded_marks?: number
+          created_at?: string
+          graded_at?: string | null
+          id?: string
+          max_marks?: number
+          question_number?: string
+          results_released_at?: string | null
+          self_practice_answer_upload_id?: string
+          self_practice_session_id?: string
+          student_feedback?: string
+          student_id?: string
+          subpart_breakdown?: Json
+          tags?: Json
+          teacher_feedback?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_practice_grade_results_self_practice_answer_upload_id_fkey"
+            columns: ["self_practice_answer_upload_id"]
+            isOneToOne: true
+            referencedRelation: "self_practice_answer_uploads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_grade_results_self_practice_session_id_fkey"
+            columns: ["self_practice_session_id"]
+            isOneToOne: false
+            referencedRelation: "self_practice_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_grade_results_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_practice_grade_results_internal: {
+        Row: {
+          confidence_score: number | null
+          created_at: string
+          model_id: string
+          prompt_version: string
+          raw_model_output: Json
+          self_practice_grade_result_id: string
+        }
+        Insert: {
+          confidence_score?: number | null
+          created_at?: string
+          model_id: string
+          prompt_version: string
+          raw_model_output: Json
+          self_practice_grade_result_id: string
+        }
+        Update: {
+          confidence_score?: number | null
+          created_at?: string
+          model_id?: string
+          prompt_version?: string
+          raw_model_output?: Json
+          self_practice_grade_result_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_practice_grade_results_i_self_practice_grade_result_i_fkey"
+            columns: ["self_practice_grade_result_id"]
+            isOneToOne: true
+            referencedRelation: "self_practice_grade_results"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       self_practice_grading_snapshots: {
         Row: {
           created_at: string
@@ -2852,6 +3132,64 @@ export type Database = {
             columns: ["self_practice_session_id"]
             isOneToOne: true
             referencedRelation: "self_practice_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      self_practice_result_shares: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          revoked_at: string | null
+          self_practice_session_id: string
+          shared_at: string
+          student_id: string
+          teacher_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          revoked_at?: string | null
+          self_practice_session_id: string
+          shared_at?: string
+          student_id: string
+          teacher_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          revoked_at?: string | null
+          self_practice_session_id?: string
+          shared_at?: string
+          student_id?: string
+          teacher_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "self_practice_result_shares_self_practice_session_id_fkey"
+            columns: ["self_practice_session_id"]
+            isOneToOne: false
+            referencedRelation: "self_practice_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_result_shares_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "self_practice_result_shares_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
             referencedColumns: ["id"]
           },
         ]
@@ -3536,6 +3874,26 @@ export type Database = {
           teacher_id: string
         }[]
       }
+      complete_self_practice_grading_job: {
+        Args: {
+          p_answer_upload_id: string
+          p_confidence_score: number
+          p_marks_awarded: number
+          p_model_id: string
+          p_outcome_type: string
+          p_prompt_version: string
+          p_raw_model_output: Json
+          p_student_feedback: string
+          p_subpart_breakdown: Json
+          p_tags: Json
+          p_teacher_feedback: string
+        }
+        Returns: {
+          answer_status: string
+          outcome: string
+          released: boolean
+        }[]
+      }
       complete_self_practice_setup: {
         Args: {
           p_extracted_questions: Json
@@ -3609,6 +3967,13 @@ export type Database = {
           teacher_id: string
         }[]
       }
+      dead_letter_self_practice_grading_job: {
+        Args: { p_answer_upload_id: string; p_reason?: string }
+        Returns: {
+          answer_status: string
+          outcome: string
+        }[]
+      }
       delete_queue_message: {
         Args: { p_msg_id: number; p_queue_name: string }
         Returns: boolean
@@ -3646,6 +4011,10 @@ export type Database = {
         Returns: number
       }
       enqueue_run_completed_event: {
+        Args: { p_message: Json }
+        Returns: number
+      }
+      enqueue_self_practice_grading_dead_letter: {
         Args: { p_message: Json }
         Returns: number
       }
@@ -3708,6 +4077,20 @@ export type Database = {
           teacher_id: string
         }[]
       }
+      load_self_practice_grading_context: {
+        Args: { p_answer_upload_id: string }
+        Returns: {
+          actionable: boolean
+          image_paths: Json
+          mark_scheme_text: string
+          question_max_marks: number
+          question_number: string
+          question_text: string
+          self_practice_answer_id: string
+          self_practice_session_id: string
+          student_id: string
+        }[]
+      }
       pop_queue_once: {
         Args: { p_queue_name: string }
         Returns: {
@@ -3726,6 +4109,21 @@ export type Database = {
           msg_id: number
           read_ct: number
           vt: string
+        }[]
+      }
+      revoke_self_practice_session_share: {
+        Args: { p_session_id: string; p_teacher_id: string }
+        Returns: {
+          is_active: boolean
+          result_share_id: string
+          revoked_at: string
+        }[]
+      }
+      share_self_practice_session: {
+        Args: { p_session_id: string; p_teacher_id: string }
+        Returns: {
+          is_active: boolean
+          result_share_id: string
         }[]
       }
       spend_credits: {
@@ -3761,12 +4159,33 @@ export type Database = {
           status: string
         }[]
       }
+      student_finalize_self_practice_answer_upload: {
+        Args: { p_answer_upload_id: string; p_pages_uploaded: number }
+        Returns: {
+          answer_upload_id: string
+          status: string
+        }[]
+      }
       student_initiate_answer_upload: {
         Args: { p_page_count: number; p_submission_answer_id: string }
         Returns: {
           answer_upload_id: string
           answer_upload_image_id: string
           page_order: number
+          storage_path: string
+        }[]
+      }
+      student_initiate_self_practice_answer_upload: {
+        Args: {
+          p_page_count: number
+          p_question_number: string
+          p_session_id: string
+        }
+        Returns: {
+          answer_upload_id: string
+          answer_upload_image_id: string
+          page_order: number
+          self_practice_answer_id: string
           storage_path: string
         }[]
       }

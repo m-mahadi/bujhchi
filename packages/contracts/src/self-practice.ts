@@ -79,12 +79,93 @@ export interface SelfPracticeSessionStatusResponse {
   extracted_questions?: ExtractedSelfPracticeQuestion[];
 }
 
+// ---------------------------------------------------------------------------
+// Block 43 — answer capture + upload + grading.
+// Two-step direct-to-Storage answer upload (mirrors Block 25), keyed by the
+// session + question_number rather than a submission_answer_id.
+// ---------------------------------------------------------------------------
+
+export interface SelfPracticeInitiateAnswerUploadRequest {
+  question_number: string;
+  page_count: number;
+}
+
+export interface SelfPracticeInitiateAnswerUploadUrl {
+  page_index: number;
+  signed_upload_url: string;
+  answer_upload_image_id: string;
+}
+
+export interface SelfPracticeInitiateAnswerUploadResponse {
+  self_practice_answer_id: string;
+  answer_upload_id: string;
+  upload_urls: SelfPracticeInitiateAnswerUploadUrl[];
+}
+
+export interface SelfPracticeFinalizeAnswerUploadRequest {
+  answer_upload_id: string;
+  pages_uploaded: number;
+}
+
+export interface SelfPracticeFinalizeAnswerUploadResponse {
+  answer_upload_id: string;
+  status: "uploaded";
+}
+
+/** One per-question grade in a self-practice results read (student-safe only). */
+export interface SelfPracticeQuestionResult {
+  question_number: string;
+  status: "not_started" | "uploaded" | "blank" | "graded" | "input_unreadable" | "system_failure";
+  awarded_marks: number | null;
+  max_marks: number;
+  /** Present once a grade has been released. */
+  student_feedback: string | null;
+  tags: string[];
+  results_released_at: string | null;
+}
+
+export interface SelfPracticeResultsResponse {
+  session_id: string;
+  results: SelfPracticeQuestionResult[];
+}
+
+// ---------------------------------------------------------------------------
+// Block 44 — result sharing + revocation.
+// ---------------------------------------------------------------------------
+
+export interface ShareSessionRequest {
+  teacher_id: string;
+}
+
+export interface ShareResult {
+  result_share_id: string;
+  is_active: true;
+}
+
+export interface RevokeShareResult {
+  result_share_id: string;
+  is_active: false;
+  revoked_at: string | null;
+}
+
+export type ShareSessionParseResult =
+  | { success: true; data: ShareSessionRequest }
+  | { success: false; details: FieldError[] };
+
 export type CreateSessionParseResult =
   | { success: true; data: CreateSessionRequest }
   | { success: false; details: FieldError[] };
 
 export type SelfPracticeUploadParseResult =
   | { success: true; data: SelfPracticeUploadRequest }
+  | { success: false; details: FieldError[] };
+
+export type SelfPracticeInitiateAnswerUploadParseResult =
+  | { success: true; data: SelfPracticeInitiateAnswerUploadRequest }
+  | { success: false; details: FieldError[] };
+
+export type SelfPracticeFinalizeAnswerUploadParseResult =
+  | { success: true; data: SelfPracticeFinalizeAnswerUploadRequest }
   | { success: false; details: FieldError[] };
 
 const createSessionSchema = z
@@ -120,6 +201,54 @@ export function parseCreateSessionRequest(input: unknown): CreateSessionParseRes
 
 export function parseSelfPracticeUploadRequest(input: unknown): SelfPracticeUploadParseResult {
   const result = selfPracticeUploadSchema.safeParse(input);
+  if (!result.success) {
+    return { success: false, details: toFieldErrors(result.error) };
+  }
+  return { success: true, data: result.data };
+}
+
+const initiateAnswerUploadSchema = z
+  .object({
+    question_number: z.string().trim().min(1).max(40),
+    page_count: z.number().int().min(1).max(10),
+  })
+  .strip();
+
+const finalizeAnswerUploadSchema = z
+  .object({
+    answer_upload_id: z.string().uuid(),
+    pages_uploaded: z.number().int().min(1).max(10),
+  })
+  .strip();
+
+export function parseSelfPracticeInitiateAnswerUploadRequest(
+  input: unknown,
+): SelfPracticeInitiateAnswerUploadParseResult {
+  const result = initiateAnswerUploadSchema.safeParse(input);
+  if (!result.success) {
+    return { success: false, details: toFieldErrors(result.error) };
+  }
+  return { success: true, data: result.data };
+}
+
+export function parseSelfPracticeFinalizeAnswerUploadRequest(
+  input: unknown,
+): SelfPracticeFinalizeAnswerUploadParseResult {
+  const result = finalizeAnswerUploadSchema.safeParse(input);
+  if (!result.success) {
+    return { success: false, details: toFieldErrors(result.error) };
+  }
+  return { success: true, data: result.data };
+}
+
+const shareSessionSchema = z
+  .object({
+    teacher_id: z.string().uuid(),
+  })
+  .strip();
+
+export function parseShareSessionRequest(input: unknown): ShareSessionParseResult {
+  const result = shareSessionSchema.safeParse(input);
   if (!result.success) {
     return { success: false, details: toFieldErrors(result.error) };
   }
