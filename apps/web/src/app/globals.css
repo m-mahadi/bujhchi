@@ -1686,6 +1686,18 @@ textarea:focus-visible,
   background: var(--surface-2);
 }
 
+.review-question-pages {
+  margin: 12px 0;
+}
+
+.review-question-pdf {
+  width: 100%;
+  height: 360px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
 .results-header {
   margin-bottom: 20px;
   padding-bottom: 18px;

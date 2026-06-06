@@ -4,7 +4,7 @@ export interface ProviderTextPart {
 
 export interface ProviderImagePart {
   inlineData: {
-    mimeType: "image/jpeg" | "image/png";
+    mimeType: "image/jpeg" | "image/png" | "application/pdf";
     data: string;
   };
 }

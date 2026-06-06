@@ -13,7 +13,10 @@ export const MAX_MESSAGES_PER_RUN = 1000;
 export const ANSWER_IMAGES_BUCKET = "answer-images";
 export const GRADING_PROMPT_VERSION = ACTIVE_PROMPT_VERSION;
 export const GRADING_MODEL_ID = "fake-grade";
-export const DEFAULT_REAL_GRADING_MODEL_ID = "gemini-2.5-flash-lite";
+// Grading runs the more capable model on the answer image + extracted question/
+// mark-scheme text. The cheaper gemini-2.5-flash-lite is used only for the
+// one-time QP/MS OCR (see @bujhchi/grading PAPER_EXTRACTION_MODEL).
+export const DEFAULT_REAL_GRADING_MODEL_ID = "gemini-3.1-flash-lite";
 
 export function resolveRealGradingModelId(
   env: Record<string, string | undefined> = process.env,

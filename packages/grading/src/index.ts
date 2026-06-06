@@ -24,6 +24,16 @@ export type {
 } from "./instrument";
 export { decideGradingPath } from "./grading-path";
 export type { GradingPath } from "./grading-path";
+export {
+  extractQuestionsFromPaper,
+  PaperExtractionError,
+  PAPER_EXTRACTION_MODEL,
+} from "./extract";
+export type {
+  ExtractedPaperQuestion,
+  ExtractQuestionsInput,
+  ExtractQuestionsResult,
+} from "./extract";
 export type {
   ProviderImagePart,
   ProviderMessage,

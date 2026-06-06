@@ -1,7 +1,5 @@
 "use server";
 
-import type { Json } from "@bujhchi/db";
-
 import { requireSession } from "../../../../lib/auth/require-session";
 import { callTeacherCreateAssignment } from "../../../../lib/assignments/create-assignment-rpc";
 import { callTeacherRecordAssignmentMaterial } from "../../../../lib/assignments/record-material-rpc";
@@ -85,12 +83,12 @@ export async function prepareMaterialUpload(
 export type MarkReadyResult = { ok: true } | { ok: false; message: string };
 
 /**
- * Beta path: the AI extraction service (Block 20 OCR) is not hosted yet, so we
- * move the assignment into the manual review editor by seeding one editable
- * starter question and flagging extraction "extracted". The teacher then enters
- * (or pastes) each question + mark scheme in the review screen, which already
- * supports add / edit / remove. When the extraction worker + Mistral key are
- * hosted, real extracted questions replace this seed.
+ * Hands the assignment to the async extraction worker: requires both materials
+ * uploaded, then flips `extraction_status` to "extracting". The worker
+ * (apps/worker assignment-extraction stage) OCRs the QP + MS via Gemini, writes
+ * `draft_extraction`, and sets "extracted" — at which point the review screen
+ * shows the real questions. The review page already renders a "not ready yet"
+ * state while status is "extracting".
  */
 export async function markAssignmentReadyForReview(assignmentId: string): Promise<MarkReadyResult> {
   const { supabase, session } = await requireSession({ allow: ["teacher", "admin"] });
@@ -104,29 +102,32 @@ export async function markAssignmentReadyForReview(assignmentId: string): Promis
     return { ok: false, message: "Your teacher profile could not be loaded." };
   }
 
-  const seedDraft: Json = {
-    questions: [
-      {
-        display_order: 1,
-        question_number: "1",
-        question_text: "",
-        max_marks: 1,
-        mark_scheme_text: "",
-        context_page_numbers: [],
-        context_regions: [],
-      },
-    ],
-  } as unknown as Json;
-
   const service = createServiceSupabaseClient();
+
+  const assignment = await service
+    .from("assignments")
+    .select("qp_storage_path, ms_storage_path")
+    .eq("id", assignmentId)
+    .eq("teacher_id", teacher.data.id)
+    .maybeSingle();
+  if (assignment.error || !assignment.data) {
+    return { ok: false, message: "Could not load this assignment. Please retry." };
+  }
+  if (!assignment.data.qp_storage_path || !assignment.data.ms_storage_path) {
+    return {
+      ok: false,
+      message: "Upload both the question paper and the mark scheme before starting extraction.",
+    };
+  }
+
   const update = await service
     .from("assignments")
-    .update({ extraction_status: "extracted", draft_extraction: seedDraft })
+    .update({ extraction_status: "extracting", draft_extraction: null })
     .eq("id", assignmentId)
     .eq("teacher_id", teacher.data.id);
 
   if (update.error) {
-    return { ok: false, message: "Could not open the question editor. Please retry." };
+    return { ok: false, message: "Could not start question extraction. Please retry." };
   }
   return { ok: true };
 }

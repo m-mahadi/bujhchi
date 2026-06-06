@@ -15,7 +15,10 @@ import {
   type ConfirmQuestionsActionState,
 } from "./actions";
 
-type EditableQuestion = ConfirmQuestionItem & { client_id: string };
+type EditableQuestion = ConfirmQuestionItem & {
+  client_id: string;
+  context_page_numbers: number[];
+};
 
 function newQuestionId(): string {
   return `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -29,7 +32,14 @@ function toEditable(questions: QuestionReviewItem[]): EditableQuestion[] {
     max_marks: question.max_marks,
     mark_scheme_text: question.mark_scheme_text,
     is_selected: question.is_selected,
+    context_page_numbers: question.context_page_numbers,
   }));
+}
+
+/** A signed QP URL jumped to the question's first page via the PDF viewer fragment. */
+function qpPageUrl(signedUrl: string, pages: number[]): string {
+  const page = pages[0] ?? 1;
+  return `${signedUrl}#page=${page}&view=FitH`;
 }
 
 function selectedQuestionValid(question: EditableQuestion): boolean {
@@ -102,6 +112,7 @@ export function AssignmentReviewClient({
         max_marks: 1,
         mark_scheme_text: "",
         is_selected: true,
+        context_page_numbers: [],
       },
     ]);
   }
@@ -189,9 +200,27 @@ export function AssignmentReviewClient({
                 </label>
               </div>
 
+              {materialUrls && question.context_page_numbers.length > 0 ? (
+                <div className="review-question-pages">
+                  <div className="review-pdf-label">
+                    Question paper — page
+                    {question.context_page_numbers.length > 1 ? "s " : " "}
+                    {question.context_page_numbers.join(", ")}
+                  </div>
+                  <iframe
+                    title={`Question ${question.question_number} on the question paper`}
+                    className="review-question-pdf"
+                    src={qpPageUrl(
+                      materialUrls.question_paper.signed_url,
+                      question.context_page_numbers,
+                    )}
+                  />
+                </div>
+              ) : null}
+
               <div className="review-question-columns">
                 <label className="field">
-                  <span className="field-label">Question text</span>
+                  <span className="field-label">Question text (from OCR — correct if needed)</span>
                   <textarea
                     className="field-input review-textarea"
                     rows={8}

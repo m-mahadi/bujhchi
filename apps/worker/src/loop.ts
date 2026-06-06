@@ -10,6 +10,7 @@
 // bounded chunk of its queue, so a slow batch self-paces across cycles instead
 // of blocking. Errors in one stage never stop the others or the loop.
 
+import { runAssignmentExtractionWorkerOnce } from "./assignment-extraction-worker/run-once.js";
 import { runEnrollmentBackfillOnce } from "./enrollment-backfill/run-once.js";
 import { runGradingWorkerOnce } from "./grading-worker/run-once.js";
 import { runNotificationWorkerOnce } from "./notification-worker/run-once.js";
@@ -22,19 +23,20 @@ const INTERVAL_MS = Number(process.env.WORKER_INTERVAL_MS ?? "15000");
 type Stage = { name: string; run: () => Promise<unknown> };
 
 function stages(): Stage[] {
-  const list: Stage[] = [
+  return [
     { name: "enrollment-backfill", run: runEnrollmentBackfillOnce },
+    { name: "assignment-extraction", run: runAssignmentExtractionWorkerOnce },
     { name: "processing", run: runProcessingWorkerOnce },
     { name: "grading", run: runGradingWorkerOnce },
     { name: "notification", run: runNotificationWorkerOnce },
     { name: "self-practice-grading", run: runSelfPracticeGradingWorkerOnce },
+    // Self-practice SETUP runs every cycle. With MISTRAL_API_KEY set it does real
+    // Mistral OCR; without a key, run-once falls back to a deterministic
+    // placeholder extractor (see self-practice-setup-worker/run-once.ts) so the
+    // pipeline still completes end-to-end instead of leaving sessions stuck
+    // pending forever.
+    { name: "self-practice-setup", run: runSelfPracticeSetupWorkerOnce },
   ];
-  // Self-practice SETUP does real OCR (Mistral). Only run it when a key exists,
-  // otherwise it would fail every cycle on any pending setup job.
-  if (process.env.MISTRAL_API_KEY) {
-    list.push({ name: "self-practice-setup", run: runSelfPracticeSetupWorkerOnce });
-  }
-  return list;
 }
 
 function log(payload: Record<string, unknown>): void {
