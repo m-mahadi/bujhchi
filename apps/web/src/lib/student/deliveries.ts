@@ -17,7 +17,13 @@ type RawSnapshotQuestion = {
   max_marks?: unknown;
 };
 
-function toQuestion(raw: RawSnapshotQuestion, index: number): StudentDeliveryQuestion {
+/** The student-safe snapshot fields, before per-student answer state is merged in. */
+type BaseQuestion = Pick<
+  StudentDeliveryQuestion,
+  "display_order" | "question_number" | "question_text" | "max_marks"
+>;
+
+function toQuestion(raw: RawSnapshotQuestion, index: number): BaseQuestion {
   const displayOrder = Number(raw.display_order);
   const maxMarks = Number(raw.max_marks);
   return {
@@ -38,7 +44,7 @@ function toQuestion(raw: RawSnapshotQuestion, index: number): StudentDeliveryQue
  *  - legacy top-level array form: `[ { ... } ]`
  */
 export function normalizeQuestionsSnapshot(snapshot: unknown): {
-  questions: StudentDeliveryQuestion[];
+  questions: BaseQuestion[];
   total_max_marks: number;
 } {
   let rawQuestions: RawSnapshotQuestion[] = [];
@@ -177,7 +183,7 @@ export async function getStudentDelivery(
 
   const submission = await service
     .from("submissions")
-    .select("status")
+    .select("id, status, results_ready_at")
     .eq("student_id", studentId)
     .eq("assignment_delivery_id", deliveryId)
     .maybeSingle();
@@ -187,6 +193,8 @@ export async function getStudentDelivery(
   if (!submission.data) {
     return null;
   }
+  const submissionId = submission.data.id as string;
+  const submissionStatus = submission.data.status as string;
 
   const delivery = await service
     .from("assignment_deliveries")
@@ -212,18 +220,117 @@ export async function getStudentDelivery(
     throw batch.error;
   }
 
-  const { questions, total_max_marks } = normalizeQuestionsSnapshot(
+  const { questions: baseQuestions, total_max_marks } = normalizeQuestionsSnapshot(
     deliveryRow.questions_snapshot,
   );
+
+  // Map question_number -> assignment_question_id so each snapshot question can
+  // be paired with the student's own submission_answer slot.
+  const aq = await service
+    .from("assignment_questions")
+    .select("id, question_number")
+    .eq("assignment_id", deliveryRow.assignment_id);
+  if (aq.error) {
+    throw aq.error;
+  }
+  const aqIdByNumber = new Map<string, string>();
+  for (const row of aq.data ?? []) {
+    aqIdByNumber.set(String(row.question_number), row.id as string);
+  }
+
+  const answers = await service
+    .from("submission_answers")
+    .select("id, assignment_question_id, status, awarded_marks")
+    .eq("submission_id", submissionId);
+  if (answers.error) {
+    throw answers.error;
+  }
+  type AnswerSlot = { id: string; status: string; awarded_marks: number | null };
+  const answerByAqId = new Map<string, AnswerSlot>();
+  for (const row of answers.data ?? []) {
+    answerByAqId.set(row.assignment_question_id as string, {
+      id: row.id as string,
+      status: row.status as string,
+      awarded_marks: (row.awarded_marks as number | null) ?? null,
+    });
+  }
+
+  const released = submissionStatus === "results_ready" && submission.data.results_ready_at != null;
+
+  // Released student feedback (never teacher_feedback / mark scheme): grade_results
+  // reached via the current answer_upload of each submission_answer.
+  const feedbackByAnswerId = new Map<string, { student_feedback: string; tags: string[] }>();
+  if (released) {
+    const answerIds = [...answerByAqId.values()].map((a) => a.id);
+    if (answerIds.length > 0) {
+      const uploads = await service
+        .from("answer_uploads")
+        .select("id, submission_answer_id")
+        .in("submission_answer_id", answerIds)
+        .eq("is_current", true);
+      if (uploads.error) {
+        throw uploads.error;
+      }
+      const subAnswerByUploadId = new Map<string, string>();
+      for (const u of uploads.data ?? []) {
+        subAnswerByUploadId.set(u.id as string, u.submission_answer_id as string);
+      }
+      const uploadIds = [...subAnswerByUploadId.keys()];
+      if (uploadIds.length > 0) {
+        const grades = await service
+          .from("grade_results")
+          .select("answer_upload_id, student_feedback, tags, results_released_at")
+          .in("answer_upload_id", uploadIds);
+        if (grades.error) {
+          throw grades.error;
+        }
+        for (const g of grades.data ?? []) {
+          if (!g.results_released_at) {
+            continue;
+          }
+          const saId = subAnswerByUploadId.get(g.answer_upload_id as string);
+          if (!saId) {
+            continue;
+          }
+          feedbackByAnswerId.set(saId, {
+            student_feedback: typeof g.student_feedback === "string" ? g.student_feedback : "",
+            tags: Array.isArray(g.tags) ? (g.tags as unknown[]).map((t) => String(t)) : [],
+          });
+        }
+      }
+    }
+  }
+
+  let awardedTotal = released ? 0 : null;
+  const questions: StudentDeliveryQuestion[] = baseQuestions.map((q) => {
+    const aqId = aqIdByNumber.get(q.question_number);
+    const slot = aqId ? answerByAqId.get(aqId) : undefined;
+    const fb = slot ? feedbackByAnswerId.get(slot.id) : undefined;
+    const awarded = released ? (slot?.awarded_marks ?? null) : null;
+    if (released && typeof awarded === "number") {
+      awardedTotal = (awardedTotal ?? 0) + awarded;
+    }
+    return {
+      ...q,
+      submission_answer_id: slot?.id ?? "",
+      answer_status: slot?.status ?? "not_started",
+      awarded_marks: awarded,
+      student_feedback: released ? (fb?.student_feedback ?? null) : null,
+      tags: released ? (fb?.tags ?? []) : [],
+    };
+  });
 
   return {
     delivery_id: deliveryRow.id,
     assignment_title: assignment.data?.title ?? "Untitled assignment",
     batch_name: batch.data?.name ?? "",
     deadline: deliveryRow.deadline,
-    submission_status: submission.data.status,
+    submission_id: submissionId,
+    submission_status: submissionStatus,
+    results_released: released,
     question_count: questions.length,
     total_max_marks,
+    awarded_total: awardedTotal,
     questions,
   };
 }

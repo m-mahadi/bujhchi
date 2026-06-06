@@ -37,6 +37,16 @@ export async function signOut(): Promise<void> {
   await supabase.auth.signOut();
 }
 
+export async function getCurrentUserEmail(): Promise<string | null> {
+  try {
+    const supabase = getSupabaseClient();
+    const { data } = await supabase.auth.getSession();
+    return data.session?.user?.email ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getAccessToken(): Promise<string | null> {
   try {
     const supabase = getSupabaseClient();

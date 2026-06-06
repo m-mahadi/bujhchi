@@ -1,16 +1,10 @@
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
+import { Body, Button, Screen, Serif } from "../components/ui";
 import { validationErrorMessage } from "../lib/auth/errors";
 import { signInWithPassword } from "../lib/auth/session";
+import { colors, radius, spacing } from "../theme/tokens";
 
 type LoginScreenProps = {
   notice?: string | null;
@@ -46,142 +40,91 @@ export function LoginScreen({ notice, onSignedIn, onClearNotice }: LoginScreenPr
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.content}>
-        <Text style={styles.brand}>Bujhchi</Text>
-        <Text style={styles.title}>Welcome back.</Text>
-        <Text style={styles.subtitle}>Sign in to see assignments from your teachers.</Text>
+    <Screen contentStyle={styles.content}>
+      <Serif style={styles.brand}>Bujhchi</Serif>
+      <Serif style={styles.title}>Welcome back.</Serif>
+      <Body style={styles.subtitle}>Sign in to see assignments from your teachers.</Body>
 
-        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            onChangeText={setEmail}
-            style={styles.input}
-            value={email}
-          />
-        </View>
-
-        <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Password</Text>
-          <TextInput
-            autoComplete="password"
-            onChangeText={setPassword}
-            secureTextEntry
-            style={styles.input}
-            value={password}
-          />
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          disabled={pending}
-          onPress={() => void onSubmit()}
-          style={({ pressed }) => [styles.button, (pressed || pending) && styles.buttonPressed]}
-        >
-          {pending ? (
-            <ActivityIndicator color="#ffffff" />
-          ) : (
-            <Text style={styles.buttonText}>Sign in</Text>
-          )}
-        </Pressable>
-
-        <Text style={styles.footnote}>
-          New here or forgot your password? Create an account or reset it on the Bujhchi web app.
-        </Text>
+      <View style={styles.fieldGroup}>
+        <Text style={styles.label}>Email</Text>
+        <TextInput
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          onChangeText={setEmail}
+          placeholder="you@example.com"
+          placeholderTextColor={colors.ink4}
+          style={styles.input}
+          value={email}
+        />
       </View>
-    </SafeAreaView>
+
+      <View style={styles.fieldGroup}>
+        <Text style={styles.label}>Password</Text>
+        <TextInput
+          autoComplete="password"
+          onChangeText={setPassword}
+          placeholder="••••••••"
+          placeholderTextColor={colors.ink4}
+          secureTextEntry
+          style={styles.input}
+          value={password}
+        />
+      </View>
+
+      <Button title="Sign in" full loading={pending} onPress={() => void onSubmit()} style={styles.cta} />
+
+      <Body style={styles.footnote}>
+        New here or forgot your password? Create an account or reset it on the Bujhchi web app.
+      </Body>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: "#f7f7f2",
-  },
-  content: {
-    flex: 1,
-    gap: 16,
-    paddingHorizontal: 24,
-    paddingTop: 48,
-  },
-  brand: {
-    color: "#202124",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  title: {
-    color: "#202124",
-    fontSize: 32,
-    fontWeight: "500",
-    lineHeight: 36,
-  },
-  subtitle: {
-    color: "#5f6368",
-    fontSize: 15,
-    lineHeight: 22,
-    marginBottom: 8,
-  },
+  content: { paddingHorizontal: spacing.xxl, paddingTop: 56, gap: spacing.lg },
+  brand: { fontSize: 18, fontWeight: "600" },
+  title: { fontSize: 32, fontWeight: "600", lineHeight: 38 },
+  subtitle: { fontSize: 15, lineHeight: 22, marginBottom: spacing.xs },
   error: {
-    backgroundColor: "#fde8e7",
-    borderColor: "#d93025",
-    borderRadius: 8,
+    backgroundColor: colors.claySoft,
+    borderColor: colors.clay,
+    borderRadius: radius.row,
     borderWidth: 1,
-    color: "#8c1d18",
-    padding: 12,
+    color: colors.ink,
+    padding: spacing.md,
+    fontSize: 13,
   },
   notice: {
-    backgroundColor: "#fff8e6",
-    borderColor: "#f0c14b",
-    borderRadius: 8,
+    backgroundColor: colors.strawSoft,
+    borderColor: colors.straw,
+    borderRadius: radius.row,
     borderWidth: 1,
-    color: "#6b4f1d",
-    padding: 12,
+    color: colors.ink,
+    padding: spacing.md,
+    fontSize: 13,
   },
-  fieldGroup: {
-    gap: 6,
-  },
+  fieldGroup: { gap: 6 },
   label: {
-    color: "#5f6368",
+    color: colors.ink3,
     fontSize: 11,
     fontWeight: "600",
     letterSpacing: 0.8,
     textTransform: "uppercase",
   },
   input: {
-    backgroundColor: "#ffffff",
-    borderColor: "#d9dce1",
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderColor: colors.hairline,
+    borderRadius: radius.row,
     borderWidth: 1,
+    color: colors.ink,
     fontSize: 15,
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.lg,
     paddingVertical: 13,
   },
-  button: {
-    alignItems: "center",
-    backgroundColor: "#202124",
-    borderRadius: 12,
-    justifyContent: "center",
-    marginTop: 8,
-    minHeight: 48,
-  },
-  buttonPressed: {
-    opacity: 0.8,
-  },
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  footnote: {
-    color: "#5f6368",
-    fontSize: 13,
-    lineHeight: 20,
-    marginTop: 8,
-  },
+  cta: { marginTop: spacing.sm },
+  footnote: { color: colors.ink3, fontSize: 13, lineHeight: 20, marginTop: spacing.xs },
 });

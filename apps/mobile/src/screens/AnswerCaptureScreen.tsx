@@ -1,15 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { Body, Button, Chip, Muted, NavBar, Screen, Serif } from "../components/ui";
+import { useNav, type ScreenProps } from "../navigation/Navigator";
 import type { DocumentScannerPort } from "../scanner/DocumentScannerPort";
 import { createDocumentScanner } from "../scanner/createDocumentScanner";
 import {
@@ -26,24 +19,20 @@ import {
 import { MAX_PAGES, type CapturedAnswer, type DraftPage } from "../lib/capture/types";
 import { colors, radius, spacing } from "../theme/tokens";
 
-type AnswerCaptureScreenProps = {
-  questionNumber: string;
-  onCancel: () => void;
-  onConfirm: (answer: CapturedAnswer) => void;
-  /** Injectable for tests; defaults to the platform document scanner. */
-  createScanner?: () => DocumentScannerPort;
-};
+/**
+ * Generic camera-first answer capture. Collects up to {@link MAX_PAGES} scanned
+ * pages, then hands the {@link CapturedAnswer} back to the caller via
+ * `params.onConfirm` (the caller decides whether to store it for a batch
+ * delivery or upload it for self-practice) and pops the stack.
+ */
+export function TakeScreen({ params }: ScreenProps) {
+  const nav = useNav();
+  const questionNumber = String(params.questionNumber ?? "");
+  const assignmentTitle = typeof params.assignmentTitle === "string" ? params.assignmentTitle : "";
+  const onConfirm = params.onConfirm as ((answer: CapturedAnswer) => void) | undefined;
+  const createScanner = params.createScanner as (() => DocumentScannerPort) | undefined;
 
-export function AnswerCaptureScreen({
-  questionNumber,
-  onCancel,
-  onConfirm,
-  createScanner,
-}: AnswerCaptureScreenProps) {
-  const scanner = useMemo(
-    () => (createScanner ?? createDocumentScanner)(),
-    [createScanner],
-  );
+  const scanner = useMemo(() => (createScanner ?? createDocumentScanner)(), [createScanner]);
   const [pages, setPages] = useState<DraftPage[]>([]);
   const [isScanning, setIsScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,9 +45,7 @@ export function AnswerCaptureScreen({
   const remaining = remainingCapacity(pages);
 
   const scan = useCallback(async () => {
-    if (remaining <= 0) {
-      return;
-    }
+    if (remaining <= 0) return;
     setIsScanning(true);
     setError(null);
     try {
@@ -75,41 +62,35 @@ export function AnswerCaptureScreen({
   }, [makeId, remaining, scanner]);
 
   const confirm = useCallback(() => {
-    if (!canConfirm(pages)) {
-      return;
-    }
-    onConfirm(buildCapturedAnswer(questionNumber, pages));
-  }, [onConfirm, pages, questionNumber]);
+    if (!canConfirm(pages)) return;
+    onConfirm?.(buildCapturedAnswer(questionNumber, pages));
+    nav.goBack();
+  }, [nav, onConfirm, pages, questionNumber]);
 
   const confirmable = canConfirm(pages);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.navRow}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onCancel}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.backText}>‹ Cancel</Text>
-        </Pressable>
-        <Text style={styles.pageCount}>
-          {pages.length} / {MAX_PAGES} pages
-        </Text>
+    <Screen scroll={false}>
+      <NavBar
+        onBack={() => nav.goBack()}
+        backLabel="Cancel"
+        trailing={<Muted>{pages.length} / {MAX_PAGES}</Muted>}
+      />
+
+      <View style={styles.intro}>
+        <View style={styles.chips}>
+          <Chip tone="ink">Q{questionNumber}</Chip>
+          {assignmentTitle ? <Chip ghost>{assignmentTitle}</Chip> : null}
+        </View>
+        <Serif style={styles.title}>Photograph your answer</Serif>
+        <Muted>Flat surface, well lit, whole answer including working in frame. Add up to {MAX_PAGES} pages.</Muted>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
 
-      <Text style={styles.title}>Upload answer · Q{questionNumber}</Text>
-      <Text style={styles.subtitle}>
-        Photograph your full handwritten answer. Add up to {MAX_PAGES} pages, reorder or retake,
-        then confirm.
-      </Text>
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      <ScrollView contentContainerStyle={styles.listContent}>
+      <Screen contentStyle={styles.list}>
         {pages.length === 0 && !isScanning ? (
           <View style={styles.empty}>
-            <Text style={styles.emptyText}>No pages yet. Take a photo of your answer.</Text>
+            <Muted>No pages yet. Take a photo of your answer.</Muted>
           </View>
         ) : null}
 
@@ -119,31 +100,14 @@ export function AnswerCaptureScreen({
             <View key={page.id} style={styles.card}>
               <Image source={{ uri: page.uri }} style={styles.preview} resizeMode="contain" />
               <View style={styles.cardRow}>
-                <Text style={styles.pageLabel}>Page {index + 1}</Text>
-                <Text style={[styles.pageSize, over && styles.pageSizeOver]}>
-                  {formatBytes(page.file_size_bytes)}
-                </Text>
+                <Body style={styles.pageLabel}>Page {index + 1}</Body>
+                <Text style={[styles.pageSize, over && styles.pageSizeOver]}>{formatBytes(page.file_size_bytes)}</Text>
               </View>
-              {over ? (
-                <Text style={styles.overWarning}>
-                  Over 2 MB — retake this page in better light before confirming.
-                </Text>
-              ) : null}
-              <View style={styles.cardControls}>
-                <CtrlButton
-                  label="↑"
-                  disabled={index === 0}
-                  onPress={() => setPages((current) => movePage(current, page.id, -1))}
-                />
-                <CtrlButton
-                  label="↓"
-                  disabled={index === pages.length - 1}
-                  onPress={() => setPages((current) => movePage(current, page.id, 1))}
-                />
-                <CtrlButton
-                  label="Delete"
-                  onPress={() => setPages((current) => removePage(current, page.id))}
-                />
+              {over ? <Text style={styles.overWarning}>Over 2 MB — retake in better light before confirming.</Text> : null}
+              <View style={styles.controls}>
+                <Ctrl label="↑" disabled={index === 0} onPress={() => setPages((c) => movePage(c, page.id, -1))} />
+                <Ctrl label="↓" disabled={index === pages.length - 1} onPress={() => setPages((c) => movePage(c, page.id, 1))} />
+                <Ctrl label="Delete" onPress={() => setPages((c) => removePage(c, page.id))} />
               </View>
             </View>
           );
@@ -154,62 +118,39 @@ export function AnswerCaptureScreen({
             accessibilityRole="button"
             disabled={isScanning}
             onPress={() => void scan()}
-            style={({ pressed }) => [styles.addTile, (pressed || isScanning) && styles.pressed]}
+            style={({ pressed }) => [styles.addTile, (pressed || isScanning) && styles.dim]}
           >
             {isScanning ? (
               <ActivityIndicator color={colors.accent} />
             ) : (
-              <Text style={styles.addTileText}>
-                {pages.length === 0 ? "+ Take photo" : `+ Add page (${remaining} left)`}
-              </Text>
+              <Text style={styles.addTileText}>{pages.length === 0 ? "+ Take photo" : `+ Add page (${remaining} left)`}</Text>
             )}
           </Pressable>
         ) : (
-          <Text style={styles.maxNote}>Maximum {MAX_PAGES} pages reached.</Text>
+          <Muted style={styles.center}>Maximum {MAX_PAGES} pages reached.</Muted>
         )}
-      </ScrollView>
+      </Screen>
 
       <View style={styles.footer}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !confirmable }}
+        <Button
+          title={`Confirm ${pages.length > 0 ? `${pages.length} page${pages.length > 1 ? "s" : ""}` : "answer"}`}
+          full
           disabled={!confirmable}
           onPress={confirm}
-          style={({ pressed }) => [
-            styles.confirmButton,
-            !confirmable && styles.confirmDisabled,
-            pressed && confirmable && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.confirmText, !confirmable && styles.confirmTextDisabled]}>
-            Confirm {pages.length > 0 ? `${pages.length} page${pages.length > 1 ? "s" : ""}` : "answer"}
-          </Text>
-        </Pressable>
+        />
       </View>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
-function CtrlButton({
-  label,
-  onPress,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
+function Ctrl({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.ctrl,
-        disabled && styles.ctrlDisabled,
-        pressed && !disabled && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.ctrl, disabled && styles.ctrlDisabled, pressed && !disabled && styles.dim]}
     >
       <Text style={[styles.ctrlText, disabled && styles.ctrlTextDisabled]}>{label}</Text>
     </Pressable>
@@ -217,66 +158,19 @@ function CtrlButton({
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.bg,
-  },
-  navRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
-    paddingTop: 48,
-  },
-  backButton: {
-    minHeight: 36,
-    justifyContent: "center",
-  },
-  backText: {
-    color: colors.accent,
-    fontSize: 15,
-    fontWeight: "500",
-  },
-  pageCount: {
-    color: colors.ink3,
-    fontSize: 13,
-  },
-  title: {
-    color: colors.ink,
-    fontSize: 24,
-    fontWeight: "500",
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-  },
-  subtitle: {
-    color: colors.ink3,
-    fontSize: 13,
-    lineHeight: 19,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-  },
+  intro: { paddingHorizontal: spacing.lg, gap: spacing.xs, paddingBottom: spacing.sm },
+  chips: { flexDirection: "row", gap: spacing.sm },
+  title: { fontSize: 22, fontWeight: "600", marginTop: spacing.xs },
   error: {
     backgroundColor: colors.claySoft,
     color: colors.ink,
     borderRadius: radius.row,
     fontSize: 13,
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
     padding: spacing.md,
   },
-  listContent: {
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  empty: {
-    alignItems: "center",
-    paddingVertical: 32,
-  },
-  emptyText: {
-    color: colors.ink3,
-    fontSize: 14,
-    textAlign: "center",
-  },
+  list: { paddingHorizontal: spacing.lg, gap: spacing.md, paddingTop: spacing.sm },
+  empty: { alignItems: "center", paddingVertical: 32 },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.hairline,
@@ -285,39 +179,13 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.md,
   },
-  preview: {
-    aspectRatio: 0.75,
-    backgroundColor: colors.bg2,
-    borderRadius: radius.row,
-    width: "100%",
-  },
-  cardRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  pageLabel: {
-    color: colors.ink,
-    fontSize: 15,
-    fontWeight: "500",
-  },
-  pageSize: {
-    color: colors.ink3,
-    fontSize: 12,
-  },
-  pageSizeOver: {
-    color: colors.clay,
-    fontWeight: "600",
-  },
-  overWarning: {
-    color: colors.clay,
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  cardControls: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
+  preview: { aspectRatio: 0.75, backgroundColor: colors.bg2, borderRadius: radius.row, width: "100%" },
+  cardRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  pageLabel: { color: colors.ink, fontSize: 15, fontWeight: "500" },
+  pageSize: { color: colors.ink3, fontSize: 12 },
+  pageSizeOver: { color: colors.clay, fontWeight: "600" },
+  overWarning: { color: colors.clay, fontSize: 12, lineHeight: 17 },
+  controls: { flexDirection: "row", gap: spacing.sm },
   ctrl: {
     alignItems: "center",
     borderColor: colors.hairlineStrong,
@@ -328,17 +196,9 @@ const styles = StyleSheet.create({
     minWidth: 56,
     paddingHorizontal: spacing.md,
   },
-  ctrlDisabled: {
-    opacity: 0.4,
-  },
-  ctrlText: {
-    color: colors.ink2,
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  ctrlTextDisabled: {
-    color: colors.ink4,
-  },
+  ctrlDisabled: { opacity: 0.4 },
+  ctrlText: { color: colors.ink2, fontSize: 14, fontWeight: "600" },
+  ctrlTextDisabled: { color: colors.ink4 },
   addTile: {
     alignItems: "center",
     borderColor: colors.hairlineStrong,
@@ -348,40 +208,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 64,
   },
-  addTileText: {
-    color: colors.accent,
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  maxNote: {
-    color: colors.ink3,
-    fontSize: 13,
-    textAlign: "center",
-  },
-  footer: {
-    borderTopColor: colors.hairline,
-    borderTopWidth: 1,
-    padding: spacing.lg,
-  },
-  confirmButton: {
-    alignItems: "center",
-    backgroundColor: colors.accent,
-    borderRadius: radius.row,
-    justifyContent: "center",
-    minHeight: 50,
-  },
-  confirmDisabled: {
-    backgroundColor: colors.surface2,
-  },
-  confirmText: {
-    color: colors.bg,
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  confirmTextDisabled: {
-    color: colors.ink4,
-  },
-  pressed: {
-    opacity: 0.8,
-  },
+  addTileText: { color: colors.accent, fontSize: 15, fontWeight: "600" },
+  dim: { opacity: 0.7 },
+  center: { textAlign: "center" },
+  footer: { borderTopColor: colors.hairline, borderTopWidth: 1, padding: spacing.lg },
 });

@@ -1,6 +1,8 @@
-import { Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "react-native";
 
+import { Body, Button, Screen, Serif } from "../components/ui";
 import { teacherWrongSurfaceMessage } from "../lib/auth/errors";
+import { spacing } from "../theme/tokens";
 
 type TeacherWrongSurfaceScreenProps = {
   onLogout: () => Promise<void>;
@@ -8,64 +10,19 @@ type TeacherWrongSurfaceScreenProps = {
 
 export function TeacherWrongSurfaceScreen({ onLogout }: TeacherWrongSurfaceScreenProps) {
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.content}>
-        <Text style={styles.brand}>Bujhchi</Text>
-        <Text style={styles.title}>Teacher account</Text>
-        <Text style={styles.subtitle}>{teacherWrongSurfaceMessage()}</Text>
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void onLogout()}
-          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        >
-          <Text style={styles.buttonText}>Sign out</Text>
-        </Pressable>
-      </View>
-    </SafeAreaView>
+    <Screen contentStyle={styles.content}>
+      <Serif style={styles.brand}>Bujhchi</Serif>
+      <Serif style={styles.title}>Teacher account</Serif>
+      <Body style={styles.subtitle}>{teacherWrongSurfaceMessage()}</Body>
+      <Button title="Sign out" kind="ghost" full onPress={() => void onLogout()} style={styles.cta} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: "#f7f7f2",
-  },
-  content: {
-    flex: 1,
-    gap: 16,
-    paddingHorizontal: 24,
-    paddingTop: 48,
-  },
-  brand: {
-    color: "#202124",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  title: {
-    color: "#202124",
-    fontSize: 28,
-    fontWeight: "500",
-  },
-  subtitle: {
-    color: "#5f6368",
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  button: {
-    alignItems: "center",
-    backgroundColor: "#202124",
-    borderRadius: 12,
-    justifyContent: "center",
-    marginTop: 24,
-    minHeight: 48,
-  },
-  buttonPressed: {
-    opacity: 0.8,
-  },
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
+  content: { paddingHorizontal: spacing.xxl, paddingTop: 56, gap: spacing.lg },
+  brand: { fontSize: 18, fontWeight: "600" },
+  title: { fontSize: 28, fontWeight: "600" },
+  subtitle: { fontSize: 15, lineHeight: 22 },
+  cta: { marginTop: spacing.lg },
 });

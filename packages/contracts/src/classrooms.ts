@@ -40,6 +40,22 @@ export interface EnrollmentActionResponse {
   student_name: string;
 }
 
+/** The student's own view of one batch they have joined or requested to join. */
+export interface StudentBatchSummary {
+  enrollment_id: string;
+  batch_id: string;
+  batch_name: string;
+  subject: string;
+  teacher_name: string;
+  /** Mirrors enrollments.status; students only ever see their own row. */
+  status: "requested" | "active" | "left" | "removed" | "rejected";
+  joined_at: string | null; // ISO 8601 UTC, null until the teacher accepts
+}
+
+export interface StudentBatchesResponse {
+  batches: StudentBatchSummary[];
+}
+
 export type JoinBatchParseResult =
   | { success: true; data: JoinBatchRequest }
   | { success: false; details: FieldError[] };

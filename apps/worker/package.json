@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "start": "tsx src/loop.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "backfill:once": "tsx src/enrollment-backfill/run-once.ts",
@@ -19,11 +20,11 @@
     "@bujhchi/grading": "workspace:*",
     "@bujhchi/integrations": "workspace:*",
     "@bujhchi/types": "workspace:*",
-    "@supabase/supabase-js": "^2.106.2"
+    "@supabase/supabase-js": "^2.106.2",
+    "tsx": "^4.21.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.19",
-    "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   }

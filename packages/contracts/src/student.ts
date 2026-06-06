@@ -23,6 +23,21 @@ export interface StudentDeliveryQuestion {
   question_number: string;
   question_text: string;
   max_marks: number;
+  /**
+   * The student's own answer slot for this question (created at deliver time).
+   * The device uploads answer pages against this id via `/uploads/initiate`.
+   */
+  submission_answer_id: string;
+  /** submission_answers.status: not_started | uploaded | blank | graded | ... */
+  answer_status: string;
+  /**
+   * Released marks/feedback. Populated only once the parent submission is
+   * `results_ready` AND the grade is released. Always student-safe — the
+   * mark scheme and teacher-only feedback are never included by construction.
+   */
+  awarded_marks: number | null;
+  student_feedback: string | null;
+  tags: string[];
 }
 
 export interface StudentDeliveryDetailResponse {
@@ -30,8 +45,14 @@ export interface StudentDeliveryDetailResponse {
   assignment_title: string;
   batch_name: string;
   deadline: string; // ISO 8601 UTC
+  /** The student's submission for this delivery; submit/reopen key off this id. */
+  submission_id: string;
   submission_status: string;
+  /** True once marks + student feedback are released for this submission. */
+  results_released: boolean;
   question_count: number;
   total_max_marks: number;
+  /** Sum of awarded marks, present only once results are released. */
+  awarded_total: number | null;
   questions: StudentDeliveryQuestion[];
 }
