@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { handleMaterialReadUrls } from "../../../../../lib/assignments/material-read-urls-handler";
 import { handleQuestionReview } from "../../../../../lib/assignments/question-review";
+import { AssignmentSteps } from "../../../../../components/assignment-steps";
 import { TeacherTopBar } from "../../../../../components/teacher-top-bar";
 import { requireSession } from "../../../../../lib/auth/require-session";
 
@@ -84,6 +85,7 @@ export default async function AssignmentReviewPage({ params }: PageProps) {
     <div className="page-shell">
       <TeacherTopBar teacherName={teacher.data.full_name} />
       <main className="app-content">
+        <AssignmentSteps current={2} />
         <AssignmentReviewClient
           assignmentId={assignmentId}
           initialReview={review}

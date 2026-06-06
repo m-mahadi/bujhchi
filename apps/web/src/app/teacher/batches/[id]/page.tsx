@@ -68,14 +68,19 @@ export default async function BatchDetailPage({
           <Link href="/teacher/home">← Home</Link>
         </div>
 
-        <header className="detail-header">
-          <div className="section-kicker">Batch</div>
-          <h1 className="serif detail-title">{batch.name}</h1>
-          <p className="detail-sub">
-            {batch.subject} · {batch.roster.length} student{batch.roster.length === 1 ? "" : "s"}
-            {batch.pending.length > 0 ? ` · ${batch.pending.length} pending` : ""}
-          </p>
-          {batch.description ? <p className="detail-desc">{batch.description}</p> : null}
+        <header className="detail-header detail-header-row">
+          <div>
+            <div className="section-kicker">Batch</div>
+            <h1 className="serif detail-title">{batch.name}</h1>
+            <p className="detail-sub">
+              {batch.subject} · {batch.roster.length} student{batch.roster.length === 1 ? "" : "s"}
+              {batch.pending.length > 0 ? ` · ${batch.pending.length} pending` : ""}
+            </p>
+            {batch.description ? <p className="detail-desc">{batch.description}</p> : null}
+          </div>
+          <Link href={`/teacher/batches/${batch.id}/progress`} className="btn btn-ghost btn-sm">
+            Batch progress →
+          </Link>
         </header>
 
         <div className="detail-grid">
@@ -105,12 +110,26 @@ export default async function BatchDetailPage({
                 <div className="empty-state">No students yet. Share the join code above.</div>
               ) : (
                 <div className="roster-list">
-                  {batch.roster.map((s) => (
-                    <div key={s.enrollment_id} className="roster-row">
-                      <span className="roster-name">{s.student_name}</span>
-                      <span className="roster-meta">joined {formatDate(s.joined_at)}</span>
-                    </div>
-                  ))}
+                  {batch.roster.map((s) =>
+                    s.student_id ? (
+                      <Link
+                        key={s.enrollment_id}
+                        href={`/teacher/students/${s.student_id}/batches/${batch.id}`}
+                        className="roster-row roster-row-link"
+                      >
+                        <span className="roster-name">{s.student_name}</span>
+                        <span className="roster-meta">
+                          joined {formatDate(s.joined_at)}
+                          <span className="roster-chevron" aria-hidden="true">›</span>
+                        </span>
+                      </Link>
+                    ) : (
+                      <div key={s.enrollment_id} className="roster-row">
+                        <span className="roster-name">{s.student_name}</span>
+                        <span className="roster-meta">joined {formatDate(s.joined_at)}</span>
+                      </div>
+                    ),
+                  )}
                 </div>
               )}
             </section>

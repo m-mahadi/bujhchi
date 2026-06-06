@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AssignmentSteps } from "../../../../components/assignment-steps";
 import { TeacherTopBar } from "../../../../components/teacher-top-bar";
 import { requireSession } from "../../../../lib/auth/require-session";
 import { NewAssignmentClient } from "./new-assignment-client";
@@ -14,7 +15,7 @@ export default async function NewAssignmentPage() {
 
   return (
     <div className="page-shell">
-      <TeacherTopBar teacherName={teacher.data?.full_name ?? "Teacher"} />
+      <TeacherTopBar teacherName={teacher.data?.full_name ?? "Teacher"} active="new" />
       <main className="app-content detail-content">
         <div className="detail-breadcrumb">
           <Link href="/teacher/home">← Home</Link>
@@ -27,6 +28,8 @@ export default async function NewAssignmentPage() {
             batch once the questions are confirmed.
           </p>
         </header>
+
+        <AssignmentSteps current={1} />
         <section className="section-card new-assignment-card">
           <NewAssignmentClient />
         </section>

@@ -8,6 +8,7 @@ export type BatchPendingEnrollment = {
 
 export type BatchRosterStudent = {
   enrollment_id: string;
+  student_id: string | null;
   student_name: string;
   joined_at: string | null;
 };
@@ -57,7 +58,7 @@ export async function loadBatchDetail(
   const [enrollments, deliveries] = await Promise.all([
     service
       .from("enrollments")
-      .select("id, status, requested_at, joined_at, student:students(full_name)")
+      .select("id, status, requested_at, joined_at, student:students(id, full_name)")
       .eq("batch_id", batchId)
       .in("status", ["requested", "active"])
       .order("created_at", { ascending: true }),
@@ -77,6 +78,12 @@ export async function loadBatchDetail(
     return s?.full_name ?? "Student";
   };
 
+  const studentId = (row: { student: unknown }): string | null => {
+    const s = row.student as { id?: string } | { id?: string }[] | null;
+    if (Array.isArray(s)) return s[0]?.id ?? null;
+    return s?.id ?? null;
+  };
+
   const pending: BatchPendingEnrollment[] = enrollmentRows
     .filter((e) => e.status === "requested")
     .map((e) => ({
@@ -89,6 +96,7 @@ export async function loadBatchDetail(
     .filter((e) => e.status === "active")
     .map((e) => ({
       enrollment_id: e.id,
+      student_id: studentId(e),
       student_name: studentName(e),
       joined_at: e.joined_at,
     }));

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AssignmentSteps } from "../../../../../components/assignment-steps";
 import { TeacherTopBar } from "../../../../../components/teacher-top-bar";
 import { requireSession } from "../../../../../lib/auth/require-session";
 import { DeliverClient } from "./deliver-client";
@@ -56,6 +57,9 @@ export default async function DeliverAssignmentPage({
           <h1 className="serif detail-title">{assignment.data.title}</h1>
           <p className="detail-sub">Send this assignment to a batch with a deadline.</p>
         </header>
+
+        <AssignmentSteps current={3} />
+
         <section className="section-card new-assignment-card">
           {ready ? (
             <DeliverClient assignmentId={id} batches={batches} />

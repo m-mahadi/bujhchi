@@ -43,6 +43,16 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         />
       </label>
 
+      <label className="checkbox-row">
+        <input
+          type="checkbox"
+          name="keep_signed_in"
+          defaultChecked
+          className="checkbox-input"
+        />
+        <span>Keep me signed in</span>
+      </label>
+
       <button className="btn btn-primary" type="submit" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>

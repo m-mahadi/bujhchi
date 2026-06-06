@@ -117,6 +117,14 @@ export default async function FullResultsPage({ params }: PageProps) {
           <Link href={`/teacher/deliveries/${deliveryId}/diagnosis`} className="delivery-tab">
             Class diagnosis
           </Link>
+          {data.columns.length > 0 ? (
+            <Link
+              href={`/teacher/deliveries/${deliveryId}/questions/${data.columns[0]!.assignment_question_id}`}
+              className="delivery-tab"
+            >
+              Per question
+            </Link>
+          ) : null}
         </nav>
 
         <div className="results-legend">
@@ -144,10 +152,15 @@ export default async function FullResultsPage({ params }: PageProps) {
                 Student
               </div>
               {data.columns.map((column) => (
-                <div key={column.assignment_question_id} className="results-q-col" role="columnheader">
+                <Link
+                  key={column.assignment_question_id}
+                  href={`/teacher/deliveries/${deliveryId}/questions/${column.assignment_question_id}`}
+                  className="results-q-col results-q-col-link"
+                  role="columnheader"
+                >
                   <span className="results-mono results-q-num">Q{column.question_number}</span>
                   <span className="results-q-max">/{column.max_marks}</span>
-                </div>
+                </Link>
               ))}
               <div className="results-total-col" role="columnheader">
                 Total
