@@ -2,13 +2,17 @@
 import Link from "next/link";
 
 const PREVIEWS = [
+  { href: "/preview/home", label: "Teacher home", note: "Teacher · populated 'Latest from your batches'" },
   { href: "/preview/diagnosis", label: "Class diagnosis", note: "Teacher · the hero screen" },
+  { href: "/preview/drilldown", label: "Weak-point drill-down", note: "Teacher · analysis → students → evidence" },
+  { href: "/preview/student-progress", label: "Student progress", note: "Teacher · trend chart + per-assignment record" },
   { href: "/preview/results", label: "Full results", note: "Teacher · per-student grid" },
   { href: "/preview/per-question", label: "Per question", note: "Teacher · distribution + mark scheme" },
   { href: "/preview/batch-progress", label: "Batch progress", note: "Teacher · averages over time" },
   { href: "/preview/notifications", label: "Notifications", note: "Teacher · inbox" },
   { href: "/preview/settings", label: "Settings · Plan & billing", note: "Teacher" },
   { href: "/preview/student-home", label: "Student dashboard", note: "Student · dark theme" },
+  { href: "/preview/student-feedback", label: "Student feedback", note: "Student · dark · score ring + per-question" },
 ];
 
 export default function PreviewIndexPage() {
