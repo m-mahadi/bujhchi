@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Logo } from "./logo";
 import { SignOutButton } from "./sign-out-button";
 
@@ -5,12 +7,16 @@ export function TeacherTopBar({ teacherName }: { teacherName: string }) {
   return (
     <header className="app-topbar">
       <div className="app-topbar-start">
-        <Logo size={17} />
+        <Link href="/teacher/home" className="topbar-logo-link" aria-label="Bujhchi home">
+          <Logo size={17} />
+        </Link>
         <nav className="app-nav" aria-label="Primary">
-          <span className="app-nav-active">Batches</span>
-          <span className="app-nav-muted">Assignments</span>
-          <span className="app-nav-muted">Students</span>
-          <span className="app-nav-muted">Library</span>
+          <Link href="/teacher/home" className="app-nav-link app-nav-active">
+            Home
+          </Link>
+          <Link href="/teacher/assignments/new" className="app-nav-link app-nav-muted">
+            New assignment
+          </Link>
         </nav>
       </div>
       <div className="app-topbar-end">

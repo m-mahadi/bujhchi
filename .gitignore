@@ -32,6 +32,8 @@ Thumbs.db
 !.claude/skills/bujhchi-block-workflow/SKILL.md
 .obsidian/
 .pi-ca-leash/
+.vercel/
+**/.vercel/
 supabase/.branches/
 supabase/.temp/
 

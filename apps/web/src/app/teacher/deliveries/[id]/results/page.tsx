@@ -110,6 +110,15 @@ export default async function FullResultsPage({ params }: PageProps) {
           </div>
         </div>
 
+        <nav className="delivery-tabs" aria-label="Delivery views">
+          <span className="delivery-tab delivery-tab-active" aria-current="page">
+            Full results
+          </span>
+          <Link href={`/teacher/deliveries/${deliveryId}/diagnosis`} className="delivery-tab">
+            Class diagnosis
+          </Link>
+        </nav>
+
         <div className="results-legend">
           <span>
             <span className="results-swatch results-swatch-high" /> Full / high

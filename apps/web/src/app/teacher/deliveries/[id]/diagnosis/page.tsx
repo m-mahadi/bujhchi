@@ -47,6 +47,15 @@ export default async function ClassDiagnosisPage({ params }: PageProps) {
           </div>
         </div>
 
+        <nav className="delivery-tabs" aria-label="Delivery views">
+          <Link href={`/teacher/deliveries/${deliveryId}/results`} className="delivery-tab">
+            Full results
+          </Link>
+          <span className="delivery-tab delivery-tab-active" aria-current="page">
+            Class diagnosis
+          </span>
+        </nav>
+
         {!diagnosis ? (
           <div className="empty-state">
             The class diagnosis isn&apos;t ready yet. It is generated automatically once grading
