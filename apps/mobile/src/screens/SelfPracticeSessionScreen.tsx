@@ -59,6 +59,7 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
   const [index, setIndexState] = useState(ui.index);
   const [statuses, setStatuses] = useState<Record<string, LocalStatus>>(() => ({ ...ui.answered }));
   const [results, setResults] = useState<Record<string, SelfPracticeQuestionResult>>(() => ({ ...ui.results }));
+  const [numPages, setNumPages] = useState(0);
   const pollsRef = useRef(0);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -119,11 +120,11 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
     };
   }, [sessionId, ui]);
 
-  // Poll for grades while any answered question is still awaiting its result.
+  // Load grades: fetch the FULL result set immediately on mount (so results never
+  // disappear on return), then keep polling while any answer is still awaiting a
+  // grade. Always replaces the map with the server truth.
   useEffect(() => {
     if (!sessionId) return;
-    const pending = Object.keys(statuses).some((qn) => statuses[qn] === "uploaded" && !ui.results[qn]);
-    if (!pending) return;
     let active = true;
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -131,26 +132,22 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       const res = await fetchSelfPracticeResults(sessionId);
       if (!active) return;
       if (res.ok) {
-        let changed = false;
-        const map = { ...ui.results };
+        const map: Record<string, SelfPracticeQuestionResult> = {};
         for (const r of res.data) {
-          if (r.status === "graded" && !map[r.question_number]) {
-            map[r.question_number] = r;
-            changed = true;
-          }
+          if (r.status === "graded") map[r.question_number] = r;
         }
-        if (changed) {
-          ui.results = map;
-          setResults(map);
-        }
+        ui.results = map;
+        setResults(map);
       }
       attempts += 1;
-      const stillPending = Object.keys(ui.answered).some((qn) => ui.answered[qn] === "uploaded" && !ui.results[qn]);
+      const stillPending = Object.keys(ui.answered).some(
+        (qn) => ui.answered[qn] === "uploaded" && !ui.results[qn],
+      );
       if (active && stillPending && attempts < MAX_GRADE_POLLS) {
         timer = setTimeout(() => void tick(), GRADE_POLL_MS);
       }
     };
-    timer = setTimeout(() => void tick(), 2000);
+    void tick();
     return () => {
       active = false;
       if (timer) clearTimeout(timer);
@@ -219,7 +216,10 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
 
   const result = results[q.question_number];
   const status = statuses[q.question_number] ?? "not_started";
-  const page = q.page_numbers[0] ?? 1;
+  const rawPage = q.page_numbers[0] ?? 1;
+  // Clamp to the PDF's real page count — requesting a page beyond the document
+  // can hard-crash react-native-pdf on Android (the "app shuts down on Next" bug).
+  const page = numPages > 0 ? Math.min(Math.max(1, rawPage), numPages) : Math.max(1, rawPage);
   const isFirst = index === 0;
   const isLast = index === questions.length - 1;
   const scoreTone =
@@ -254,6 +254,8 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
             trustAllCerts={false}
             style={styles.pdf}
             renderActivityIndicator={() => <Loading />}
+            onLoadComplete={(n) => setNumPages(n)}
+            onError={() => {}}
           />
         ) : (
           <View style={styles.fallback}>
