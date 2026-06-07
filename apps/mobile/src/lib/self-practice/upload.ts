@@ -18,14 +18,17 @@ export type PutPageFn = (input: {
 }) => Promise<{ ok: boolean }>;
 
 const defaultPutPage: PutPageFn = async ({ signedUploadUrl, uri }) => {
-  const file = await fetch(uri);
-  const blob = await file.blob();
-  const response = await fetch(signedUploadUrl, {
-    method: "PUT",
-    headers: { "Content-Type": blob.type || "image/jpeg" },
-    body: blob,
+  // RN's `fetch(uri).blob()` does NOT reliably read a local file's bytes on a
+  // real device — it PUTs an empty body, so the answer page never reaches
+  // Storage and grading has nothing to grade. expo-file-system streams the real
+  // file. Lazy-imported so unit tests (which inject putPage) stay hermetic.
+  const FileSystem = await import("expo-file-system/legacy");
+  const result = await FileSystem.uploadAsync(signedUploadUrl, uri, {
+    httpMethod: "PUT",
+    uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+    headers: { "Content-Type": "image/jpeg" },
   });
-  return { ok: response.ok };
+  return { ok: result.status >= 200 && result.status < 300 };
 };
 
 export interface UploadSelfPracticeAnswerDeps extends ApiRequestDeps {

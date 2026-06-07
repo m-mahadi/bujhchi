@@ -97,7 +97,7 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
   );
 
   const scanCurrent = (q: SessionQuestion) => {
-    nav.navigate("Take", {
+    nav.navigate("PracticeTake", {
       questionNumber: q.question_number,
       assignmentTitle: label,
       onConfirm: (answer: CapturedAnswer) => onCaptured(q.question_number, answer),

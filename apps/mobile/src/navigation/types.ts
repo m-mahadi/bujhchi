@@ -26,6 +26,9 @@ export type RouteName =
   | "PaperSetup"
   | "SelfPracticeSession"
   | "SelfPracticeResult"
+  // Self-practice answer capture — same screen as "Take" but kept in the
+  // practice tab so goBack returns to the session, not the Home dashboard.
+  | "PracticeTake"
   // library tab
   | "Library"
   // profile tab
@@ -53,6 +56,7 @@ export const ROUTE_TAB: Record<RouteName, TabKey> = {
   PaperSetup: "practice",
   SelfPracticeSession: "practice",
   SelfPracticeResult: "practice",
+  PracticeTake: "practice",
   Library: "library",
   Profile: "profile",
   Notifications: "profile",

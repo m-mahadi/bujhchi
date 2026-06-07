@@ -27,6 +27,7 @@ export const SCREEN_REGISTRY: Record<RouteName, ComponentType<ScreenProps>> = {
   PaperSetup: PaperSetupScreen,
   SelfPracticeSession: SelfPracticeSessionScreen,
   SelfPracticeResult: SelfPracticeResultScreen,
+  PracticeTake: TakeScreen,
   Library: LibraryScreen,
   Profile: ProfileScreen,
   Notifications: NotificationsScreen,
