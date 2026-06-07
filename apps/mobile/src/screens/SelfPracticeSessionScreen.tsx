@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Pdf from "react-native-pdf";
 
 import { Body, Button, Chip, Loading, Muted, NavBar, Screen, Serif } from "../components/ui";
 import { useNav, type ScreenProps } from "../navigation/Navigator";
 import { fetchSelfPracticeSession } from "../lib/self-practice/sessions";
+import { fetchSelfPracticeResults, type SelfPracticeQuestionResult } from "../lib/self-practice/results";
 import { uploadSelfPracticeAnswer } from "../lib/self-practice/upload";
-import { selfPracticeStatus } from "../lib/student/status";
 import type { CapturedAnswer } from "../lib/capture/types";
-import { colors, spacing } from "../theme/tokens";
+import { colors, fonts, spacing, toneFg } from "../theme/tokens";
 
 interface SessionQuestion {
   question_number: string;
@@ -17,18 +17,19 @@ interface SessionQuestion {
   page_numbers: number[];
 }
 
-type LocalStatus = "not_started" | "uploaded" | "graded";
+type LocalStatus = "not_started" | "uploaded";
 
 /**
  * The JS navigator only mounts the top screen, so opening the scan screen
- * UNMOUNTS this one — losing local state (current question, answered, loaded
- * paper) and snapping back to Q1 on return. We keep that state in a module-level
- * store keyed by session id so it survives the scan round-trip, and the capture
- * callback (which fires while this screen is unmounted) writes straight to it.
+ * UNMOUNTS this one. We keep per-session UI state (current question, answered,
+ * loaded paper, per-question results) in a module store keyed by session id so it
+ * survives the scan round-trip; the capture callback (which fires while this
+ * screen is unmounted) writes straight to it.
  */
 interface SpUiState {
   index: number;
   answered: Record<string, LocalStatus>;
+  results: Record<string, SelfPracticeQuestionResult>;
   questions: SessionQuestion[];
   qpUrl: string | null;
   ready: boolean;
@@ -36,11 +37,13 @@ interface SpUiState {
 const SP_UI: Record<string, SpUiState> = {};
 function spUi(sessionId: string | undefined): SpUiState {
   const key = sessionId ?? "preview";
-  return (SP_UI[key] ??= { index: 0, answered: {}, questions: [], qpUrl: null, ready: false });
+  return (SP_UI[key] ??= { index: 0, answered: {}, results: {}, questions: [], qpUrl: null, ready: false });
 }
 
 const POLL_INTERVAL_MS = 3000;
-const MAX_POLLS = 40; // ~2 min
+const MAX_POLLS = 40;
+const GRADE_POLL_MS = 4000;
+const MAX_GRADE_POLLS = 30; // ~2 min for a grade to land
 
 type Phase = "processing" | "ready" | "failed";
 
@@ -55,6 +58,7 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
   const [qpUrl, setQpUrl] = useState<string | null>(ui.qpUrl);
   const [index, setIndexState] = useState(ui.index);
   const [statuses, setStatuses] = useState<Record<string, LocalStatus>>(() => ({ ...ui.answered }));
+  const [results, setResults] = useState<Record<string, SelfPracticeQuestionResult>>(() => ({ ...ui.results }));
   const pollsRef = useRef(0);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -68,7 +72,7 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
     [ui],
   );
 
-  // Only poll if we have not already loaded this paper into the store.
+  // Initial setup poll (skipped if the store already loaded this paper).
   useEffect(() => {
     if (!sessionId) {
       setPhase("failed");
@@ -77,7 +81,6 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
     if (ui.ready) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
-
     const poll = async () => {
       const result = await fetchSelfPracticeSession(sessionId);
       if (!active || phaseRef.current !== "processing") return;
@@ -109,7 +112,6 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       }
       timer = setTimeout(() => void poll(), POLL_INTERVAL_MS);
     };
-
     void poll();
     return () => {
       active = false;
@@ -117,15 +119,48 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
     };
   }, [sessionId, ui]);
 
+  // Poll for grades while any answered question is still awaiting its result.
+  useEffect(() => {
+    if (!sessionId) return;
+    const pending = Object.keys(statuses).some((qn) => statuses[qn] === "uploaded" && !ui.results[qn]);
+    if (!pending) return;
+    let active = true;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const tick = async () => {
+      const res = await fetchSelfPracticeResults(sessionId);
+      if (!active) return;
+      if (res.ok) {
+        let changed = false;
+        const map = { ...ui.results };
+        for (const r of res.data) {
+          if (r.status === "graded" && !map[r.question_number]) {
+            map[r.question_number] = r;
+            changed = true;
+          }
+        }
+        if (changed) {
+          ui.results = map;
+          setResults(map);
+        }
+      }
+      attempts += 1;
+      const stillPending = Object.keys(ui.answered).some((qn) => ui.answered[qn] === "uploaded" && !ui.results[qn]);
+      if (active && stillPending && attempts < MAX_GRADE_POLLS) {
+        timer = setTimeout(() => void tick(), GRADE_POLL_MS);
+      }
+    };
+    timer = setTimeout(() => void tick(), 2000);
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [sessionId, statuses, ui]);
+
   const onCaptured = useCallback(
     (questionNumber: string, answer: CapturedAnswer) => {
-      // This runs while the screen is UNMOUNTED (scan screen is on top), so write
-      // to the store first; the setState calls are harmless no-ops if unmounted
-      // and the store is re-read on remount.
       ui.answered[questionNumber] = "uploaded";
-      ui.index = Math.min(ui.index + 1, ui.questions.length - 1);
       setStatuses({ ...ui.answered });
-      setIndexState(ui.index);
       if (sessionId) {
         void uploadSelfPracticeAnswer(sessionId, answer).then((result) => {
           ui.answered[questionNumber] = result.ok ? "uploaded" : "not_started";
@@ -151,9 +186,7 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
         <View style={styles.center}>
           <Loading />
           <Serif style={styles.centerTitle}>Setting up your paper…</Serif>
-          <Muted style={styles.centerBody}>
-            Reading the PDF and pulling out the questions. This usually takes under a minute.
-          </Muted>
+          <Muted style={styles.centerBody}>Reading the PDF and pulling out the questions.</Muted>
         </View>
       </Screen>
     );
@@ -165,9 +198,7 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
         <NavBar onBack={() => nav.goBack()} backLabel="Practice" />
         <View style={styles.center}>
           <Serif style={styles.centerTitle}>Setup didn&rsquo;t finish</Serif>
-          <Muted style={styles.centerBody}>
-            We couldn&rsquo;t read this paper. Go back and try setting it up again.
-          </Muted>
+          <Muted style={styles.centerBody}>We couldn&rsquo;t read this paper. Go back and set it up again.</Muted>
           <Button title="Back to practice" onPress={() => nav.goBack()} />
         </View>
       </Screen>
@@ -186,39 +217,32 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
     );
   }
 
-  const answered = Object.keys(statuses).length;
-  const st = statuses[q.question_number] ?? "not_started";
-  const display = selfPracticeStatus(st);
+  const result = results[q.question_number];
+  const status = statuses[q.question_number] ?? "not_started";
   const page = q.page_numbers[0] ?? 1;
   const isFirst = index === 0;
   const isLast = index === questions.length - 1;
-
-  const openResults = () =>
-    nav.navigate("SelfPracticeResult", { sessionId, preview: false, label });
+  const scoreTone =
+    result == null
+      ? "ink"
+      : result.awarded_marks != null && result.awarded_marks >= result.max_marks
+        ? "sage"
+        : result.awarded_marks != null && result.max_marks > 0 && result.awarded_marks / result.max_marks >= 0.5
+          ? "straw"
+          : "clay";
 
   return (
     <Screen scroll={false}>
-      <NavBar
-        onBack={() => nav.goBack()}
-        backLabel="Practice"
-        trailing={
-          answered > 0 ? (
-            <Pressable hitSlop={8} onPress={openResults}>
-              <Text style={styles.resultsLink}>Results</Text>
-            </Pressable>
-          ) : undefined
-        }
-      />
+      <NavBar onBack={() => nav.goBack()} backLabel="Practice" />
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <Serif style={styles.qTitle}>
             Question {q.question_number} · {q.max_marks} marks
           </Serif>
-          <Chip tone={display.tone}>{display.label}</Chip>
+          <Muted>
+            {index + 1} / {questions.length}
+          </Muted>
         </View>
-        <Muted>
-          {index + 1} of {questions.length} · {answered} answered
-        </Muted>
       </View>
 
       <View style={styles.viewer}>
@@ -239,20 +263,38 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       </View>
 
       <View style={styles.footer}>
-        <Button title="Scan answer" full onPress={() => scanCurrent(q)} />
+        {result ? (
+          <View style={styles.resultCard}>
+            <View style={styles.resultTop}>
+              <Text style={styles.resultLabel}>Marked</Text>
+              <Text style={[styles.resultMark, { color: toneFg[scoreTone] }]}>
+                {result.awarded_marks}/{result.max_marks}
+              </Text>
+            </View>
+            <ScrollView style={styles.feedbackScroll} nestedScrollEnabled>
+              <Body>{result.student_feedback || "No feedback returned."}</Body>
+            </ScrollView>
+            <Button title="Scan again" kind="soft" size="sm" onPress={() => scanCurrent(q)} />
+          </View>
+        ) : status === "uploaded" ? (
+          <View style={styles.marking}>
+            <Loading />
+            <Muted>Marking your answer… this takes a few seconds.</Muted>
+          </View>
+        ) : (
+          <Button title="Scan answer" full onPress={() => scanCurrent(q)} />
+        )}
+
         <View style={styles.nav}>
           <Button title="Previous" kind="soft" size="sm" disabled={isFirst} onPress={() => setIndex(index - 1)} />
-          {isLast ? (
-            <Button
-              title="See results"
-              kind="soft"
-              size="sm"
-              disabled={answered === 0}
-              onPress={() => nav.navigate("SelfPracticeResult", { sessionId, preview: false, label })}
-            />
-          ) : (
-            <Button title="Next" kind="soft" size="sm" onPress={() => setIndex(index + 1)} />
-          )}
+          <Chip tone="ink">{Object.keys(results).length} marked</Chip>
+          <Button
+            title={isLast ? "Finish" : "Next"}
+            kind="soft"
+            size="sm"
+            disabled={isLast}
+            onPress={() => setIndex(index + 1)}
+          />
         </View>
       </View>
     </Screen>
@@ -263,13 +305,18 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md, paddingHorizontal: spacing.xxl },
   centerTitle: { fontSize: 20, fontWeight: "600", textAlign: "center" },
   centerBody: { textAlign: "center", lineHeight: 20 },
-  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: 2 },
+  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   qTitle: { fontSize: 18, fontWeight: "600", flex: 1 },
-  resultsLink: { color: colors.accent, fontSize: 15, fontWeight: "500" },
   viewer: { flex: 1, marginHorizontal: spacing.md, borderRadius: 12, overflow: "hidden", backgroundColor: colors.bg2 },
   pdf: { flex: 1, backgroundColor: colors.bg2 },
   fallback: { flex: 1, padding: spacing.lg },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.sm },
-  nav: { flexDirection: "row", justifyContent: "space-between", gap: spacing.sm },
+  resultCard: { backgroundColor: colors.surface, borderColor: colors.hairline, borderWidth: 1, borderRadius: 12, padding: spacing.md, gap: spacing.sm },
+  resultTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  resultLabel: { color: colors.ink3, fontSize: 12, fontWeight: "600", letterSpacing: 0.5 },
+  resultMark: { fontFamily: fonts.serif, fontSize: 20, fontWeight: "700" },
+  feedbackScroll: { maxHeight: 160 },
+  marking: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm },
+  nav: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm },
 });
