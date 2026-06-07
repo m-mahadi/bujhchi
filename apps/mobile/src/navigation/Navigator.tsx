@@ -6,12 +6,13 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ComponentType,
 } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, radius, spacing } from "../theme/tokens";
 import {
@@ -67,6 +68,8 @@ export function Navigator({ registry }: { registry: Record<RouteName, ScreenComp
   // Avoid stale-closure double pushes when callbacks fire in quick succession.
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
+  const stacksRef = useRef(stacks);
+  stacksRef.current = stacks;
 
   const navigate = useCallback((name: RouteName, params: RouteParams = {}) => {
     const targetTab = ROUTE_TAB[name];
@@ -109,6 +112,25 @@ export function Navigator({ registry }: { registry: Record<RouteName, ScreenComp
       return tab;
     });
   }, []);
+
+  // Android hardware back: pop the current tab's stack, then fall back to the
+  // home tab, and only let Android exit the app from the home root.
+  useEffect(() => {
+    const onBack = (): boolean => {
+      const tab = activeTabRef.current;
+      if (stacksRef.current[tab].length > 1) {
+        goBack();
+        return true;
+      }
+      if (tab !== "home") {
+        setActiveTab("home");
+        return true;
+      }
+      return false;
+    };
+    const sub = BackHandler.addEventListener("hardwareBackPress", onBack);
+    return () => sub.remove();
+  }, [goBack]);
 
   const stack = stacks[activeTab];
   const current = stack[stack.length - 1]!;

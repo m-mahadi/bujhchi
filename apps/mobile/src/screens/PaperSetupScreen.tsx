@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 
-import { Body, Button, Card, Chip, GroupHeader, ListGroup, ListRow, Muted, NavBar, Screen, Serif } from "../components/ui";
+import { Body, Button, Card, Chip, GroupHeader, Muted, NavBar, Screen, Serif } from "../components/ui";
 import { useNav, type ScreenProps } from "../navigation/Navigator";
 import { createSelfPracticeSession, startSelfPracticeSetup } from "../lib/self-practice/sessions";
 import { uploadSelfPracticeMaterial } from "../lib/self-practice/material-upload";
@@ -19,11 +19,12 @@ export function PaperSetupScreen(_props: ScreenProps) {
   const [ms, setMs] = useState<PickedFile | null>(null);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<string | null>(null);
-  const subject = "Physics 9702";
-  const board = "CIE";
-  const paperType = "P2 · Oct/Nov 2023";
+  const [subject, setSubject] = useState("");
+  const [board, setBoard] = useState("");
+  const [paperType, setPaperType] = useState("");
 
-  const ready = qp != null && ms != null;
+  const ready =
+    qp != null && ms != null && subject.trim() !== "" && board.trim() !== "" && paperType.trim() !== "";
 
   const pick = async (set: (f: PickedFile | null) => void) => {
     const result = await DocumentPicker.getDocumentAsync({
@@ -39,15 +40,18 @@ export function PaperSetupScreen(_props: ScreenProps) {
   };
 
   const setup = async () => {
-    if (!qp || !ms) return;
+    if (!ready) return;
+    const subj = subject.trim();
+    const brd = board.trim();
+    const ppr = paperType.trim();
     setBusy(true);
 
     setStep("Creating session…");
     // Prefer a paid session (full paper, all questions) when the student has a
     // usable pack; fall back to the free trial only if no papers remain.
-    let created = await createSelfPracticeSession({ session_type: "paid", subject, board, paper_type: paperType });
+    let created = await createSelfPracticeSession({ session_type: "paid", subject: subj, board: brd, paper_type: ppr });
     if (!created.ok && created.code === "NO_PAPERS_REMAINING") {
-      created = await createSelfPracticeSession({ session_type: "trial", subject, board, paper_type: paperType });
+      created = await createSelfPracticeSession({ session_type: "trial", subject: subj, board: brd, paper_type: ppr });
     }
     if (!created.ok) {
       setBusy(false);
@@ -83,7 +87,7 @@ export function PaperSetupScreen(_props: ScreenProps) {
       Alert.alert("Couldn't start setup", start.message);
       return;
     }
-    nav.replace("SelfPracticeSession", { sessionId, preview: false, label: `${board} ${subject}` });
+    nav.replace("SelfPracticeSession", { sessionId, preview: false, label: `${subj} · ${ppr}` });
   };
 
   return (
@@ -113,11 +117,38 @@ export function PaperSetupScreen(_props: ScreenProps) {
 
         <View>
           <GroupHeader>Tag this paper</GroupHeader>
-          <ListGroup>
-            <ListRow label="Board" chevron={false} trailing={<Muted>{board}</Muted>} />
-            <ListRow label="Subject" chevron={false} trailing={<Muted>{subject}</Muted>} />
-            <ListRow label="Paper" chevron={false} last trailing={<Muted>{paperType}</Muted>} />
-          </ListGroup>
+          <View style={styles.fields}>
+            <View style={styles.field}>
+              <Text style={styles.fieldLabel}>Subject</Text>
+              <TextInput
+                style={styles.input}
+                value={subject}
+                onChangeText={setSubject}
+                placeholder="e.g. Further Pure Math 4PM1"
+                placeholderTextColor={colors.ink4}
+              />
+            </View>
+            <View style={styles.field}>
+              <Text style={styles.fieldLabel}>Board</Text>
+              <TextInput
+                style={styles.input}
+                value={board}
+                onChangeText={setBoard}
+                placeholder="e.g. Edexcel"
+                placeholderTextColor={colors.ink4}
+              />
+            </View>
+            <View style={styles.field}>
+              <Text style={styles.fieldLabel}>Paper</Text>
+              <TextInput
+                style={styles.input}
+                value={paperType}
+                onChangeText={setPaperType}
+                placeholder="e.g. P1 · Oct/Nov 2023"
+                placeholderTextColor={colors.ink4}
+              />
+            </View>
+          </View>
         </View>
 
         <View style={styles.note}>
@@ -139,6 +170,19 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: "600" },
   uploadRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   uploadLabel: { color: colors.ink, fontWeight: "600", fontSize: 13 },
+  fields: { gap: spacing.md },
+  field: { gap: spacing.xs },
+  fieldLabel: { color: colors.ink2, fontWeight: "600", fontSize: 12 },
+  input: {
+    backgroundColor: colors.surface,
+    borderColor: colors.hairline,
+    borderWidth: 1,
+    borderRadius: radius.row,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    color: colors.ink,
+    fontSize: 15,
+  },
   note: { flexDirection: "row", gap: spacing.md, backgroundColor: colors.bg2, borderRadius: radius.card, padding: spacing.lg },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent, marginTop: 5 },
   noteText: { flex: 1, gap: 2 },
