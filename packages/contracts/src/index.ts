@@ -151,6 +151,8 @@ export type {
   ShareResult,
   ShareSessionParseResult,
   ShareSessionRequest,
+  SelfPracticeSessionListItem,
+  SelfPracticeSessionListResponse,
   SelfPracticeSessionStatusResponse,
   SelfPracticeSessionType,
   SelfPracticeSetupStatus,

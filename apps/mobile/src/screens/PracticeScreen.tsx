@@ -1,13 +1,35 @@
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Body, Button, Card, Chip, GroupHeader, ListGroup, ListRow, Muted, NavBar, Screen, Serif } from "../components/ui";
 import { useNav, type ScreenProps } from "../navigation/Navigator";
-import { PREVIEW_LIBRARY } from "../lib/preview/fixtures";
+import { listSelfPracticeSessions } from "../lib/self-practice/sessions";
+import type { SelfPracticeSessionListItem } from "@bujhchi/contracts";
 import { colors, radius, spacing } from "../theme/tokens";
+
+function statusLabel(s: SelfPracticeSessionListItem): string {
+  if (s.setup_status === "setup_complete") return `${s.question_count} questions · tap to continue`;
+  if (s.setup_status === "setup_failed") return "Setup failed";
+  return "Setting up…";
+}
 
 export function PracticeScreen(_props: ScreenProps) {
   const nav = useNav();
-  const inProgress = PREVIEW_LIBRARY.filter((p) => p.state.includes("in progress")).slice(0, 2);
+  const [sessions, setSessions] = useState<SelfPracticeSessionListItem[]>([]);
+
+  // Reload the student's own papers each time the tab mounts so a freshly set-up
+  // paper can be resumed instead of re-created (which would burn another pack).
+  useEffect(() => {
+    let active = true;
+    void listSelfPracticeSessions().then((result) => {
+      if (active && result.ok) setSessions(result.data.sessions);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const inProgress = sessions.filter((s) => s.setup_status !== "setup_failed").slice(0, 8);
 
   return (
     <Screen>
@@ -34,17 +56,26 @@ export function PracticeScreen(_props: ScreenProps) {
 
         {inProgress.length > 0 ? (
           <View>
-            <GroupHeader action="Sample">Continue practising</GroupHeader>
+            <GroupHeader>Your papers</GroupHeader>
             <ListGroup>
-              {inProgress.map((p, i) => (
-                <ListRow
-                  key={p.ref}
-                  label={p.ref}
-                  sub={p.state}
-                  last={i === inProgress.length - 1}
-                  onPress={() => nav.navigate("SelfPracticeSession", { preview: true, label: p.ref })}
-                />
-              ))}
+              {inProgress.map((s, i) => {
+                const label = `${s.subject ?? "Paper"}${s.paper_type ? ` · ${s.paper_type}` : ""}`;
+                return (
+                  <ListRow
+                    key={s.session_id}
+                    label={label}
+                    sub={statusLabel(s)}
+                    last={i === inProgress.length - 1}
+                    onPress={() =>
+                      nav.navigate("SelfPracticeSession", {
+                        sessionId: s.session_id,
+                        preview: false,
+                        label,
+                      })
+                    }
+                  />
+                );
+              })}
             </ListGroup>
           </View>
         ) : null}

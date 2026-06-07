@@ -1,11 +1,19 @@
 import type {
   CreateSessionRequest,
   CreateSessionResponse,
+  SelfPracticeSessionListResponse,
   SelfPracticeSessionStatusResponse,
   SelfPracticeStartSetupResponse,
 } from "@bujhchi/contracts";
 
 import { apiGet, apiPost, type ApiRequestDeps, type ApiResult } from "../api/client";
+
+/** Lists the student's own self-practice papers for the resume list. */
+export async function listSelfPracticeSessions(
+  deps?: ApiRequestDeps,
+): Promise<ApiResult<SelfPracticeSessionListResponse>> {
+  return apiGet<SelfPracticeSessionListResponse>("/api/v1/self-practice/sessions", deps);
+}
 
 export type {
   CreateSessionRequest,

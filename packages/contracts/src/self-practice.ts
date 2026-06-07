@@ -86,6 +86,22 @@ export interface SelfPracticeSessionStatusResponse {
   question_paper_url?: { signed_url: string; expires_in_seconds: number };
 }
 
+/** One of the student's own self-practice papers, for the resume list. */
+export interface SelfPracticeSessionListItem {
+  session_id: string;
+  session_type: SelfPracticeSessionType;
+  setup_status: SelfPracticeSetupStatus;
+  subject: string | null;
+  board: string | null;
+  paper_type: string | null;
+  question_count: number;
+  created_at: string;
+}
+
+export interface SelfPracticeSessionListResponse {
+  sessions: SelfPracticeSessionListItem[];
+}
+
 // ---------------------------------------------------------------------------
 // Block 43 — answer capture + upload + grading.
 // Two-step direct-to-Storage answer upload (mirrors Block 25), keyed by the

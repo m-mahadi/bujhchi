@@ -1,6 +1,7 @@
 import type {
   CreateSessionResponse,
   ExtractedSelfPracticeQuestion,
+  SelfPracticeSessionListResponse,
   SelfPracticeSessionStatusResponse,
   SelfPracticeSessionType,
   SelfPracticeStartSetupResponse,
@@ -500,6 +501,43 @@ export async function handleGetSession(request: Request, sessionId: string): Pro
   );
   try {
     return await handleGetSessionRequest(request, sessionId, context.requestId, rateLimit);
+  } catch {
+    return errorResponse("INTERNAL_ERROR", "An unexpected error occurred.", 500, context.requestId, rateLimit);
+  }
+}
+
+export async function handleListSessions(request: Request): Promise<Response> {
+  const context = requestContext(request);
+  const rateLimit = checkRateLimit("self-practice:list", getClientIp(request), READ_LIMIT, RATE_WINDOW_MS);
+  try {
+    if (!rateLimit.allowed) return rateLimitedResponse(context.requestId, rateLimit);
+    const auth = await requireBearerStudentSession(request);
+    if (!auth.ok) return unauthorizedResponse(auth.reason, context.requestId, rateLimit);
+
+    // RLS scopes this to the caller's own sessions.
+    const result = await auth.supabase
+      .from("self_practice_sessions")
+      .select("id, funding_type, setup_status, subject, board, paper_code, extracted_questions, created_at")
+      .order("created_at", { ascending: false })
+      .limit(50);
+
+    if (result.error) {
+      return errorResponse("INTERNAL_ERROR", "An unexpected error occurred.", 500, context.requestId, rateLimit);
+    }
+
+    const body: SelfPracticeSessionListResponse = {
+      sessions: (result.data ?? []).map((row) => ({
+        session_id: row.id,
+        session_type: fundingToSessionType(row.funding_type as "trial" | "paid_pack" | "admin_granted"),
+        setup_status: row.setup_status as SelfPracticeSessionStatusResponse["setup_status"],
+        subject: row.subject ?? null,
+        board: row.board ?? null,
+        paper_type: row.paper_code ?? null,
+        question_count: Array.isArray(row.extracted_questions) ? row.extracted_questions.length : 0,
+        created_at: row.created_at as string,
+      })),
+    };
+    return jsonResponse(body, 200, context.requestId, rateLimit);
   } catch {
     return errorResponse("INTERNAL_ERROR", "An unexpected error occurred.", 500, context.requestId, rateLimit);
   }
