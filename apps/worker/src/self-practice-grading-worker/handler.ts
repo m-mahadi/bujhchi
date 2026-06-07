@@ -106,13 +106,14 @@ export async function handleSelfPracticeGradingJob(
   }
 
   // 3. Grade.
+  const modelId = deps.modelId ?? SELF_PRACTICE_GRADING_MODEL_ID;
   const gradingContext: GradingContext = {
     question_text: ctx.question_text ?? "",
     question_max_marks: ctx.question_max_marks ?? 0,
     mark_scheme_text: ctx.mark_scheme_text ?? "",
     answer_images: answerImages,
     prompt_version: SELF_PRACTICE_GRADING_PROMPT_VERSION,
-    model_id: SELF_PRACTICE_GRADING_MODEL_ID,
+    model_id: modelId,
   };
 
   let grade: GradeResult;
@@ -140,7 +141,7 @@ export async function handleSelfPracticeGradingJob(
     p_raw_model_output: (grade.raw_model_output ?? {}) as unknown as never,
     p_confidence_score: Number.isFinite(grade.confidence_score) ? grade.confidence_score : null,
     p_prompt_version: SELF_PRACTICE_GRADING_PROMPT_VERSION,
-    p_model_id: SELF_PRACTICE_GRADING_MODEL_ID,
+    p_model_id: modelId,
   });
 
   if (completion.error) {

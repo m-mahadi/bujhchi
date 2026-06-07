@@ -1,9 +1,10 @@
 import { pathToFileURL } from "node:url";
 
 import type { Json } from "@bujhchi/db";
-import { fakeGrade } from "@bujhchi/grading";
+import { fakeGrade, grade } from "@bujhchi/grading";
 
 import { createStorageImageFetcher } from "../grading-worker/image-fetcher.js";
+import { resolveRealGradingModelId } from "../grading-worker/types.js";
 import { ack, readOnce, type RawQueueRow } from "../lib/queue.js";
 import { asWorkerRpcClient } from "../lib/rpc.js";
 import { createServiceClient } from "../lib/supabase.js";
@@ -60,10 +61,15 @@ export async function runSelfPracticeGradingWorkerOnce(
   deps: Partial<SelfPracticeGradingWorkerDeps> = {},
 ): Promise<SelfPracticeGradingRunOnceSummary> {
   const supabase = deps.supabase ?? createServiceClient();
+  // Self-practice grading now uses the SAME real grader as teacher deliveries
+  // (gemini-3.1-flash-lite) when USE_REAL_GRADING is on; otherwise the fake
+  // grader for local/CI. Tests still inject their own grader.
+  const useRealGrading = process.env.USE_REAL_GRADING === "true";
   const resolvedDeps: SelfPracticeGradingWorkerDeps = {
     supabase,
-    grader: deps.grader ?? fakeGrade,
+    grader: deps.grader ?? (useRealGrading ? grade : fakeGrade),
     imageFetcher: deps.imageFetcher ?? createStorageImageFetcher(supabase),
+    modelId: deps.modelId ?? (useRealGrading ? resolveRealGradingModelId() : undefined),
   };
 
   const summary: SelfPracticeGradingRunOnceSummary = {

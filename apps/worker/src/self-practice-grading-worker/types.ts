@@ -17,6 +17,8 @@ export interface SelfPracticeGradingWorkerDeps {
   supabase: ServiceClient;
   grader: Grader;
   imageFetcher: AnswerImageFetcher;
+  /** Real-grading model id (gemini-3.1-flash-lite). Falls back to the fake label. */
+  modelId?: string;
 }
 
 export interface SelfPracticeGradingJobPayload {
