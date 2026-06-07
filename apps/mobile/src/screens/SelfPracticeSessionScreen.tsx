@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Pdf from "react-native-pdf";
 
 import { Body, Button, Chip, Loading, Muted, NavBar, Screen, Serif } from "../components/ui";
@@ -176,6 +176,14 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
     });
   };
 
+  const openReport = () =>
+    nav.navigate("SelfPracticeResult", {
+      sessionId,
+      preview: false,
+      label,
+      focusQuestion: questions[index]?.question_number,
+    });
+
   if (phase === "processing") {
     return (
       <Screen scroll={false}>
@@ -273,10 +281,13 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
                 {result.awarded_marks}/{result.max_marks}
               </Text>
             </View>
-            <ScrollView style={styles.feedbackScroll} nestedScrollEnabled>
-              <Body>{result.student_feedback || "No feedback returned."}</Body>
-            </ScrollView>
-            <Button title="Scan again" kind="soft" size="sm" onPress={() => scanCurrent(q)} />
+            <Body numberOfLines={2} style={styles.resultPreview}>
+              {result.student_feedback || "Tap to see your full report."}
+            </Body>
+            <View style={styles.resultActions}>
+              <Button title="See full report" size="sm" style={styles.flex1} onPress={openReport} />
+              <Button title="Scan again" kind="soft" size="sm" style={styles.flex1} onPress={() => scanCurrent(q)} />
+            </View>
           </View>
         ) : status === "uploaded" ? (
           <View style={styles.marking}>
@@ -318,7 +329,9 @@ const styles = StyleSheet.create({
   resultTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   resultLabel: { color: colors.ink3, fontSize: 12, fontWeight: "600", letterSpacing: 0.5 },
   resultMark: { fontFamily: fonts.serif, fontSize: 20, fontWeight: "700" },
-  feedbackScroll: { maxHeight: 160 },
+  resultPreview: { color: colors.ink2 },
+  resultActions: { flexDirection: "row", gap: spacing.sm },
+  flex1: { flex: 1 },
   marking: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm },
   nav: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.sm },
 });

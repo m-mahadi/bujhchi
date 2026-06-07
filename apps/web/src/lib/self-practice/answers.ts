@@ -399,17 +399,39 @@ async function handleGetResultsRequest(
   // this table, and the RLS gate already requires results_released_at).
   const grades = await auth.supabase
     .from("self_practice_grade_results")
-    .select("question_number, student_feedback, tags, results_released_at")
+    .select("question_number, student_feedback, tags, subpart_breakdown, results_released_at")
     .eq("self_practice_session_id", sessionId);
   if (grades.error) {
     return errorResponse("INTERNAL_ERROR", "An unexpected error occurred.", 500, requestId, rateLimit);
   }
 
-  const gradeByQuestion = new Map<string, { student_feedback: string; tags: string[]; results_released_at: string | null }>();
+  type GradeRow = {
+    student_feedback: string;
+    tags: string[];
+    subpart_breakdown: SelfPracticeQuestionResult["subpart_breakdown"];
+    results_released_at: string | null;
+  };
+  const normalizeSubparts = (raw: unknown): SelfPracticeQuestionResult["subpart_breakdown"] => {
+    if (!Array.isArray(raw)) return [];
+    return raw.flatMap((entry) => {
+      if (!entry || typeof entry !== "object") return [];
+      const e = entry as Record<string, unknown>;
+      return [
+        {
+          label: typeof e.label === "string" ? e.label : "",
+          awarded_marks: typeof e.marks_awarded === "number" ? e.marks_awarded : 0,
+          max_marks: typeof e.max_marks === "number" ? e.max_marks : 0,
+          comment: typeof e.comment === "string" ? e.comment : "",
+        },
+      ];
+    });
+  };
+  const gradeByQuestion = new Map<string, GradeRow>();
   for (const g of grades.data ?? []) {
     gradeByQuestion.set(g.question_number, {
       student_feedback: g.student_feedback,
       tags: Array.isArray(g.tags) ? (g.tags as string[]) : [],
+      subpart_breakdown: normalizeSubparts(g.subpart_breakdown),
       results_released_at: g.results_released_at,
     });
   }
@@ -423,6 +445,7 @@ async function handleGetResultsRequest(
         awarded_marks: a.awarded_marks,
         max_marks: a.max_marks,
         student_feedback: grade?.student_feedback ?? null,
+        subpart_breakdown: grade?.subpart_breakdown ?? [],
         tags: grade?.tags ?? [],
         results_released_at: grade?.results_released_at ?? null,
       };

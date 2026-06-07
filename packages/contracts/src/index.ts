@@ -153,6 +153,7 @@ export type {
   ShareSessionRequest,
   SelfPracticeSessionListItem,
   SelfPracticeSessionListResponse,
+  SelfPracticeSubpartResult,
   SelfPracticeSessionStatusResponse,
   SelfPracticeSessionType,
   SelfPracticeSetupStatus,

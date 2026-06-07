@@ -143,8 +143,17 @@ export interface SelfPracticeQuestionResult {
   max_marks: number;
   /** Present once a grade has been released. */
   student_feedback: string | null;
+  /** Per-mark-point breakdown (e.g. M1/A1/B1) explaining each mark earned/lost. */
+  subpart_breakdown: SelfPracticeSubpartResult[];
   tags: string[];
   results_released_at: string | null;
+}
+
+export interface SelfPracticeSubpartResult {
+  label: string;
+  awarded_marks: number;
+  max_marks: number;
+  comment: string;
 }
 
 export interface SelfPracticeResultsResponse {
