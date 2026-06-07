@@ -7,9 +7,10 @@ import type { ServiceClient } from "../lib/supabase.js";
 export const ASSIGNMENT_QP_BUCKET = "assignment-question-papers";
 export const ASSIGNMENT_MS_BUCKET = "assignment-mark-schemes";
 
-// Extraction is a slow multimodal model call; process a small batch per cycle so
-// one cycle never blocks the other stages for long.
-export const MAX_ASSIGNMENTS_PER_RUN = 3;
+// Extraction is a slow multimodal model call (a full paper can take minutes).
+// Process ONE per cycle so a slow extraction never starves grading/notification
+// for the whole batch; remaining ones are picked up on later cycles.
+export const MAX_ASSIGNMENTS_PER_RUN = 1;
 
 export type AssignmentExtractFn = (input: {
   questionPaperPdf: Uint8Array;

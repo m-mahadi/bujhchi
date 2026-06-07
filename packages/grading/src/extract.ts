@@ -21,6 +21,9 @@ export const PAPER_EXTRACTION_MODEL =
  */
 const EXTRACTION_MAX_OUTPUT_TOKENS = 65_535;
 
+/** A full paper transcription can take minutes; allow well beyond the 120s grade default. */
+const EXTRACTION_TIMEOUT_MS = 300_000;
+
 /**
  * Gemini responseSchema (OpenAPI subset) constraining the model to emit strictly
  * valid JSON. Without this, verbatim math/source text (unescaped quotes, LaTeX,
@@ -232,6 +235,9 @@ export async function extractQuestionsFromPaper(
       defaultModel: modelId,
       fallbackModel: modelId,
       maxOutputTokens: EXTRACTION_MAX_OUTPUT_TOKENS,
+      // Transcribing a full paper + mark scheme can generate tens of thousands of
+      // tokens, which exceeds the 120s grading default. Allow up to 5 minutes.
+      timeoutMs: EXTRACTION_TIMEOUT_MS,
     });
 
   const messages = buildExtractionMessages(input.questionPaperPdf, input.markSchemePdf);
