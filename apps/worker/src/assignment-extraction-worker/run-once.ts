@@ -95,10 +95,24 @@ export async function runAssignmentExtractionWorkerOnce(
         continue;
       }
       summary.extracted += 1;
-    } catch {
+    } catch (error) {
+      // Persist a compact failure reason so a stuck/failed extraction is
+      // diagnosable without worker-host log access. Lives under a non-`questions`
+      // key so the review surface still reads zero questions.
+      const reason = {
+        name: error instanceof Error ? error.name : "UnknownError",
+        message: (error instanceof Error ? error.message : String(error)).slice(0, 800),
+        at: new Date().toISOString(),
+      };
+      console.error(
+        JSON.stringify({ level: "error", at: "assignment_extraction", ...reason }),
+      );
       await supabase
         .from("assignments")
-        .update({ extraction_status: "failed" })
+        .update({
+          extraction_status: "failed",
+          draft_extraction: { questions: [], extraction_error: reason } as unknown as Json,
+        })
         .eq("id", row.id)
         .eq("extraction_status", "extracting");
       summary.failed += 1;
