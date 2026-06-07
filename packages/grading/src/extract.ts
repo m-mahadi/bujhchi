@@ -88,6 +88,12 @@ export interface ExtractQuestionsInput {
   modelId?: string;
   /** Injected for tests; defaults to the real Vertex Gemini provider. */
   provider?: GradingProvider;
+  /**
+   * Only extract the first N top-level questions. Used by self-practice trials
+   * (which keep just the first 2) to cut model output — and so latency —
+   * dramatically instead of transcribing the whole paper.
+   */
+  maxQuestions?: number;
 }
 
 export interface ExtractQuestionsResult {
@@ -119,13 +125,18 @@ const INSTRUCTION = [
 function buildExtractionMessages(
   questionPaperPdf: Uint8Array,
   markSchemePdf: Uint8Array,
+  maxQuestions?: number,
 ): ProviderMessage[] {
+  const instruction =
+    maxQuestions && maxQuestions > 0
+      ? `${INSTRUCTION}\n- IMPORTANT: extract ONLY the first ${maxQuestions} top-level questions (in paper order). Ignore all later questions.`
+      : INSTRUCTION;
   return [
     { role: "system", parts: [{ text: SYSTEM_PROMPT }] },
     {
       role: "user",
       parts: [
-        { text: INSTRUCTION },
+        { text: instruction },
         { text: "QUESTION PAPER PDF:" },
         {
           inlineData: {
@@ -240,7 +251,11 @@ export async function extractQuestionsFromPaper(
       timeoutMs: EXTRACTION_TIMEOUT_MS,
     });
 
-  const messages = buildExtractionMessages(input.questionPaperPdf, input.markSchemePdf);
+  const messages = buildExtractionMessages(
+    input.questionPaperPdf,
+    input.markSchemePdf,
+    input.maxQuestions,
+  );
   const ctx: GradingContext = {
     question_text: "",
     question_max_marks: 0,

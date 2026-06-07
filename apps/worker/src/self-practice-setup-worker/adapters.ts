@@ -175,12 +175,25 @@ export function createRealExtractFn(
  */
 export function createGeminiExtractFn(supabase: ServiceClient): ExtractFn {
   return async (input) => {
+    // Trial sessions keep only the first 2 questions, so cap extraction to a few
+    // questions — far less model output, far lower latency than the whole paper.
+    const { data: session } = await supabase
+      .from("self_practice_sessions")
+      .select("funding_type")
+      .eq("id", input.assignment_id)
+      .maybeSingle();
+    const maxQuestions = session?.funding_type === "trial" ? 3 : undefined;
+
     const [questionPaperPdf, markSchemePdf] = await Promise.all([
       downloadPdf(supabase, SELF_PRACTICE_QP_BUCKET, input.question_paper_storage_path),
       downloadPdf(supabase, SELF_PRACTICE_MS_BUCKET, input.mark_scheme_storage_path),
     ]);
 
-    const extracted = await extractQuestionsFromPaper({ questionPaperPdf, markSchemePdf });
+    const extracted = await extractQuestionsFromPaper({
+      questionPaperPdf,
+      markSchemePdf,
+      maxQuestions,
+    });
 
     const questions: assignments.ExtractedQuestion[] = extracted.questions.map((q) => {
       const pages = q.context_page_numbers.length > 0 ? q.context_page_numbers : [1];
