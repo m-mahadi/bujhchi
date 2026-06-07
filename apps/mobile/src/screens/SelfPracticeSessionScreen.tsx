@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Pdf from "react-native-pdf";
 
 import { Body, Button, Chip, Loading, Muted, NavBar, Screen, Serif } from "../components/ui";
@@ -193,9 +193,22 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
   const isFirst = index === 0;
   const isLast = index === questions.length - 1;
 
+  const openResults = () =>
+    nav.navigate("SelfPracticeResult", { sessionId, preview: false, label });
+
   return (
     <Screen scroll={false}>
-      <NavBar onBack={() => nav.goBack()} backLabel="Practice" />
+      <NavBar
+        onBack={() => nav.goBack()}
+        backLabel="Practice"
+        trailing={
+          answered > 0 ? (
+            <Pressable hitSlop={8} onPress={openResults}>
+              <Text style={styles.resultsLink}>Results</Text>
+            </Pressable>
+          ) : undefined
+        }
+      />
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <Serif style={styles.qTitle}>
@@ -253,6 +266,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: 2 },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   qTitle: { fontSize: 18, fontWeight: "600", flex: 1 },
+  resultsLink: { color: colors.accent, fontSize: 15, fontWeight: "500" },
   viewer: { flex: 1, marginHorizontal: spacing.md, borderRadius: 12, overflow: "hidden", backgroundColor: colors.bg2 },
   pdf: { flex: 1, backgroundColor: colors.bg2 },
   fallback: { flex: 1, padding: spacing.lg },
