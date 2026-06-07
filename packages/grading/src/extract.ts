@@ -13,8 +13,13 @@ import type { ProviderMessage } from "./types";
 export const PAPER_EXTRACTION_MODEL =
   process.env.GEMINI_EXTRACTION_MODEL ?? "gemini-2.5-flash-lite";
 
-/** Generous output budget: a full paper's questions + mark-scheme text as JSON. */
-const EXTRACTION_MAX_OUTPUT_TOKENS = 32_768;
+/**
+ * Output budget = the model's max (gemini-2.5-flash-lite supports 65536 output
+ * tokens). Math/structured content is token-dense (~1.3 chars/token), so a full
+ * paper + verbatim mark scheme can exceed a smaller budget and truncate the JSON
+ * mid-string.
+ */
+const EXTRACTION_MAX_OUTPUT_TOKENS = 65_536;
 
 /**
  * Gemini responseSchema (OpenAPI subset) constraining the model to emit strictly
