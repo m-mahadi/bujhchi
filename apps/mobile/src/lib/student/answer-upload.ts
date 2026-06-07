@@ -12,14 +12,17 @@ import type { CapturedAnswer } from "../capture/types";
 export type PutPageFn = (input: { signedUploadUrl: string; uri: string }) => Promise<{ ok: boolean }>;
 
 const defaultPutPage: PutPageFn = async ({ signedUploadUrl, uri }) => {
-  const file = await fetch(uri);
-  const blob = await file.blob();
-  const response = await fetch(signedUploadUrl, {
-    method: "PUT",
-    headers: { "Content-Type": blob.type || "image/jpeg" },
-    body: blob,
+  // RN's `fetch(uri).blob()` does NOT reliably read a local file's bytes on a
+  // real device — it PUTs an empty/invalid body, so the page never lands in
+  // Storage. expo-file-system streams the actual file to the signed URL. Lazy-
+  // imported so unit tests (which inject putPage) never load the native module.
+  const FileSystem = await import("expo-file-system/legacy");
+  const result = await FileSystem.uploadAsync(signedUploadUrl, uri, {
+    httpMethod: "PUT",
+    uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+    headers: { "Content-Type": "image/jpeg" },
   });
-  return { ok: response.ok };
+  return { ok: result.status >= 200 && result.status < 300 };
 };
 
 export interface UploadDeliveryAnswerDeps extends ApiRequestDeps {

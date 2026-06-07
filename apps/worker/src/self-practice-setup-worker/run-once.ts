@@ -5,7 +5,7 @@ import type { Json } from "@bujhchi/db";
 import { ack, readOnce } from "../lib/queue.js";
 import { asWorkerRpcClient } from "../lib/rpc.js";
 import { createServiceClient } from "../lib/supabase.js";
-import { createFakeExtractFn, createRealExtractFn } from "./adapters.js";
+import { createGeminiExtractFn } from "./adapters.js";
 import { handleSelfPracticeSetupJob } from "./handler.js";
 import {
   MAX_MESSAGES_PER_RUN,
@@ -18,15 +18,10 @@ import {
 } from "./types.js";
 
 function defaultExtract(supabase: SelfPracticeSetupDeps["supabase"]): ExtractFn {
-  const key = process.env.MISTRAL_API_KEY;
-  if (key) {
-    return createRealExtractFn(supabase, { mistralApiKey: key });
-  }
-  // No provider key (local / CI): run hermetically with deterministic output.
-  console.warn(
-    JSON.stringify({ level: "warn", at: "self_practice_setup_worker", note: "MISTRAL_API_KEY absent; using fake extractor" }),
-  );
-  return createFakeExtractFn();
+  // Self-practice OCR uses the same multimodal Gemini provider as the teacher
+  // assignment + grading paths (Vertex auth) — no separate Mistral key needed.
+  // Tests inject their own extract, so this real path never runs hermetically.
+  return createGeminiExtractFn(supabase);
 }
 
 async function markFailed(

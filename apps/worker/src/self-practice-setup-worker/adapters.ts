@@ -1,4 +1,5 @@
 import { assignments } from "@bujhchi/domain";
+import { extractQuestionsFromPaper } from "@bujhchi/grading";
 import {
   mistralOcrPdf,
   segmentMarkSchemesFromOcr,
@@ -166,9 +167,59 @@ export function createRealExtractFn(
 }
 
 /**
- * Deterministic offline fallback used when MISTRAL_API_KEY is absent (local / CI
- * without provider credentials). Produces three fixed questions so the full
- * setup pipeline — including the trial two-question cap — runs hermetically.
+ * Real extraction via the multimodal Gemini provider (same Vertex auth as
+ * grading). Downloads the student's QP + MS PDFs and reads them directly — no
+ * separate OCR provider/key (Mistral) needed. A self-practice student owns the
+ * whole paper, so each question's context_document references the original QP by
+ * page numbers (no mini-PDF cutting), staying QP-only (never the mark scheme).
+ */
+export function createGeminiExtractFn(supabase: ServiceClient): ExtractFn {
+  return async (input) => {
+    const [questionPaperPdf, markSchemePdf] = await Promise.all([
+      downloadPdf(supabase, SELF_PRACTICE_QP_BUCKET, input.question_paper_storage_path),
+      downloadPdf(supabase, SELF_PRACTICE_MS_BUCKET, input.mark_scheme_storage_path),
+    ]);
+
+    const extracted = await extractQuestionsFromPaper({ questionPaperPdf, markSchemePdf });
+
+    const questions: assignments.ExtractedQuestion[] = extracted.questions.map((q) => {
+      const pages = q.context_page_numbers.length > 0 ? q.context_page_numbers : [1];
+      const regions = pages.map((page) => ({ page_number: page, kind: "question" as const }));
+      return {
+        display_order: q.display_order,
+        question_number: q.question_number,
+        context_text: null,
+        question_text: q.question_text,
+        max_marks: q.max_marks,
+        raw_page_numbers: [...pages],
+        context_page_numbers: [...pages],
+        context_regions: regions,
+        context_document: {
+          storage_path: input.question_paper_storage_path,
+          source_file_kind: "question_paper" as const,
+          page_numbers: [...pages],
+          regions,
+          page_count: pages.length,
+          mime_type: "application/pdf" as const,
+        },
+        mark_scheme_text: q.mark_scheme_text,
+      };
+    });
+
+    return {
+      assignment_id: input.assignment_id,
+      questions,
+      needs_review: false,
+      pages_processed: questions.length,
+      estimated_cost_paisa: 0,
+    };
+  };
+}
+
+/**
+ * Deterministic offline fallback used when no provider credentials are present
+ * (local / CI). Produces three fixed questions so the full setup pipeline —
+ * including the trial two-question cap — runs hermetically.
  */
 export function createFakeExtractFn(): ExtractFn {
   return async (input) => {
