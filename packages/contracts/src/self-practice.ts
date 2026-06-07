@@ -77,6 +77,13 @@ export interface SelfPracticeSessionStatusResponse {
   paper_type: string | null;
   /** Present only once setup_status === "setup_complete". */
   extracted_questions?: ExtractedSelfPracticeQuestion[];
+  /**
+   * Short-lived signed read URL for the student's own question paper (never the
+   * mark scheme). Present only once setup_status === "setup_complete" so the app
+   * can show the relevant page per question. QP-only — the mark scheme stays
+   * service-isolated while the student is still answering.
+   */
+  question_paper_url?: { signed_url: string; expires_in_seconds: number };
 }
 
 // ---------------------------------------------------------------------------

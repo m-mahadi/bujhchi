@@ -10,6 +10,7 @@ import {
   bucketForSelfPracticeFileKind,
   parseCreateSessionRequest,
   parseSelfPracticeUploadRequest,
+  SELF_PRACTICE_QUESTION_PAPER_BUCKET,
 } from "@bujhchi/contracts";
 import type { Json } from "@bujhchi/db";
 
@@ -42,6 +43,8 @@ const UPLOAD_LIMIT = 60;
 const SETUP_LIMIT = 30;
 const READ_LIMIT = 120;
 const RATE_WINDOW_MS = 60_000;
+// Long enough to read + answer a paper; the app re-fetches the session to refresh.
+const QP_READ_URL_TTL_SECONDS = 1800;
 
 function fundingToSessionType(
   funding: "trial" | "paid_pack" | "admin_granted",
@@ -516,7 +519,7 @@ async function handleGetSessionRequest(
   // RLS limits this to the student's own session.
   const result = await auth.supabase
     .from("self_practice_sessions")
-    .select("id, funding_type, setup_status, subject, board, paper_code, extracted_questions")
+    .select("id, funding_type, setup_status, subject, board, paper_code, extracted_questions, qp_storage_path")
     .eq("id", sessionId)
     .maybeSingle();
 
@@ -529,6 +532,22 @@ async function handleGetSessionRequest(
 
   const row = result.data;
   const setupStatus = row.setup_status as SelfPracticeSessionStatusResponse["setup_status"];
+
+  // QP-only signed read URL so the app can show the relevant page per question.
+  // Minted only after the RLS-scoped select confirms the student owns the row.
+  let questionPaperUrl: SelfPracticeSessionStatusResponse["question_paper_url"];
+  if (setupStatus === "setup_complete" && row.qp_storage_path) {
+    const signed = await createServiceSupabaseClient()
+      .storage.from(SELF_PRACTICE_QUESTION_PAPER_BUCKET)
+      .createSignedUrl(row.qp_storage_path, QP_READ_URL_TTL_SECONDS);
+    if (signed.data?.signedUrl) {
+      questionPaperUrl = {
+        signed_url: signed.data.signedUrl,
+        expires_in_seconds: QP_READ_URL_TTL_SECONDS,
+      };
+    }
+  }
+
   const responseBody: SelfPracticeSessionStatusResponse = {
     session_id: row.id,
     session_type: fundingToSessionType(row.funding_type as "trial" | "paid_pack" | "admin_granted"),
@@ -539,6 +558,7 @@ async function handleGetSessionRequest(
     ...(setupStatus === "setup_complete"
       ? {
           extracted_questions: (row.extracted_questions ?? []) as unknown as ExtractedSelfPracticeQuestion[],
+          ...(questionPaperUrl ? { question_paper_url: questionPaperUrl } : {}),
         }
       : {}),
   };

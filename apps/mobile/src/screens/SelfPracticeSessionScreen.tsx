@@ -1,51 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import Pdf from "react-native-pdf";
 
-import { Body, Button, Chip, GroupHeader, ListGroup, ListRow, Loading, Muted, NavBar, Screen, Serif } from "../components/ui";
+import { Body, Button, Chip, Loading, Muted, NavBar, Screen, Serif } from "../components/ui";
 import { useNav, type ScreenProps } from "../navigation/Navigator";
 import { fetchSelfPracticeSession } from "../lib/self-practice/sessions";
 import { uploadSelfPracticeAnswer } from "../lib/self-practice/upload";
 import { selfPracticeStatus } from "../lib/student/status";
 import type { CapturedAnswer } from "../lib/capture/types";
-import { spacing } from "../theme/tokens";
+import { colors, spacing } from "../theme/tokens";
 
 interface SessionQuestion {
   question_number: string;
   question_text: string;
   max_marks: number;
+  page_numbers: number[];
 }
 
-const SAMPLE_QUESTIONS: SessionQuestion[] = [
-  { question_number: "1", question_text: "Define acceleration and state its SI unit.", max_marks: 2 },
-  { question_number: "2", question_text: "A car accelerates uniformly from rest. Sketch its velocity–time graph.", max_marks: 4 },
-  { question_number: "3", question_text: "A 6.0 m beam pivots at A. A 40 N force acts 0.6 m from A. Find the moment about A.", max_marks: 3 },
-  { question_number: "4", question_text: "Explain why the resultant force on a body in equilibrium is zero.", max_marks: 3 },
-];
-
 const POLL_INTERVAL_MS = 3000;
-const MAX_POLLS = 20; // ~60s
+const MAX_POLLS = 40; // ~2 min — a full paper can take a bit to extract.
 
 type LocalStatus = "not_started" | "uploaded" | "graded";
-type Phase = "processing" | "ready" | "failed" | "sample";
+type Phase = "processing" | "ready" | "failed";
 
 export function SelfPracticeSessionScreen({ params }: ScreenProps) {
   const nav = useNav();
   const sessionId = typeof params.sessionId === "string" ? params.sessionId : undefined;
-  const forcedPreview = params.preview === true;
   const label = typeof params.label === "string" ? params.label : "Practice paper";
 
-  const [phase, setPhase] = useState<Phase>(sessionId && !forcedPreview ? "processing" : "sample");
-  const [questions, setQuestions] = useState<SessionQuestion[]>(SAMPLE_QUESTIONS);
+  const [phase, setPhase] = useState<Phase>("processing");
+  const [questions, setQuestions] = useState<SessionQuestion[]>([]);
+  const [qpUrl, setQpUrl] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
   const [statuses, setStatuses] = useState<Record<string, LocalStatus>>({});
   const pollsRef = useRef(0);
-  // Lets the poll bail the moment the user opts into the sample view, so it can
-  // never yank that content away by later flipping to "ready"/"failed".
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
-  // Poll real setup status until questions are extracted (setup_complete) or it fails.
   useEffect(() => {
-    if (!sessionId || forcedPreview) return;
+    if (!sessionId) {
+      setPhase("failed");
+      return;
+    }
     let active = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -59,8 +55,10 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
               question_number: q.question_number,
               question_text: q.question_text,
               max_marks: q.max_marks,
+              page_numbers: q.context_page_numbers ?? [],
             })),
           );
+          setQpUrl(result.data.question_paper_url?.signed_url ?? null);
           setPhase("ready");
           return;
         }
@@ -82,25 +80,23 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       active = false;
       if (timer) clearTimeout(timer);
     };
-  }, [sessionId, forcedPreview]);
-
-  const isLive = phase === "ready";
+  }, [sessionId]);
 
   const onCaptured = useCallback(
     (questionNumber: string, answer: CapturedAnswer) => {
       setStatuses((prev) => ({ ...prev, [questionNumber]: "uploaded" }));
-      if (sessionId && isLive) {
+      if (sessionId) {
         void uploadSelfPracticeAnswer(sessionId, answer).then((result) => {
           setStatuses((prev) => ({ ...prev, [questionNumber]: result.ok ? "uploaded" : "not_started" }));
         });
-      } else {
-        setTimeout(() => setStatuses((prev) => ({ ...prev, [questionNumber]: "graded" })), 600);
       }
+      // Advance to the next unanswered question for a smooth read -> scan -> next loop.
+      setIndex((i) => Math.min(i + 1, questions.length - 1));
     },
-    [sessionId, isLive],
+    [sessionId, questions.length],
   );
 
-  const capture = (q: SessionQuestion) => {
+  const scanCurrent = (q: SessionQuestion) => {
     nav.navigate("Take", {
       questionNumber: q.question_number,
       assignmentTitle: label,
@@ -114,11 +110,10 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
         <NavBar onBack={() => nav.goBack()} backLabel="Practice" />
         <View style={styles.center}>
           <Loading />
-          <Serif style={styles.processingTitle}>Setting up your paper…</Serif>
-          <Muted style={styles.processingBody}>
-            Reading the PDF and splitting it into questions. This usually takes under a minute.
+          <Serif style={styles.centerTitle}>Setting up your paper…</Serif>
+          <Muted style={styles.centerBody}>
+            Reading the PDF and pulling out the questions. This usually takes under a minute.
           </Muted>
-          <Button title="View a sample instead" kind="ghost" onPress={() => setPhase("sample")} />
         </View>
       </Screen>
     );
@@ -129,65 +124,103 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       <Screen scroll={false}>
         <NavBar onBack={() => nav.goBack()} backLabel="Practice" />
         <View style={styles.center}>
-          <Serif style={styles.processingTitle}>Setup is taking longer than expected</Serif>
-          <Muted style={styles.processingBody}>
-            The marking service hasn't finished splitting this paper. You can explore a sample paper meanwhile.
+          <Serif style={styles.centerTitle}>Setup didn&rsquo;t finish</Serif>
+          <Muted style={styles.centerBody}>
+            We couldn&rsquo;t read this paper. Go back and try setting it up again.
           </Muted>
-          <Button title="Explore a sample" onPress={() => setPhase("sample")} />
+          <Button title="Back to practice" onPress={() => nav.goBack()} />
+        </View>
+      </Screen>
+    );
+  }
+
+  const q = questions[index];
+  if (!q) {
+    return (
+      <Screen scroll={false}>
+        <NavBar onBack={() => nav.goBack()} backLabel="Practice" />
+        <View style={styles.center}>
+          <Muted>No questions found in this paper.</Muted>
         </View>
       </Screen>
     );
   }
 
   const answered = Object.keys(statuses).length;
+  const st = statuses[q.question_number] ?? "not_started";
+  const display = selfPracticeStatus(st);
+  const page = q.page_numbers[0] ?? 1;
+  const isFirst = index === 0;
+  const isLast = index === questions.length - 1;
 
   return (
-    <Screen>
+    <Screen scroll={false}>
       <NavBar onBack={() => nav.goBack()} backLabel="Practice" />
-      <View style={styles.body}>
-        <View style={styles.chips}>
-          <Chip ghost>{label}</Chip>
-          {isLive ? <Chip tone="sage">Live</Chip> : <Chip tone="ink">Sample</Chip>}
+      <View style={styles.header}>
+        <View style={styles.headerRow}>
+          <Serif style={styles.qTitle}>
+            Question {q.question_number} · {q.max_marks} marks
+          </Serif>
+          <Chip tone={display.tone}>{display.label}</Chip>
         </View>
-        <Serif style={styles.title}>Answer each question</Serif>
-        <Muted>Take a photo of your handwritten answer. Each one is marked on its own.</Muted>
+        <Muted>
+          {index + 1} of {questions.length} · {answered} answered
+        </Muted>
+      </View>
 
-        <View>
-          <GroupHeader>{answered} of {questions.length} answered</GroupHeader>
-          <ListGroup>
-            {questions.map((q, i) => {
-              const st = statuses[q.question_number] ?? "not_started";
-              const display = selfPracticeStatus(st);
-              return (
-                <ListRow
-                  key={q.question_number}
-                  label={`Q${q.question_number} · ${q.max_marks} marks`}
-                  sub={q.question_text}
-                  last={i === questions.length - 1}
-                  trailing={<Chip tone={display.tone}>{display.label}</Chip>}
-                  onPress={() => capture(q)}
-                />
-              );
-            })}
-          </ListGroup>
-        </View>
+      <View style={styles.viewer}>
+        {qpUrl ? (
+          <Pdf
+            // Jump straight to the page this question is printed on.
+            key={qpUrl}
+            source={{ uri: qpUrl, cache: true }}
+            page={page}
+            trustAllCerts={false}
+            style={styles.pdf}
+            renderActivityIndicator={() => <Loading />}
+          />
+        ) : (
+          <View style={styles.fallback}>
+            <Body>{q.question_text}</Body>
+          </View>
+        )}
+      </View>
 
+      <View style={styles.footer}>
         <Button
-          title="See results"
+          title="Scan answer"
           full
-          disabled={answered === 0}
-          onPress={() => nav.navigate("SelfPracticeResult", { sessionId, preview: !isLive, label })}
+          onPress={() => scanCurrent(q)}
         />
+        <View style={styles.nav}>
+          <Button title="Previous" kind="soft" size="sm" disabled={isFirst} onPress={() => setIndex((i) => Math.max(0, i - 1))} />
+          {isLast ? (
+            <Button
+              title="See results"
+              kind="soft"
+              size="sm"
+              disabled={answered === 0}
+              onPress={() => nav.navigate("SelfPracticeResult", { sessionId, preview: false, label })}
+            />
+          ) : (
+            <Button title="Next" kind="soft" size="sm" onPress={() => setIndex((i) => Math.min(questions.length - 1, i + 1))} />
+          )}
+        </View>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { paddingHorizontal: spacing.lg, gap: spacing.md, paddingTop: spacing.xs },
-  chips: { flexDirection: "row", gap: spacing.sm },
-  title: { fontSize: 22, fontWeight: "600", marginTop: spacing.xs },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md, paddingHorizontal: spacing.xxl },
-  processingTitle: { fontSize: 20, fontWeight: "600", textAlign: "center" },
-  processingBody: { textAlign: "center", lineHeight: 20 },
+  centerTitle: { fontSize: 20, fontWeight: "600", textAlign: "center" },
+  centerBody: { textAlign: "center", lineHeight: 20 },
+  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: 2 },
+  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  qTitle: { fontSize: 18, fontWeight: "600", flex: 1 },
+  viewer: { flex: 1, marginHorizontal: spacing.md, borderRadius: 12, overflow: "hidden", backgroundColor: colors.bg2 },
+  pdf: { flex: 1, backgroundColor: colors.bg2 },
+  fallback: { flex: 1, padding: spacing.lg },
+  footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.sm },
+  nav: { flexDirection: "row", justifyContent: "space-between", gap: spacing.sm },
 });

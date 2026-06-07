@@ -43,7 +43,12 @@ export function PaperSetupScreen(_props: ScreenProps) {
     setBusy(true);
 
     setStep("Creating session…");
-    const created = await createSelfPracticeSession({ session_type: "trial", subject, board, paper_type: paperType });
+    // Prefer a paid session (full paper, all questions) when the student has a
+    // usable pack; fall back to the free trial only if no papers remain.
+    let created = await createSelfPracticeSession({ session_type: "paid", subject, board, paper_type: paperType });
+    if (!created.ok && created.code === "NO_PAPERS_REMAINING") {
+      created = await createSelfPracticeSession({ session_type: "trial", subject, board, paper_type: paperType });
+    }
     if (!created.ok) {
       setBusy(false);
       setStep(null);
