@@ -14,12 +14,12 @@ export const PAPER_EXTRACTION_MODEL =
   process.env.GEMINI_EXTRACTION_MODEL ?? "gemini-2.5-flash-lite";
 
 /**
- * Output budget = the model's max (gemini-2.5-flash-lite supports 65536 output
- * tokens). Math/structured content is token-dense (~1.3 chars/token), so a full
- * paper + verbatim mark scheme can exceed a smaller budget and truncate the JSON
- * mid-string.
+ * Output budget = the model's max. Vertex accepts maxOutputTokens in [1, 65536)
+ * — i.e. 65535 is the ceiling (65536 is rejected with INVALID_ARGUMENT). Math/
+ * structured content is token-dense (~1.3 chars/token), so a full paper +
+ * verbatim mark scheme can exceed a smaller budget and truncate the JSON.
  */
-const EXTRACTION_MAX_OUTPUT_TOKENS = 65_536;
+const EXTRACTION_MAX_OUTPUT_TOKENS = 65_535;
 
 /**
  * Gemini responseSchema (OpenAPI subset) constraining the model to emit strictly
