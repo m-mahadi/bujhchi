@@ -210,6 +210,7 @@ export function AssignmentReviewClient({
                   <iframe
                     title={`Question ${question.question_number} on the question paper`}
                     className="review-question-pdf"
+                    loading="lazy"
                     src={qpPageUrl(
                       materialUrls.question_paper.signed_url,
                       question.context_page_numbers,
