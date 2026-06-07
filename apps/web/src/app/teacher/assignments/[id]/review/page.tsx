@@ -9,8 +9,10 @@ import { handleQuestionReview } from "../../../../../lib/assignments/question-re
 import { AssignmentSteps } from "../../../../../components/assignment-steps";
 import { TeacherTopBar } from "../../../../../components/teacher-top-bar";
 import { requireSession } from "../../../../../lib/auth/require-session";
+import { createServiceSupabaseClient } from "../../../../../lib/api/supabase";
 
 import { AssignmentReviewClient } from "./review-client";
+import { ExtractionStatusPanel } from "./extraction-status-panel";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -45,13 +47,38 @@ export default async function AssignmentReviewPage({ params }: PageProps) {
   }
 
   if (reviewResponse.status === 409) {
+    // Not extracted/confirmed yet — read the precise status to show a live
+    // "extracting" (auto-refresh) or "failed" (retry) state instead of a dead end.
+    const service = createServiceSupabaseClient();
+    const statusRow = await service
+      .from("assignments")
+      .select("extraction_status, draft_extraction")
+      .eq("id", assignmentId)
+      .eq("teacher_id", teacher.data.id)
+      .maybeSingle();
+
+    const extractionStatus = statusRow.data?.extraction_status;
+    const panelStatus =
+      extractionStatus === "failed"
+        ? "failed"
+        : extractionStatus === "extracting"
+          ? "extracting"
+          : "pending";
+    const draft = statusRow.data?.draft_extraction as
+      | { extraction_error?: { message?: string } }
+      | null;
+    const errorMessage = draft?.extraction_error?.message ?? null;
+
     return (
       <div className="page-shell">
         <TeacherTopBar teacherName={teacher.data.full_name} />
         <main className="app-content">
-          <div className="empty-state">
-            Question extraction is not ready yet. Return here after extraction completes.
-          </div>
+          <AssignmentSteps current={2} />
+          <ExtractionStatusPanel
+            assignmentId={assignmentId}
+            status={panelStatus}
+            errorMessage={panelStatus === "failed" ? errorMessage : null}
+          />
         </main>
       </div>
     );

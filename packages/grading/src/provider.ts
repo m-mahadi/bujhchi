@@ -3,10 +3,22 @@ import { GoogleAuth } from "google-auth-library";
 
 import type { ProviderMessage, ProviderPart } from "./types";
 
+export interface ProviderGenerateOptions {
+  /**
+   * Optional Gemini responseSchema (OpenAPI-subset). When set, the model is
+   * constrained to emit JSON matching the schema — guarantees valid, properly
+   * escaped JSON even for content full of quotes/special characters (e.g. math).
+   */
+  responseSchema?: unknown;
+  /** Override the per-call output token budget. */
+  maxOutputTokens?: number;
+}
+
 export interface GradingProvider {
   generate(
     ctx: GradingContext,
     messages: ProviderMessage[],
+    options?: ProviderGenerateOptions,
   ): Promise<ProviderCallResult>;
 }
 
@@ -39,8 +51,9 @@ export function createVertexGeminiProvider(
     async generate(
       ctx: GradingContext,
       messages: ProviderMessage[],
+      options?: ProviderGenerateOptions,
     ): Promise<ProviderCallResult> {
-      return generateWithFallback(ctx, messages, resolvedConfig);
+      return generateWithFallback(ctx, messages, resolvedConfig, options);
     },
   };
 }
@@ -86,6 +99,7 @@ async function generateWithFallback(
   ctx: GradingContext,
   messages: ProviderMessage[],
   config: VertexGeminiProviderConfig,
+  options?: ProviderGenerateOptions,
 ): Promise<ProviderCallResult> {
   const headers = await googleApiHeaders();
   const requestedModel = ctx.model_id || config.defaultModel;
@@ -101,7 +115,7 @@ async function generateWithFallback(
     const startedAt = Date.now();
 
     try {
-      const request = buildGeminiRequest(messages, model, ctx, config);
+      const request = buildGeminiRequest(messages, model, ctx, config, options);
       const response = await callGeminiModel(model, request, headers, config);
       const text = extractResponseText(response);
 
@@ -132,6 +146,7 @@ function buildGeminiRequest(
   model: string,
   ctx: GradingContext,
   config: VertexGeminiProviderConfig,
+  options?: ProviderGenerateOptions,
 ): GeminiRequest {
   const systemMessage = messages.find((message) => message.role === "system");
   const userMessages = messages.filter((message) => message.role === "user");
@@ -155,8 +170,11 @@ function buildGeminiRequest(
       temperature: 0,
       topP: 0.8,
       maxOutputTokens:
-        config.maxOutputTokens ?? maxOutputTokensForMarks(ctx.question_max_marks),
+        options?.maxOutputTokens ??
+        config.maxOutputTokens ??
+        maxOutputTokensForMarks(ctx.question_max_marks),
       responseMimeType: "application/json",
+      ...(options?.responseSchema ? { responseSchema: options.responseSchema } : {}),
       ...(isGemini3Model(model)
         ? {
             thinkingConfig: {
@@ -347,6 +365,7 @@ interface GeminiRequest {
     topP: number;
     maxOutputTokens: number;
     responseMimeType: "application/json";
+    responseSchema?: unknown;
     thinkingConfig?: {
       thinkingLevel: "MINIMAL" | "LOW" | "MEDIUM" | "HIGH";
     };

@@ -67,8 +67,8 @@ describe("extractQuestionsFromPaper", () => {
       context_regions: [],
     });
     // max_marks <= 0 falls back to 1; string page numbers coerce.
-    expect(result.questions[1].max_marks).toBe(1);
-    expect(result.questions[1].context_page_numbers).toEqual([4]);
+    expect(result.questions[1]?.max_marks).toBe(1);
+    expect(result.questions[1]?.context_page_numbers).toEqual([4]);
   });
 
   it("accepts a bare array response", async () => {
@@ -81,7 +81,7 @@ describe("extractQuestionsFromPaper", () => {
       provider,
     });
     expect(result.questions).toHaveLength(1);
-    expect(result.questions[0].mark_scheme_text).toBe("");
+    expect(result.questions[0]?.mark_scheme_text).toBe("");
   });
 
   it("sends both PDFs to the model as application/pdf parts", async () => {

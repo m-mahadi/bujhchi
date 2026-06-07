@@ -16,6 +16,38 @@ export const PAPER_EXTRACTION_MODEL =
 /** Generous output budget: a full paper's questions + mark-scheme text as JSON. */
 const EXTRACTION_MAX_OUTPUT_TOKENS = 32_768;
 
+/**
+ * Gemini responseSchema (OpenAPI subset) constraining the model to emit strictly
+ * valid JSON. Without this, verbatim math/source text (unescaped quotes, LaTeX,
+ * primes) routinely breaks JSON.parse. uppercase types are the Vertex convention.
+ */
+const EXTRACTION_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    questions: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          question_number: { type: "STRING" },
+          question_text: { type: "STRING" },
+          max_marks: { type: "INTEGER" },
+          page_numbers: { type: "ARRAY", items: { type: "INTEGER" } },
+          mark_scheme_text: { type: "STRING" },
+        },
+        required: [
+          "question_number",
+          "question_text",
+          "max_marks",
+          "page_numbers",
+          "mark_scheme_text",
+        ],
+      },
+    },
+  },
+  required: ["questions"],
+} as const;
+
 export class PaperExtractionError extends Error {
   readonly code: "EXTRACTION_EMPTY" | "EXTRACTION_PARSE_FAILED";
   constructor(code: PaperExtractionError["code"], message: string) {
@@ -207,7 +239,10 @@ export async function extractQuestionsFromPaper(
     model_id: modelId,
   };
 
-  const result = await provider.generate(ctx, messages);
+  const result = await provider.generate(ctx, messages, {
+    responseSchema: EXTRACTION_RESPONSE_SCHEMA,
+    maxOutputTokens: EXTRACTION_MAX_OUTPUT_TOKENS,
+  });
   const questions = parseExtraction(result.text);
 
   return {

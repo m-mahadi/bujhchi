@@ -1698,6 +1698,54 @@ textarea:focus-visible,
   background: var(--surface-2);
 }
 
+.extraction-panel {
+  max-width: 560px;
+  margin: 48px auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.extraction-title {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.extraction-lede {
+  color: var(--ink-2);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.extraction-detail {
+  font-size: 12px;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  margin: 0;
+  word-break: break-word;
+}
+
+.extraction-spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid var(--hairline);
+  border-top-color: var(--accent, #c2410c);
+  animation: extraction-spin 0.9s linear infinite;
+}
+
+@keyframes extraction-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .results-header {
   margin-bottom: 20px;
   padding-bottom: 18px;
