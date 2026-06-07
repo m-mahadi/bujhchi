@@ -17,31 +17,64 @@ interface SessionQuestion {
   page_numbers: number[];
 }
 
-const POLL_INTERVAL_MS = 3000;
-const MAX_POLLS = 40; // ~2 min — a full paper can take a bit to extract.
-
 type LocalStatus = "not_started" | "uploaded" | "graded";
+
+/**
+ * The JS navigator only mounts the top screen, so opening the scan screen
+ * UNMOUNTS this one — losing local state (current question, answered, loaded
+ * paper) and snapping back to Q1 on return. We keep that state in a module-level
+ * store keyed by session id so it survives the scan round-trip, and the capture
+ * callback (which fires while this screen is unmounted) writes straight to it.
+ */
+interface SpUiState {
+  index: number;
+  answered: Record<string, LocalStatus>;
+  questions: SessionQuestion[];
+  qpUrl: string | null;
+  ready: boolean;
+}
+const SP_UI: Record<string, SpUiState> = {};
+function spUi(sessionId: string | undefined): SpUiState {
+  const key = sessionId ?? "preview";
+  return (SP_UI[key] ??= { index: 0, answered: {}, questions: [], qpUrl: null, ready: false });
+}
+
+const POLL_INTERVAL_MS = 3000;
+const MAX_POLLS = 40; // ~2 min
+
 type Phase = "processing" | "ready" | "failed";
 
 export function SelfPracticeSessionScreen({ params }: ScreenProps) {
   const nav = useNav();
   const sessionId = typeof params.sessionId === "string" ? params.sessionId : undefined;
   const label = typeof params.label === "string" ? params.label : "Practice paper";
+  const ui = spUi(sessionId);
 
-  const [phase, setPhase] = useState<Phase>("processing");
-  const [questions, setQuestions] = useState<SessionQuestion[]>([]);
-  const [qpUrl, setQpUrl] = useState<string | null>(null);
-  const [index, setIndex] = useState(0);
-  const [statuses, setStatuses] = useState<Record<string, LocalStatus>>({});
+  const [phase, setPhase] = useState<Phase>(ui.ready ? "ready" : "processing");
+  const [questions, setQuestions] = useState<SessionQuestion[]>(ui.questions);
+  const [qpUrl, setQpUrl] = useState<string | null>(ui.qpUrl);
+  const [index, setIndexState] = useState(ui.index);
+  const [statuses, setStatuses] = useState<Record<string, LocalStatus>>(() => ({ ...ui.answered }));
   const pollsRef = useRef(0);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
+  const setIndex = useCallback(
+    (next: number) => {
+      const clamped = Math.max(0, next);
+      ui.index = clamped;
+      setIndexState(clamped);
+    },
+    [ui],
+  );
+
+  // Only poll if we have not already loaded this paper into the store.
   useEffect(() => {
     if (!sessionId) {
       setPhase("failed");
       return;
     }
+    if (ui.ready) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -50,15 +83,17 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       if (!active || phaseRef.current !== "processing") return;
       if (result.ok) {
         if (result.data.setup_status === "setup_complete" && result.data.extracted_questions?.length) {
-          setQuestions(
-            result.data.extracted_questions.map((q) => ({
-              question_number: q.question_number,
-              question_text: q.question_text,
-              max_marks: q.max_marks,
-              page_numbers: q.context_page_numbers ?? [],
-            })),
-          );
-          setQpUrl(result.data.question_paper_url?.signed_url ?? null);
+          const qs = result.data.extracted_questions.map((q) => ({
+            question_number: q.question_number,
+            question_text: q.question_text,
+            max_marks: q.max_marks,
+            page_numbers: q.context_page_numbers ?? [],
+          }));
+          ui.questions = qs;
+          ui.qpUrl = result.data.question_paper_url?.signed_url ?? null;
+          ui.ready = true;
+          setQuestions(qs);
+          setQpUrl(ui.qpUrl);
           setPhase("ready");
           return;
         }
@@ -80,20 +115,25 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       active = false;
       if (timer) clearTimeout(timer);
     };
-  }, [sessionId]);
+  }, [sessionId, ui]);
 
   const onCaptured = useCallback(
     (questionNumber: string, answer: CapturedAnswer) => {
-      setStatuses((prev) => ({ ...prev, [questionNumber]: "uploaded" }));
+      // This runs while the screen is UNMOUNTED (scan screen is on top), so write
+      // to the store first; the setState calls are harmless no-ops if unmounted
+      // and the store is re-read on remount.
+      ui.answered[questionNumber] = "uploaded";
+      ui.index = Math.min(ui.index + 1, ui.questions.length - 1);
+      setStatuses({ ...ui.answered });
+      setIndexState(ui.index);
       if (sessionId) {
         void uploadSelfPracticeAnswer(sessionId, answer).then((result) => {
-          setStatuses((prev) => ({ ...prev, [questionNumber]: result.ok ? "uploaded" : "not_started" }));
+          ui.answered[questionNumber] = result.ok ? "uploaded" : "not_started";
+          setStatuses({ ...ui.answered });
         });
       }
-      // Advance to the next unanswered question for a smooth read -> scan -> next loop.
-      setIndex((i) => Math.min(i + 1, questions.length - 1));
     },
-    [sessionId, questions.length],
+    [sessionId, ui],
   );
 
   const scanCurrent = (q: SessionQuestion) => {
@@ -171,7 +211,6 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       <View style={styles.viewer}>
         {qpUrl ? (
           <Pdf
-            // Jump straight to the page this question is printed on.
             key={qpUrl}
             source={{ uri: qpUrl, cache: true }}
             page={page}
@@ -187,13 +226,9 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
       </View>
 
       <View style={styles.footer}>
-        <Button
-          title="Scan answer"
-          full
-          onPress={() => scanCurrent(q)}
-        />
+        <Button title="Scan answer" full onPress={() => scanCurrent(q)} />
         <View style={styles.nav}>
-          <Button title="Previous" kind="soft" size="sm" disabled={isFirst} onPress={() => setIndex((i) => Math.max(0, i - 1))} />
+          <Button title="Previous" kind="soft" size="sm" disabled={isFirst} onPress={() => setIndex(index - 1)} />
           {isLast ? (
             <Button
               title="See results"
@@ -203,7 +238,7 @@ export function SelfPracticeSessionScreen({ params }: ScreenProps) {
               onPress={() => nav.navigate("SelfPracticeResult", { sessionId, preview: false, label })}
             />
           ) : (
-            <Button title="Next" kind="soft" size="sm" onPress={() => setIndex((i) => Math.min(questions.length - 1, i + 1))} />
+            <Button title="Next" kind="soft" size="sm" onPress={() => setIndex(index + 1)} />
           )}
         </View>
       </View>
