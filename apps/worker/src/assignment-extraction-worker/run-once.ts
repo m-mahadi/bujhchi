@@ -105,7 +105,7 @@ export async function runAssignmentExtractionWorkerOnce(
         at: new Date().toISOString(),
       };
       console.error(
-        JSON.stringify({ level: "error", at: "assignment_extraction", ...reason }),
+        JSON.stringify({ level: "error", step: "assignment_extraction", ...reason }),
       );
       await supabase
         .from("assignments")
