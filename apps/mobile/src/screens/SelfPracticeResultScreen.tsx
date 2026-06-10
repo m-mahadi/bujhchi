@@ -85,6 +85,13 @@ export function SelfPracticeResultScreen({ params }: ScreenProps) {
 
   const awarded = ordered.reduce((s, r) => s + (r.awarded_marks ?? 0), 0);
   const max = ordered.reduce((s, r) => s + r.max_marks, 0);
+  const unmarked =
+    state.phase === "ready"
+      ? state.results.filter(
+          (r) =>
+            r.status === "blank" || r.status === "input_unreadable" || r.status === "system_failure",
+        )
+      : [];
 
   const doShare = async () => {
     if (!picked) return;
@@ -171,6 +178,16 @@ export function SelfPracticeResultScreen({ params }: ScreenProps) {
             </Card>
           );
         })}
+
+        {unmarked.length > 0 ? (
+          <Card>
+            <Body style={styles.feedback}>
+              {unmarked.length} scan{unmarked.length === 1 ? "" : "s"} couldn&rsquo;t be marked (
+              {unmarked.map((r) => `Q${r.question_number}`).join(", ")}). Go back to the paper and
+              scan them again.
+            </Body>
+          </Card>
+        ) : null}
 
         <Button title="Share with a teacher" kind="ghost" full onPress={() => setShareOpen(true)} />
       </View>

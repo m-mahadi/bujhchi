@@ -286,6 +286,7 @@ function extractResponseText(response: GeminiResponse): string {
 function shouldTryNextModel(message: string): boolean {
   const lower = message.toLowerCase();
   return (
+    lower.includes("returned no text") ||
     lower.includes("404") ||
     lower.includes("not found") ||
     lower.includes("403") ||
@@ -347,9 +348,13 @@ function parseThinkingLevel(
 }
 
 function maxOutputTokensForMarks(maxMarks: number): number {
-  if (maxMarks <= 5) return 8192;
-  if (maxMarks <= 15) return 12_000;
-  return 20_000;
+  // Thinking tokens count against this budget on gemini-3* models; hard scans
+  // can burn thousands of tokens thinking before any answer text appears, and
+  // an exhausted budget surfaces as "Gemini returned no text". Keep generous
+  // headroom — output tokens are only billed when actually generated.
+  if (maxMarks <= 5) return 16_384;
+  if (maxMarks <= 15) return 24_576;
+  return 32_768;
 }
 
 interface GeminiRequest {
