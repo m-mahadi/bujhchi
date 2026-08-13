@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Ledger Bu: parallel examiner lines abstract বু as a disciplined mark system with the vowel hook under the bowl. -->
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 21H78" stroke-width="7"/>
+  <path d="M68 21V73" stroke-width="7"/>
+  <path d="M61 35C48 37 36 42 29 52C22 63 28 73 42 74C53 75 61 68 60 58C59 50 52 46 44 46" stroke-width="7"/>
+  <path d="M54 45C45 48 38 53 36 60C34 67 39 71 47 70" stroke-width="4"/>
+  <path d="M36 80C43 88 58 88 64 77" stroke-width="7"/>
+</g>
+</svg>

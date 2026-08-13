@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.101.0
+
+      - name: Install workspace deps
+        run: pnpm install --frozen-lockfile
+
+      # ── Fast gates (no Docker required) ─────────────────────────────────────
+
+      - name: Repo-wide typecheck
+        run: pnpm typecheck
+
+      - name: Repo-wide lint
+        run: pnpm lint
+
+      # ── Database gates (Docker + local Supabase) ────────────────────────────
+
+      - name: Start local Supabase
+        run: supabase start --workdir .
+
+      - name: Apply all migrations from scratch
+        run: supabase db reset --workdir . --no-seed
+
+      - name: Verify generated DB types are in sync with schema
+        run: |
+          pnpm db:types
+          if ! git diff --quiet packages/db/src/types.ts; then
+            echo "::error::packages/db/src/types.ts is out of date."
+            echo "Run: pnpm db:types && git add packages/db/src/types.ts"
+            git --no-pager diff packages/db/src/types.ts | head -50
+            exit 1
+          fi
+
+      - name: Export Supabase keys
+        run: |
+          json=$(supabase status -o json --workdir .)
+          echo "SUPABASE_SERVICE_ROLE_KEY=$(echo "$json" | jq -r .SERVICE_ROLE_KEY)" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$(echo "$json" | jq -r .ANON_KEY)" >> "$GITHUB_ENV"
+
+      - name: Workspace tests
+        run: pnpm test
+
+      - name: Block 10 RLS test
+        run: pnpm rls:10
+
+      - name: Block 11 RLS test
+        run: pnpm rls:11
+
+      - name: Block 08 smoke test
+        run: pnpm smoke:08
+
+      - name: Block 09 smoke test
+        run: pnpm smoke:09
+
+      - name: Block 12 seed smoke
+        run: pnpm smoke:12
+
+      - name: Block 12 seed command
+        run: pnpm db:seed
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --workdir . --no-backup

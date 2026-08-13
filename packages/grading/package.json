@@ -1,0 +1,21 @@
+{
+  "name": "@bujhchi/grading",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1073.0",
+    "@bujhchi/types": "file:../types",
+    "google-auth-library": "^10.6.2"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-bedrock": "^3.1073.0",
+    "vitest": "^3.1.4"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Question resolved: a question mark whose dot became a tick. Confusion literally ends in understanding. -->
+<path d="M36 32 C36 18 62 16 65 29 C67 39 54 41 51 51" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M38 68 L48 78 L68 52" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

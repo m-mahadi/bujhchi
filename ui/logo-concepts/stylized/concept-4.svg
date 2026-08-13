@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Aha Page: an answer-paper arc opens into a small understanding spark, making the mark scholarly and warm. -->
+<g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 70C34 61 43 58 50 62C57 58 66 61 76 70"/>
+  <path d="M50 62V36"/>
+  <path d="M35 39C42 32 58 32 65 39"/>
+  <path d="M50 25V17"/>
+  <path d="M36 30L31 25"/>
+  <path d="M64 30L69 25"/>
+</g>
+<circle cx="50" cy="36" r="5" fill="currentColor"/>
+</svg>

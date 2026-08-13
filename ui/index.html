@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bujhchi — Full design canvas · Web + Mobile</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="tokens-dark.css" />
+<link rel="stylesheet" href="tokens-mobile.css" />
+
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: oklch(0.95 0.006 80); }
+  body { font-family: "IBM Plex Sans", system-ui, sans-serif; color: oklch(0.22 0.008 80); }
+  #root { height: 100%; }
+
+  /* Cover */
+  .cover {
+    padding: 64px 64px 24px;
+    background: oklch(0.95 0.006 80);
+    max-width: 1200px;
+  }
+  .cover .eyebrow {
+    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: oklch(0.55 0.007 80); font-weight: 500; margin-bottom: 14px;
+  }
+  .cover h1 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 48px; font-weight: 400; letter-spacing: -0.018em;
+    line-height: 1.08; margin: 0 0 20px; max-width: 920px;
+  }
+  .cover .lede {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 18px; line-height: 1.55; color: oklch(0.38 0.008 80);
+    max-width: 800px; text-wrap: pretty; margin: 0 0 24px;
+  }
+  .systems-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    margin-top: 28px; padding-top: 28px;
+    border-top: 1px solid oklch(0.91 0.006 80);
+  }
+  .systembox {
+    padding: 24px;
+    border-radius: 14px;
+    background: oklch(0.998 0.002 80);
+    border: 1px solid oklch(0.91 0.006 80);
+  }
+  .systembox h3 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 22px; font-weight: 500; margin: 0 0 6px;
+  }
+  .systembox .role {
+    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: oklch(0.55 0.007 80); font-weight: 600;
+  }
+  .systembox .desc {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 14px; line-height: 1.55; color: oklch(0.38 0.008 80);
+    margin: 14px 0 18px;
+  }
+  .systembox .row {
+    display: flex; gap: 18px; align-items: flex-start;
+    padding-top: 16px; border-top: 1px solid oklch(0.91 0.006 80);
+  }
+  .systembox .row > div { flex: 1; }
+  .systembox .label {
+    font-size: 11px; letter-spacing: 0.10em; text-transform: uppercase;
+    color: oklch(0.55 0.007 80); font-weight: 600; margin-bottom: 8px;
+  }
+  .swatches { display: flex; gap: 6px; }
+  .sw {
+    width: 22px; height: 22px; border-radius: 4px;
+    border: 1px solid oklch(0.91 0.006 80);
+  }
+
+  /* Section banner separator */
+  .sec-banner {
+    padding: 32px 64px 12px;
+    background: oklch(0.95 0.006 80);
+    max-width: 900px;
+  }
+  .sec-banner .kicker {
+    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: oklch(0.40 0.07 245); font-weight: 600; margin-bottom: 6px;
+  }
+  .sec-banner h2 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 28px; font-weight: 400; letter-spacing: -0.012em;
+    margin: 0 0 8px;
+  }
+  .sec-banner p {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 14px; line-height: 1.5; color: oklch(0.38 0.008 80);
+    margin: 0;
+  }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<template id="__bundler_thumbnail">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="oklch(0.985 0.004 80)" />
+    <g stroke="oklch(0.40 0.07 245)" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M 32 25 L 32 75 M 32 50 Q 56 50 56 25 M 32 50 Q 60 50 64 72" />
+      <circle cx="72" cy="28" r="3" fill="oklch(0.40 0.07 245)" stroke="none" />
+    </g>
+  </svg>
+</template>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="android-frame.jsx"></script>
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="shared-mobile.jsx"></script>
+
+<script type="text/babel" src="screens-web-1.jsx"></script>
+<script type="text/babel" src="screens-web-2.jsx"></script>
+<script type="text/babel" src="screens-web-3.jsx"></script>
+<script type="text/babel" src="screens-web-4.jsx"></script>
+<script type="text/babel" src="screens-web-5.jsx"></script>
+<script type="text/babel" src="screens-web-6.jsx"></script>
+<script type="text/babel" src="screens-student-web.jsx"></script>
+<script type="text/babel" src="screens-student-practice.jsx"></script>
+
+<script type="text/babel" src="screens-m-teacher-1.jsx"></script>
+<script type="text/babel" src="screens-m-teacher-2.jsx"></script>
+<script type="text/babel" src="screens-m-student.jsx"></script>
+
+<script type="text/babel">
+const { DesignCanvas, DCSection, DCArtboard } = window;
+
+function Cover() {
+  return (
+    <div className="cover">
+      <div className="eyebrow">Bujhchi · Design canvas · v3</div>
+      <h1>Every surface a teacher and student touches — in two design systems.</h1>
+      <div className="lede">
+        Bujhchi launches in two waves: the July 23 private teacher beta, then the
+        August 15 public student push. This canvas now treats web and mobile as
+        separate but related design systems. Same brand DNA — Source Serif 4
+        plus IBM Plex — but different scales, surface treatments, and
+        conventions. Below: the systems side-by-side, then ~50 hi-fi screens
+        organized by audience and flow.
+      </div>
+
+      <div className="systems-grid">
+        <div className="systembox">
+          <div className="role">System 1 — Web</div>
+          <h3>Quiet academic report</h3>
+          <div className="desc">
+            Warm whites, charcoal text, one academic ink accent. Thin hairlines
+            over heavy shadows. Multi-column layouts. Marks first, diagnosis-first.
+            Built for the teacher whose job is to read carefully.
+          </div>
+          <div className="row">
+            <div>
+              <div className="label">Type</div>
+              <div style={{ fontFamily: "Source Serif 4", fontSize: 18, lineHeight: 1.1 }}>Source Serif 4</div>
+              <div style={{ fontFamily: "IBM Plex Sans", marginTop: 4, fontSize: 13 }}>IBM Plex Sans</div>
+            </div>
+            <div>
+              <div className="label">Teacher</div>
+              <div className="swatches">
+                <div className="sw" style={{ background: "oklch(0.985 0.004 80)" }} />
+                <div className="sw" style={{ background: "oklch(0.22 0.008 80)" }} />
+                <div className="sw" style={{ background: "oklch(0.40 0.07 245)" }} />
+                <div className="sw" style={{ background: "oklch(0.58 0.10 28)" }} />
+              </div>
+            </div>
+            <div>
+              <div className="label">Student</div>
+              <div className="swatches">
+                <div className="sw" style={{ background: "oklch(0.18 0.008 80)" }} />
+                <div className="sw" style={{ background: "oklch(0.96 0.006 80)" }} />
+                <div className="sw" style={{ background: "oklch(0.78 0.10 78)" }} />
+                <div className="sw" style={{ background: "oklch(0.78 0.08 150)" }} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="systembox">
+          <div className="role">System 2 — Mobile</div>
+          <h3>Native, focused, one task at a time</h3>
+          <div className="desc">
+            Same families, mobile-tuned scale and surface layering. Native
+            patterns: large titles, segmented controls, grouped list rows,
+            bottom tabs, action sheets. Larger touch targets, fuller-bleed
+            cards. Teacher light · student dark.
+          </div>
+          <div className="row">
+            <div>
+              <div className="label">Type</div>
+              <div style={{ fontFamily: "Source Serif 4", fontSize: 18, lineHeight: 1.1 }}>Source Serif 4</div>
+              <div style={{ fontFamily: "IBM Plex Sans", marginTop: 4, fontSize: 13 }}>IBM Plex Sans</div>
+            </div>
+            <div>
+              <div className="label">Teacher</div>
+              <div className="swatches">
+                <div className="sw" style={{ background: "oklch(0.97 0.005 80)" }} />
+                <div className="sw" style={{ background: "oklch(0.20 0.008 80)" }} />
+                <div className="sw" style={{ background: "oklch(0.42 0.09 245)" }} />
+                <div className="sw" style={{ background: "oklch(0.58 0.10 28)" }} />
+              </div>
+            </div>
+            <div>
+              <div className="label">Student</div>
+              <div className="swatches">
+                <div className="sw" style={{ background: "oklch(0.16 0.008 80)" }} />
+                <div className="sw" style={{ background: "oklch(0.97 0.005 80)" }} />
+                <div className="sw" style={{ background: "oklch(0.80 0.10 78)" }} />
+                <div className="sw" style={{ background: "oklch(0.78 0.08 150)" }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const SecBanner = ({ kicker, title, body }) => (
+  <div className="sec-banner">
+    <div className="kicker">{kicker}</div>
+    <h2>{title}</h2>
+    <p>{body}</p>
+  </div>
+);
+
+function App() {
+  return (
+    <DesignCanvas>
+      <Cover />
+
+      {/* ═════════════════════════════════════════════════════════════
+          PART 1 — WEB DESIGN SYSTEM (Teacher + Student)
+          ═════════════════════════════════════════════════════════════ */}
+      <SecBanner
+        kicker="Part 1 of 2"
+        title="Web design system"
+        body="The canonical surface: a desk-side instrument for the teacher's evening planning hour, and a focused study surface for the student. Multi-column, evidence-rich, marks first." />
+
+      <DCSection id="web-auth" title="Web · Auth & onboarding"
+        subtitle="The way teachers and students enter Bujhchi.">
+        <DCArtboard id="w-signin" label="Sign in (teacher)" width={1320} height={820}>
+          <WebSignIn />
+        </DCArtboard>
+        <DCArtboard id="w-onboard" label="Onboarding — diagnosis reveal" width={1320} height={820}>
+          <WebOnboarding />
+        </DCArtboard>
+        <DCArtboard id="w-activate" label="Plan activation · checkout" width={1320} height={820}>
+          <WebPlanActivation />
+        </DCArtboard>
+        <DCArtboard id="w-receipt" label="Receipt · workspace activated" width={1320} height={820}>
+          <WebReceipt />
+        </DCArtboard>
+        <DCArtboard id="w-stu-join" label="Student sign-up + join batch" width={1320} height={820}>
+          <WebStudentJoin />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="web-teacher-day" title="Web · Teacher's day"
+        subtitle="Home, batches, students, assignments — the surfaces a teacher lives in.">
+        <DCArtboard id="w-home" label="Teacher Home" width={1320} height={820}>
+          <WebHome />
+        </DCArtboard>
+        <DCArtboard id="w-batch" label="Batch · students roster" width={1320} height={900}>
+          <WebBatchDetail />
+        </DCArtboard>
+        <DCArtboard id="w-alist" label="Assignments list" width={1320} height={900}>
+          <WebAssignmentList />
+        </DCArtboard>
+        <DCArtboard id="w-notif" label="Notifications inbox" width={1320} height={820}>
+          <WebNotifications />
+        </DCArtboard>
+        <DCArtboard id="w-settings" label="Settings · plan & billing" width={1320} height={900}>
+          <WebSettings />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="web-create" title="Web · Create an assignment"
+        subtitle="Upload → Bujhchi extracts → confirm and pick → preview and publish.">
+        <DCArtboard id="w-c1" label="1 · Upload materials" width={1320} height={820}>
+          <WebAssignCreate1 />
+        </DCArtboard>
+        <DCArtboard id="w-c2" label="2 · Confirm questions" width={1320} height={980}>
+          <WebAssignCreate2 />
+        </DCArtboard>
+        <DCArtboard id="w-c3" label="3 · Deadline & publish" width={1320} height={900}>
+          <WebAssignCreate3 />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="web-tracking" title="Web · The tracking layer (the hero)"
+        subtitle="Class Diagnosis is the moment Bujhchi proves itself. Below it: drill-down, per-question, full results, longitudinal student & batch progress.">
+        <DCArtboard id="w-diag" label="Class Diagnosis" width={1320} height={1180}>
+          <WebDiagnosis />
+        </DCArtboard>
+        <DCArtboard id="w-drill" label="Weak-point drill-down" width={1320} height={900}>
+          <WebDrilldown />
+        </DCArtboard>
+        <DCArtboard id="w-perq" label="Per-question view" width={1320} height={900}>
+          <WebPerQuestion />
+        </DCArtboard>
+        <DCArtboard id="w-full" label="Full Results" width={1320} height={880}>
+          <WebFullResults />
+        </DCArtboard>
+        <DCArtboard id="w-stuprog" label="Student Progress" width={1320} height={980}>
+          <WebStudentProgress />
+        </DCArtboard>
+        <DCArtboard id="w-bprog" label="Batch Progress" width={1320} height={980}>
+          <WebBatchProgress />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="web-money" title="Web · Money & operations"
+        subtitle="The teacher's commercial surfaces: top-up, the held-batch state and its recovery flow, plan expiry & renewal.">
+        <DCArtboard id="w-topup" label="Top-up modal" width={1320} height={820}>
+          <WebTopUp />
+        </DCArtboard>
+        <DCArtboard id="w-held" label="Held-batch detail · why" width={1320} height={820}>
+          <WebHeldBatchDetail />
+        </DCArtboard>
+        <DCArtboard id="w-procnow" label="Process now · post-top-up" width={1320} height={820}>
+          <WebProcessNow />
+        </DCArtboard>
+        <DCArtboard id="w-expired" label="Plan expired · paused" width={1320} height={820}>
+          <WebPlanExpired />
+        </DCArtboard>
+        <DCArtboard id="w-rec" label="Recommend practice (Aug 15)" width={1320} height={820}>
+          <WebRecommendPractice />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="web-student" title="Web · Student · Assignments"
+        subtitle="Dark, focused study surface. Home → take assignment → submit → feedback.">
+        <DCArtboard id="ws-home" label="Student Home" width={1320} height={820}>
+          <StudentWebHome />
+        </DCArtboard>
+        <DCArtboard id="ws-take" label="Take assignment · upload" width={1320} height={900}>
+          <StudentWebTakeAssignment />
+        </DCArtboard>
+        <DCArtboard id="ws-submit" label="Submit confirmation" width={1320} height={820}>
+          <StudentWebSubmit />
+        </DCArtboard>
+        <DCArtboard id="ws-fb" label="Feedback view" width={1320} height={980}>
+          <StudentWebFeedback />
+        </DCArtboard>
+        <DCArtboard id="ws-recpract" label="Recommended practice card" width={1320} height={820}>
+          <WebRecommendedPracticeCard />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="web-stu-practice" title="Web · Student · Self-practice (Aug 15)"
+        subtitle="Paywall, BYO paper setup, instant feedback per question, revision library, share-back to teacher.">
+        <DCArtboard id="ws-shop" label="Paywall · paper packs" width={1320} height={980}>
+          <StudentWebPracticeShop />
+        </DCArtboard>
+        <DCArtboard id="ws-trial" label="Trial → paid conversion" width={1320} height={820}>
+          <WebStudentTrialConvert />
+        </DCArtboard>
+        <DCArtboard id="ws-parent" label="Parent-payer · share link" width={1320} height={820}>
+          <WebParentPayer />
+        </DCArtboard>
+        <DCArtboard id="ws-setup" label="BYO paper setup" width={1320} height={820}>
+          <StudentWebPaperSetup />
+        </DCArtboard>
+        <DCArtboard id="ws-self" label="Self-practice · instant feedback" width={1320} height={980}>
+          <StudentWebSelfPractice />
+        </DCArtboard>
+        <DCArtboard id="ws-lib" label="Revision library" width={1320} height={900}>
+          <StudentWebLibrary />
+        </DCArtboard>
+        <DCArtboard id="ws-share" label="Share result with teacher" width={1320} height={820}>
+          <StudentWebShare />
+        </DCArtboard>
+      </DCSection>
+
+      {/* ═════════════════════════════════════════════════════════════
+          PART 2 — MOBILE DESIGN SYSTEM (Teacher + Student)
+          ═════════════════════════════════════════════════════════════ */}
+      <SecBanner
+        kicker="Part 2 of 2"
+        title="Mobile design system"
+        body="The on-the-go surface. Teachers use it between classes — quick checks, top-ups, glances at the diagnosis. Students use it as the primary device — camera-first answer upload, instant feedback, paper packs. Native conventions throughout." />
+
+      <DCSection id="m-teacher-entry" title="Mobile · Teacher · Entry"
+        subtitle="Sign in, simulated walkthrough, plan activation, receipt of payment.">
+        <DCArtboard id="mt-signin" label="Sign in" width={402} height={874}>
+          <MTeacherSignIn />
+        </DCArtboard>
+        <DCArtboard id="mt-on1" label="Onboarding · intro" width={402} height={874}>
+          <MTeacherOnboard1 />
+        </DCArtboard>
+        <DCArtboard id="mt-on2" label="Onboarding · ready to activate" width={402} height={874}>
+          <MTeacherOnboard2 />
+        </DCArtboard>
+        <DCArtboard id="mt-check" label="Checkout (Android)" width={412} height={892}>
+          <MTeacherCheckout />
+        </DCArtboard>
+        <DCArtboard id="mt-rcp" label="Receipt · workspace activated" width={402} height={874}>
+          <MTeacherReceipt />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="m-teacher-day" title="Mobile · Teacher · Daily workspace"
+        subtitle="Home with held-batch banner, batch list, batch detail, assignment list & create.">
+        <DCArtboard id="mt-home" label="Home" width={402} height={874}>
+          <MTeacherHome />
+        </DCArtboard>
+        <DCArtboard id="mt-blist" label="Batch list" width={402} height={874}>
+          <MTeacherBatchList />
+        </DCArtboard>
+        <DCArtboard id="mt-bdet" label="Batch · students" width={402} height={874}>
+          <MTeacherBatchDetail />
+        </DCArtboard>
+        <DCArtboard id="mt-newb" label="Create batch (Android)" width={412} height={892}>
+          <MTeacherCreateBatch />
+        </DCArtboard>
+        <DCArtboard id="mt-alist" label="Assignments list" width={402} height={874}>
+          <MTeacherAssignList />
+        </DCArtboard>
+        <DCArtboard id="mt-anew" label="Confirm questions (Android)" width={412} height={892}>
+          <MTeacherAssignCreate />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="m-teacher-tracking" title="Mobile · Teacher · Tracking"
+        subtitle="The diagnosis hero on mobile — readable on the bus. Plus drill-down, full results, longitudinal views.">
+        <DCArtboard id="mt-diag" label="Class Diagnosis" width={402} height={874}>
+          <MTeacherDiagnosis />
+        </DCArtboard>
+        <DCArtboard id="mt-drill" label="Drill-down · evidence" width={402} height={874}>
+          <MTeacherDrilldown />
+        </DCArtboard>
+        <DCArtboard id="mt-full" label="Full Results" width={402} height={874}>
+          <MTeacherFullResults />
+        </DCArtboard>
+        <DCArtboard id="mt-stuprog" label="Student Progress" width={402} height={874}>
+          <MTeacherStudentProgress />
+        </DCArtboard>
+        <DCArtboard id="mt-bprog" label="Batch Progress" width={402} height={874}>
+          <MTeacherBatchProgress />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="m-teacher-ops" title="Mobile · Teacher · Money & ops"
+        subtitle="Native bottom-sheet top-up, plan expiry, notifications and settings.">
+        <DCArtboard id="mt-topup" label="Top-up · action sheet" width={402} height={874}>
+          <MTeacherTopUp />
+        </DCArtboard>
+        <DCArtboard id="mt-exp" label="Plan expired" width={402} height={874}>
+          <MTeacherPlanExpired />
+        </DCArtboard>
+        <DCArtboard id="mt-not" label="Notifications" width={402} height={874}>
+          <MTeacherNotifications />
+        </DCArtboard>
+        <DCArtboard id="mt-set" label="Settings" width={402} height={874}>
+          <MTeacherSettings />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="m-student-entry" title="Mobile · Student · Joining & assignments"
+        subtitle="Sign-up via teacher's join link. Daily home. Camera-first assignment. Submit. Read feedback.">
+        <DCArtboard id="ms-join" label="Sign up + join batch (Android)" width={412} height={892}>
+          <MStudentJoin />
+        </DCArtboard>
+        <DCArtboard id="ms-home" label="Home" width={402} height={874}>
+          <MStudentHome />
+        </DCArtboard>
+        <DCArtboard id="ms-take" label="Take assignment · camera" width={402} height={874}>
+          <MStudentTake />
+        </DCArtboard>
+        <DCArtboard id="ms-submit" label="Submit confirmation" width={402} height={874}>
+          <MStudentSubmitConfirm />
+        </DCArtboard>
+        <DCArtboard id="ms-fb" label="Feedback overview" width={402} height={874}>
+          <MStudentFeedback />
+        </DCArtboard>
+        <DCArtboard id="ms-fbq" label="Feedback · per question" width={402} height={874}>
+          <MStudentFeedbackQ />
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="m-student-practice" title="Mobile · Student · Self-practice (Aug 15)"
+        subtitle="Buy a pack, set up your own paper, get instant feedback, build a revision library, share when you choose.">
+        <DCArtboard id="ms-shop" label="Practice paywall" width={402} height={874}>
+          <MStudentPracticeShop />
+        </DCArtboard>
+        <DCArtboard id="ms-trial" label="Trial → paid conversion" width={402} height={874}>
+          <MStudentTrialConvert />
+        </DCArtboard>
+        <DCArtboard id="ms-setup" label="BYO paper setup (Android)" width={412} height={892}>
+          <MStudentPaperSetup />
+        </DCArtboard>
+        <DCArtboard id="ms-self" label="Self-practice · instant feedback" width={402} height={874}>
+          <MStudentSelfPractice />
+        </DCArtboard>
+        <DCArtboard id="ms-lib" label="Revision library" width={402} height={874}>
+          <MStudentLibrary />
+        </DCArtboard>
+        <DCArtboard id="ms-share" label="Share with teacher" width={402} height={874}>
+          <MStudentShare />
+        </DCArtboard>
+        <DCArtboard id="ms-not" label="Notifications" width={402} height={874}>
+          <MStudentNotifications />
+        </DCArtboard>
+        <DCArtboard id="ms-set" label="Settings" width={402} height={874}>
+          <MStudentSettings />
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

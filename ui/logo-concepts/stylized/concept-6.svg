@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Rising Result: compact grade steps rise into a check-tick, keeping improvement central without becoming generic tech. -->
+<g fill="currentColor">
+  <rect x="24" y="62" width="9" height="16" rx="2"/>
+  <rect x="40" y="52" width="9" height="26" rx="2"/>
+  <rect x="56" y="39" width="9" height="39" rx="2"/>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M25 78H78"/>
+  <path d="M33 50L46 62L74 26"/>
+</g>
+</svg>

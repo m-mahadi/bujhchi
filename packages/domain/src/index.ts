@@ -1,0 +1,10 @@
+export * as identity from "./identity";
+export * as classrooms from "./classrooms";
+export * as assignments from "./assignments";
+export * as submissions from "./submissions";
+export * as grading from "./grading";
+export * as billing from "./billing";
+export * as selfPractice from "./self-practice";
+export * as notifications from "./notifications";
+export * as admin from "./admin";
+export * as storage from "./storage";

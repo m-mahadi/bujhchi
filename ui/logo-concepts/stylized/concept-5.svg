@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Examiner Sweep: a confident marking tick cuts through answer lines to signal fast, human-like feedback. -->
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 32H58" stroke-width="6"/>
+  <path d="M24 48H50" stroke-width="6"/>
+  <path d="M24 64H43" stroke-width="6"/>
+  <path d="M39 57L50 68L76 31" stroke-width="8"/>
+  <path d="M67 31C73 38 77 47 77 57C77 70 66 80 51 80C39 80 30 75 24 67" stroke-width="5"/>
+</g>
+</svg>

@@ -1,0 +1,45 @@
+{
+  "name": "apps-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "echo \"apps/web has no lint setup yet.\""
+  },
+  "dependencies": {
+    "@bujhchi/contracts": "workspace:*",
+    "@bujhchi/db": "workspace:*",
+    "@bujhchi/domain": "workspace:*",
+    "@bujhchi/integrations": "workspace:*",
+    "@bujhchi/shared": "workspace:*",
+    "@bujhchi/types": "workspace:*",
+    "@expo-google-fonts/noto-serif-bengali": "^0.4.4",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@radix-ui/react-slot": "^1.3.0",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.106.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "katex": "^0.16.25",
+    "lucide-react": "^1.24.0",
+    "next": "^16.2.6",
+    "pdf-lib": "1.17.1",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "tailwind-merge": "^3.6.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.2",
+    "@types/node": "^22.19.19",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

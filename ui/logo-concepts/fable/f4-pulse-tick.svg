@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Pulse tick: an examiner's tick with a heartbeat in it — marking that is alive and cares, not a machine stamp. -->
+<path d="M22 58 L38 72 L50 52 L57 62 L80 28" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,49 @@
+project_id = "bujhchi"
+
+[api]
+enabled = true
+port = 55321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+# ponytail: ports moved out of Windows winnat excluded ranges (54236-54335 etc.) â€”
+# local-only workaround; revert to 54322/54320 after a reboot clears the exclusions.
+port = 55432
+shadow_port = 55430
+major_version = 15
+
+[studio]
+enabled = true
+port = 55323
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = [
+  "http://localhost:3000",
+  "http://localhost:8081",
+]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[analytics]
+enabled = false
+port = 55327
+vector_port = 55328
+backend = "postgres"
+
+[inbucket]
+enabled = true
+port = 55324
+smtp_port = 55325
+pop3_port = 55326

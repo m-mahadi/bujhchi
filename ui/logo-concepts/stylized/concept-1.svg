@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Borno Check: a geometric ব skeleton keeps the matra, open bowl, and counter while fusing the examiner tick into the sweep. -->
+<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M23 22H77"/>
+  <path d="M68 22V72"/>
+  <path d="M65 33C52 34 36 40 28 52C20 64 28 77 45 77C57 77 66 69 65 58C64 49 56 43 45 42"/>
+  <path d="M34 58L45 68L68 39"/>
+</g>
+</svg>

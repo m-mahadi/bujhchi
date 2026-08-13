@@ -1,0 +1,117 @@
+.page {
+  display: grid;
+  gap: 20px;
+}
+
+.header {
+  margin-bottom: 0;
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.summaryChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.summaryMono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
+}
+
+.listCard {
+  padding: 14px;
+  /* single-column inbox: cap for comfortable line lengths on wide screens */
+  max-width: 780px;
+}
+
+.row {
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+.row:hover {
+  transform: translateY(-1px);
+  border-color: var(--hairline);
+  box-shadow: 0 8px 28px oklch(0 0 0 / 0.06);
+  background: var(--surface);
+}
+
+.icon {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.page :global(.notif-filters) {
+  gap: 8px;
+}
+
+.page :global(.notif-filter) {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.page :global(.notif-filter-on) {
+  background: var(--surface);
+  border-color: var(--hairline);
+}
+
+.page :global(.notif-list) {
+  gap: 10px;
+}
+
+.page :global(.notif-row) {
+  padding: 16px 18px;
+  border-bottom: 0;
+}
+
+.page :global(.notif-head) {
+  gap: 8px;
+}
+
+.page :global(.notif-item-title) {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.page :global(.notif-body) {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.page :global(.notif-when),
+.page :global(.notif-open),
+.page :global(.notif-filter-count) {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (max-width: 720px) {
+  .page :global(.notif-row) {
+    gap: 12px;
+  }
+
+  .page :global(.notif-meta) {
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "bujhchi",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=20.19.4",
+    "pnpm": ">=10.33.2"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm run typecheck:scripts && pnpm -r --if-present typecheck",
+    "typecheck:scripts": "tsc -p tsconfig.json --noEmit",
+    "test": "node scripts/test.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "grade:once": "ts-node scripts/grade-once.ts",
+    "bootstrap:admin": "ts-node scripts/bootstrap-admin.ts",
+    "dev:web": "pnpm --filter apps-web dev",
+    "dev:mobile": "pnpm --filter apps-mobile start",
+    "dev:worker": "pnpm --filter apps-worker start",
+    "db:start": "pnpm --filter @bujhchi/db db:start",
+    "db:stop": "pnpm --filter @bujhchi/db db:stop",
+    "db:status": "pnpm --filter @bujhchi/db db:status",
+    "migrate": "pnpm --filter @bujhchi/db migrate",
+    "db:types": "pnpm --filter @bujhchi/db typegen",
+    "db:seed": "node scripts/with-local-supabase.mjs pnpm --filter @bujhchi/db seed",
+    "test:grading": "pnpm --filter @bujhchi/grading test",
+    "smoke:08": "node scripts/with-local-supabase.mjs node packages/db/tests/smoke-08.mjs",
+    "smoke:09": "node scripts/with-local-supabase.mjs node packages/db/tests/smoke-09.mjs",
+    "smoke:12": "node scripts/with-local-supabase.mjs pnpm --filter @bujhchi/db smoke:12",
+    "rls:10": "node scripts/with-local-supabase.mjs node packages/db/tests/rls.mjs",
+    "rls:11": "node scripts/with-local-supabase.mjs node packages/db/tests/rls-11.mjs",
+    "load:test": "node scripts/load/run.mjs"
+  },
+  "ts-node": {
+    "require": [
+      "tsconfig-paths/register"
+    ],
+    "compilerOptions": {
+      "module": "CommonJS",
+      "moduleResolution": "Node"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.15.21",
+    "dotenv": "^17.4.2",
+    "eslint": "^10.7.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.7.0",
+    "google-auth-library": "^10.6.2",
+    "supabase": "^2.101.0",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "tsx": "^4.22.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.64.0",
+    "vitest": "^3.1.4"
+  }
+}

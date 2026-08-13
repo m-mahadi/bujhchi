@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+.next/
+.expo/
+.turbo/
+coverage/
+**/dist/
+**/build/
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temp files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local tool / deploy state
+.vercel/
+**/.vercel/
+supabase/.branches/
+supabase/.temp/
+
+# Generated / runtime data
+artifacts/
+**/local-store/
+**/.expo/
+
+# Mobile binaries and native build output
+*.apk
+*.aab
+*.ipa
+*.keystore
+*.jks
+*.p12
+*.pem
+apps/mobile/credentials/*
+!apps/mobile/credentials/README.md
+apps/mobile/google-services.json
+android/
+ios/

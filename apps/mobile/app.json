@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Bujhchi",
+    "slug": "bujhchi-image-capture-spike",
+    "version": "0.2.7",
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "plugins": [
+      "expo-dev-client",
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "Allow Bujhchi to scan answer sheets and documents with your camera."
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications",
+      "./plugins/withReleaseSigning"
+    ],
+    "android": {
+      "package": "com.bujhchi.imagecapturespike",
+      "versionCode": 10,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#8a4a32"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.bujhchi.imagecapturespike",
+      "supportsTablet": false
+    }
+  }
+}

@@ -1,0 +1,121 @@
+/* Bujhchi — Teacher side tokens
+   "Quiet academic intelligence" — warm whites, charcoal, sober ink accent.
+   Calm. Precise. One idea per view.
+*/
+
+:root {
+  /* Surfaces ------------------------------------------------------------ */
+  --bg:        oklch(0.985 0.004 80);   /* canvas warm white */
+  --bg-2:      oklch(0.975 0.005 80);   /* panel rest */
+  --surface:   oklch(0.995 0.003 80);   /* card */
+  --surface-2: oklch(0.97  0.005 80);   /* recessed within card */
+  --hairline:  oklch(0.91  0.006 80);
+  --hairline-strong: oklch(0.84 0.008 80);
+
+  /* Text ---------------------------------------------------------------- */
+  --ink:       oklch(0.22 0.008 80);    /* primary */
+  --ink-2:     oklch(0.38 0.008 80);    /* secondary */
+  --ink-3:     oklch(0.55 0.007 80);    /* tertiary / metadata */
+  --ink-4:     oklch(0.72 0.005 80);    /* faint */
+
+  /* Sole accent — academic ink ----------------------------------------- */
+  --accent:    oklch(0.40 0.07 245);
+  --accent-2:  oklch(0.50 0.07 245);
+  --accent-soft: oklch(0.94 0.02 245);
+
+  /* Semantic tones (low saturation, share L≈0.6) ------------------------ */
+  --clay:      oklch(0.58 0.10 28);     /* attention students / weak */
+  --clay-soft: oklch(0.95 0.03 32);
+  --sage:      oklch(0.58 0.06 150);    /* notable / positive */
+  --sage-soft: oklch(0.95 0.03 150);
+  --straw:     oklch(0.66 0.08 80);     /* completion / input issues */
+  --straw-soft: oklch(0.96 0.03 80);
+
+  /* Type ---------------------------------------------------------------- */
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+  --sans:  "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:  "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Sizes --------------------------------------------------------------- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+
+  /* Gallery direction ---------------------------------------------------- */
+  /* The redesign in the Paper file "Bujhchi — UI" (page "Components"): grey
+     plinth cards on a white wall, black pill CTAs, one cobalt moment per
+     screen. Replaces the dark/warm-gold student theme as screens are refitted;
+     the sets above stay until nothing references them. Mirrored for React
+     Native in apps/mobile/src/theme/tokens.ts (`gallery`). */
+  --g-wall:        #FFFFFF;
+  --g-plinth:      #F2F2F1;
+  --g-plinth-2:    #E8E8E6;
+  --g-hair:        #E2E2DF;
+
+  --g-ink:         #111111;
+  --g-ink-2:       #6E6E6E;
+  --g-ink-3:       #9B9B98;   /* decorative only — 2.6:1 on the wall */
+
+  --g-cobalt:      #1B47C4;   /* the only accent */
+  --g-cobalt-soft: #E8ECFB;
+  --g-clay:        #9A3B2A;   /* marks lost */
+  --g-clay-soft:   #F8EAE6;
+
+  --g-r-card: 20px;
+  --g-r-row:  14px;
+  --g-r-pill: 999px;
+}
+
+* { box-sizing: border-box; }
+
+.bj {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.bj-serif { font-family: var(--serif); font-feature-settings: "lnum","tnum"; letter-spacing: -0.01em; }
+.bj-mono  { font-family: var(--mono);  font-feature-settings: "tnum"; }
+.bj-num   { font-variant-numeric: tabular-nums lining-nums; }
+
+.bj h1, .bj h2, .bj h3, .bj h4 { margin: 0; font-weight: 500; letter-spacing: -0.01em; }
+.bj p { margin: 0; }
+.bj button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* Scrollbars stay quiet ------------------------------------------------- */
+.bj ::-webkit-scrollbar { width: 8px; height: 8px; }
+.bj ::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 4px; }
+.bj ::-webkit-scrollbar-track { background: transparent; }
+
+/* Hairlines ------------------------------------------------------------- */
+.bj-hair-b { border-bottom: 1px solid var(--hairline); }
+.bj-hair-t { border-top: 1px solid var(--hairline); }
+.bj-hair-r { border-right: 1px solid var(--hairline); }
+.bj-hair-l { border-left: 1px solid var(--hairline); }
+
+/* Card ------------------------------------------------------------------ */
+.bj-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+
+/* Reusable utilities ---------------------------------------------------- */
+.bj-row { display: flex; align-items: center; }
+.bj-col { display: flex; flex-direction: column; }
+.bj-gap-2  { gap: 8px;  }
+.bj-gap-3  { gap: 12px; }
+.bj-gap-4  { gap: 16px; }
+.bj-gap-5  { gap: 20px; }
+.bj-gap-6  { gap: 24px; }
+.bj-gap-8  { gap: 32px; }
+
+/* Status dots ----------------------------------------------------------- */
+.bj-dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
+.bj-dot.clay { background: var(--clay); }
+.bj-dot.sage { background: var(--sage); }
+.bj-dot.straw { background: var(--straw); }
+.bj-dot.accent { background: var(--accent); }

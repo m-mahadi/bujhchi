@@ -1,0 +1,39 @@
+{
+  "name": "apps-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "prebuild:android": "expo prebuild --platform android",
+    "prebuild:ios": "expo prebuild --platform ios",
+    "build": "expo export --platform android",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "echo \"apps/mobile has no lint setup yet.\""
+  },
+  "dependencies": {
+    "@bujhchi/contracts": "workspace:*",
+    "@bujhchi/db": "workspace:*",
+    "@supabase/supabase-js": "^2.106.2",
+    "expo": "~56.0.4",
+    "expo-clipboard": "~56.0.4",
+    "expo-dev-client": "~56.0.15",
+    "expo-document-picker": "~56.0.4",
+    "expo-file-system": "~56.0.7",
+    "expo-notifications": "~56.0.19",
+    "expo-secure-store": "~56.0.4",
+    "react": "19.2.6",
+    "react-native": "0.85.3",
+    "react-native-blob-util": "^0.24.9",
+    "react-native-document-scanner-plugin": "^2.0.4",
+    "react-native-pdf": "^7.0.4",
+    "react-native-url-polyfill": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.15",
+    "vitest": "^3.2.4"
+  }
+}

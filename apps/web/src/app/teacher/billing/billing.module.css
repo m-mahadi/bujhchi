@@ -1,0 +1,9 @@
+.page {
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  display: grid;
+  gap: 14px;
+}
