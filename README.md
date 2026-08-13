@@ -135,8 +135,8 @@ pnpm rls:11
 pnpm build
 ```
 
-Database tests expect the local Supabase stack to be running. The public CI
-resets that stack from scratch before running workspace and RLS checks.
+Database tests expect the local Supabase stack to be running. The included CI
+workflow resets that stack from scratch before running workspace and RLS checks.
 
 ## My role
 
