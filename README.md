@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bujhchi.com"><strong>Live product</strong></a>
+  <strong>Pre-launch · In development</strong>
   &nbsp;·&nbsp; Next.js
   &nbsp;·&nbsp; Expo
   &nbsp;·&nbsp; Supabase
@@ -147,7 +147,7 @@ live credentials, user data, and business documents remain private.
 
 ## Status and license
 
-Bujhchi is an active product. This repository is a portfolio/reference snapshot,
+Bujhchi is in development and has not launched. This repository is a portfolio/reference snapshot,
 not the production operations repository and not an open-source release.
 
 The code is **source-available for review and evaluation only**. See
